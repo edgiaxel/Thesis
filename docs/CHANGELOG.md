@@ -15,6 +15,41 @@ For each meaningful session, record:
 
 ---
 
+## 2026-11-30 01:56 +07:00: Phase 2 (Stages 2.1-2.5) execution: Factorial protocol, HPO fairness, env benchmarks, candidate PBRS math, and statistical plan
+
+### 1. Summary of work done
+- **Stage 2.1 (Main factorial design):** Formalized permanent `E01`-`E08` factorial matrix, explicit IV/DV/CV table, independent trained `seed` unit of analysis (nested evaluation episodes averaged per seed first), interaction contrasts (`R x H`, `A x R`, `A x H`, `A x R x H`), and exclusion of environment variant as a fourth factorial factor in `docs/EXPERIMENT.md` §1.
+- **Stage 2.2 (Fairness & hyperparameter strategy):** Codified `SB3 2.9.2` defaults as Pilot P1 reference baselines (`§4`), Pilot P2 manual fixed tuning protocol with strict `E01==E02` and `E05==E06` parity (`§5.1`), independent Optuna HPO across `E03, E04, E07, E08` with equal per-algorithm budgets, justified DQN/PPO candidate search spaces, unshaped `mean_R_env` validation objective (posing Option A primary vs Option B safety fallback for Axel), seeded `TPESampler` + `>=40%` warmup `MedianPruner`, frozen PBRS coefficients outside HPO, disjoint evaluation-seed retraining (`§§5.2-5.3`).
+- **Stage 2.3 (Environment selection protocol):** Verified local hardware (`8` CPU cores, `NVIDIA GeForce RTX 3050`), inspected Gymnasium `highway-v0` (`HighwayEnv`) vs `highway-fast-v0` (`HighwayEnvFast`) registration (`max_episode_steps=None`), compared all `29` config keys & semantic impacts across the 5 differences, measured pre-pilot env-only throughput (`11.53x` ratio: `3.26`/`3.27` vs `37.59`/`37.58 steps/s`), and specified the Pilot P5 selection protocol (`§2`).
+- **Stage 2.4 (PBRS methodological specification):** Specified an explicit candidate proposal for `speed_headway_exp` over `(5, 5)` normalized `Kinematics` observations (Gaussian speed alignment + exponential headway clearance + clear-lane continuity fallback), analyzed Markov sufficiency vs 4-neighbor occlusion boundary, derived `[0, alpha]` / `[-alpha, gamma*alpha]` bounds, enforced `gamma_shaping == gamma_algo`, specified `terminated` ($\Phi=0$) vs `truncated` continuation branches, and defined `info["pbrs"]` + episode separation logging and unit-test contracts (`§3`).
+- **Stage 2.5 (Evaluation & statistical plan):** Allocated disjoint seed ranges (`100-109` pilot, `200-209` Optuna, `1000-1009` main `N=5`/`N=10`, `5000-5029` eval), candidate `200k` training horizon & replay-buffer resumability rule (`§6`), exact unshaped return / mutually exclusive outcome rates (`collision + offroad + success == 1.0`) / step-weighted mean speed / pre-registered dual-criterion `T_thresh` / `IQM` & `B=10,000` bootstrap 95% CIs (`§7`), Holm-Bonferroni permutation/bootstrap contrasts + secondary 3-way/ART ANOVA + `N=5` power disclaimer + `failed_infra`/`failed_nan` missing-data policy (`§8`).
+
+### 2. Every execution and verification run performed (2026-11-30, WIB +07:00)
+1. **~01:49-01:50 WIB | `highway-env 1.12.1` registration, `KinematicObservation`, & hardware check:** Verified `gym.spec` (`max_episode_steps=None` on both candidates), all 29 resolved config keys, `(5, 5) float32` normalized observations, `info` keys (`speed`, `crashed`, `action`, `rewards`), `Vehicle.MAX_SPEED=40.0`, `AbstractLane.DEFAULT_WIDTH=4`, `AbstractEnv.PERCEPTION_DISTANCE=200.0`, `features_range` (`y` `[-16,16]` vs `[-12,12]`), and `8` CPU cores + `NVIDIA GeForce RTX 3050` CUDA GPU.
+2. **~01:50-01:51 WIB | Pre-pilot env-only wall-clock stepping benchmarks (`seed=42`, `IDLE` action):**
+   - `100`-step benchmark: `highway-v0` ran in `30.669 s` (`3.26 steps/s`, `term=4, trunc=0`); `highway-fast-v0` ran in `2.660 s` (`37.59 steps/s`, `term=5, trunc=1`).
+   - `40`-step replication + reset timing: `highway-v0` reset `0.014 s`, stepped in `12.245 s` (`3.27 steps/s`, `term=2, trunc=0`); `highway-fast-v0` reset `0.007 s`, stepped in `1.064 s` (`37.58 steps/s`, `term=1, trunc=1`), establishing `11.53x` raw simulator speedup before training overhead.
+3. **~01:54-01:56 WIB | Phase 2 specification & documentation sync:** Rewrote `docs/EXPERIMENT.md` (§§1-10), cross-linked `docs/RESEARCH.md` (§§7.8, 10), updated `README.md`, and synchronized `docs/MILESTONES.md` and `docs/CHANGELOG.md` (followed immediately by post-edit automated verification gate and local signed commit on `main`).
+
+### 3. Files modified and preserved
+- **Modified:** `docs/EXPERIMENT.md`, `docs/RESEARCH.md`, `README.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`.
+- **Preserved untouched:** Zero new `.md` files created; no premature `src/`, `configs/`, `experiments/`, `results/`, or `reports/` directories created; `papers/` (`98` PDFs), `docs/LITERATURE.md`, historical `CHANGELOG.md` entries, `DRAFT_REPORT_ORIGINAL.md`, `AUTHOR_WRITING_STYLE.md`, `ALGORITHMS.md`, `HIGHWAY_ENV.md`, `HYPERPARAMETER.md`, `THESIS_GUIDE_2025.md`, `agents/PERSONA.md`, `agents/BEHAVIOR.md`, and `MILESTONES.md` lines 10-15 preserved verbatim.
+
+### 4. Decisions proposed vs open / what has not been done
+- **Proposed in spec (unfrozen pending Axel approval):** Two-sided HPO safety Option A vs B (`§5.2`), candidate `speed_headway_exp` equation & defaults (`§3.2`), disjoint seed partition numbering (`§6.1`), and two-tier Holm-Bonferroni + ART ANOVA analysis framework (`§8.1`).
+- **Not done / Open (`[-]` & `[!]`):** Phase 0-2 Exit Gate approvals; empirical Pilot P5 RL environment comparison & selection (`[-]`, awaits Phase 3 implementation); Phase 3 software implementation (`src/`, unit tests, smoke tests); Phase 4 Pilots P1-P6 & parameter freeze (`tau_R`, `tau_c`, Fixed HPs, Optuna trial count/horizon, `N=5` vs `N=10`, `T_train`); Phase 5 `E01`-`E08` execution & statistical tests; Phase 6 Indonesian thesis manuscript.
+
+### 5. Risks & limitations
+- Single-env `highway-v0` physics (`3.26 steps/s`) projects `~682 h` for `40 x 200k` steps before backprop overhead, signaling probable infeasibility vs `highway-fast-v0` (`~59 h` lower bound) unless vectorized throughput justifies it in Pilot P5.
+- If workstation compute caps final seed count at `N=5` per cell, factorial power is restricted to large effect sizes (`Colas et al., 2018`).
+- `KinematicObservation` 4-neighbor truncation can shift `d_front` to clear-lane (`1.0`) in dense multi-lane clusters; Pilot P3 must monitor boundary frequency.
+
+### 6. Expected next phase & exact next action
+- **Expected next phase:** Axel reviews and approves Phase 0-2 Exit Gates, then **Phase 3 (Technical architecture, `src/` pipeline, Gymnasium PBRS wrapper + unit/smoke tests)** leading into **Phase 4 (Pilots P1-P6 and freeze)**.
+- **Immediate next action:** Axel reviews [`docs/EXPERIMENT.md`](EXPERIMENT.md) (§§1-10) and [`docs/MILESTONES.md`](MILESTONES.md) Phase 0-2 Exit Gates, confirms `speed_headway_exp` candidate equation and HPO Objective Option A vs B, and authorizes Phase 3 implementation.
+
+---
+
 ## 2026-11-30 01:28 +07:00: Phase 1 (Stages 1.1-1.4) execution: Problem audit, Chapter II theory, research gap, aligned RQs/H1-H4, and outlines
 
 ### 1. Summary of work done

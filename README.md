@@ -2,7 +2,7 @@
 
 Research project investigating the effect of Potential-Based Reward Shaping (PBRS) on DQN and PPO in a highway-driving reinforcement-learning environment, including the contribution of hyperparameter optimization.
 
-> **Project status:** Phase 0 (0.1-0.5) complete and Phase 1 (1.1-1.4) drafted; awaiting Axel's Phase 0 & Phase 1 Exit Gate approval before Phase 2 design and pilot testing
+> **Project status:** Phases 0 (0.1-0.5), 1 (1.1-1.4), and 2 (2.1-2.5) methodology specifications completed on disk; awaiting Axel's Exit Gate reviews before Phase 3 technical implementation and Phase 4 pilots
 > **Researcher:** Axel  
 > **Submission deadline currently stated:** 4 December 2026, 23:59 WIB  
 > **Important:** The deadline is a project constraint, not evidence that all experiments can be completed by then.

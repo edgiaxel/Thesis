@@ -201,80 +201,80 @@ This is the living execution tracker, not a substitute for the detailed research
 
 ### Stage 2.1 — Main factorial design
 
-- [ ] Confirm the three main factors: algorithm, reward condition, hyperparameter strategy.
-- [ ] Confirm two levels per factor: DQN/PPO, Original/PBRS, Fixed/Optuna.
-- [ ] Confirm the resulting eight main configurations.
-- [ ] Define the independent variables, dependent variables, and controlled variables.
-- [ ] Define the unit of analysis (independent trained run/seed, not individual evaluation episode).
-- [ ] Define how interaction effects will be investigated.
-- [ ] Document why environment variant is selected during pilot rather than included as a fourth main factor.
-- [ ] Obtain researcher approval of the design.
+- [x] Confirm the three main factors: algorithm, reward condition, hyperparameter strategy. (`EXPERIMENT.md` §1.)
+- [x] Confirm two levels per factor: DQN/PPO, Original/PBRS, Fixed/Optuna. (`EXPERIMENT.md` §1.)
+- [x] Confirm the resulting eight main configurations. (`E01`-`E08` permanent IDs in `EXPERIMENT.md` §§1, 9.)
+- [x] Define the independent variables, dependent variables, and controlled variables. (`EXPERIMENT.md` §1.1.)
+- [x] Define the unit of analysis (independent trained run/seed, not individual evaluation episode). (`EXPERIMENT.md` §1.2.)
+- [x] Define how interaction effects will be investigated. (`EXPERIMENT.md` §§1.3, 8.1.)
+- [x] Document why environment variant is selected during pilot rather than included as a fourth main factor. (`EXPERIMENT.md` §1.4.)
+- [!] Obtain researcher approval of the design. (Drafted in `EXPERIMENT.md` §1; awaiting Axel's Phase 2 Exit Gate sign-off in §10.)
 
 ### Stage 2.2 — Fairness and hyperparameter rationale
 
-- [ ] Document SB3 defaults as starting/reference settings, not automatically fair optimal settings.
-- [ ] Define the role of default-setting baseline runs.
-- [ ] Define the manual tuning procedure and what evidence is needed to freeze a fixed configuration.
-- [ ] Use algorithm-specific fixed configurations where justified.
-- [ ] Keep fixed configurations identical between Original and PBRS conditions within the same algorithm.
-- [ ] Define independent Optuna optimization for each algorithm × reward condition, subject to compute feasibility.
-- [ ] Define a fair and equal HPO trial or compute budget within each comparable algorithm condition.
-- [ ] Define algorithm-specific search spaces from literature, SB3 implementation, and pilot evidence.
-- [ ] Decide whether the HPO objective uses unshaped evaluation return and how safety is handled.
-- [ ] Prevent HPO from optimizing the shaped reward in a way that makes PBRS conditions incomparable.
-- [ ] Freeze PBRS potential parameters outside HPO for the initial study.
-- [ ] Explain what the fixed-versus-HPO contrast can and cannot establish.
-- [ ] Obtain Axel's approval.
+- [x] Document SB3 defaults as starting/reference settings, not automatically fair optimal settings. (`EXPERIMENT.md` §4.)
+- [x] Define the role of default-setting baseline runs. (`EXPERIMENT.md` §§4, 5.1 Pilot P1 reference.)
+- [x] Define the manual tuning procedure and what evidence is needed to freeze a fixed configuration. (`EXPERIMENT.md` §5.1.)
+- [x] Use algorithm-specific fixed configurations where justified. (`EXPERIMENT.md` §5.1; `RESEARCH.md` §5.2.)
+- [x] Keep fixed configurations identical between Original and PBRS conditions within the same algorithm. (`E01==E02` and `E05==E06` rule in `EXPERIMENT.md` §5.1.)
+- [x] Define independent Optuna optimization for each algorithm × reward condition, subject to compute feasibility. (`EXPERIMENT.md` §5.2.)
+- [x] Define a fair and equal HPO trial or compute budget within each comparable algorithm condition. (`Budget(E03)==Budget(E04)` and `Budget(E07)==Budget(E08)` rule + numeric range calibration protocol in `EXPERIMENT.md` §5.2.)
+- [x] Define algorithm-specific search spaces from literature, SB3 implementation, and pilot evidence. (Candidate DQN & PPO spaces grounded in `Ito et al. (2026)`, `Becktepe et al. (2026)`, `Andrychowicz et al. (2021)`, `Ghasemi (2025)`, and `SB3 2.9.2` in `EXPERIMENT.md` §5.2.)
+- [x] Decide whether the HPO objective uses unshaped evaluation return and how safety is handled. (Unshaped `mean_R_env` mandated; Option A recommended primary vs Option B safety fallback posed for Axel's decision in `EXPERIMENT.md` §5.2.)
+- [x] Prevent HPO from optimizing the shaped reward in a way that makes PBRS conditions incomparable. (Shaped return selection explicitly prohibited in `EXPERIMENT.md` §5.2 item 3.)
+- [x] Freeze PBRS potential parameters outside HPO for the initial study. (`EXPERIMENT.md` §5.2 item 4; `MILESTONES.md` D06.)
+- [x] Explain what the fixed-versus-HPO contrast can and cannot establish. (`EXPERIMENT.md` §5.3.)
+- [!] Obtain Axel's approval. (`EXPERIMENT.md` §10 checklist pending.)
 
 ### Stage 2.3 — Environment selection protocol
 
-- [ ] Verify exact installed highway-env version.
-- [ ] Verify exact IDs and registration behavior for Highway-v0 and Highway-fast-v0.
-- [ ] Extract actual configuration values from the installed package/source.
-- [ ] Compare simulation frequency, policy frequency, lane count, traffic count, duration, spacing, observation, action space, reward, and termination conditions.
-- [ ] Identify which differences change task difficulty or semantics.
-- [ ] Define a pilot comparison protocol with controlled agent settings where possible.
-- [ ] Measure wall-clock throughput and estimate training duration under a common timestep budget.
-- [ ] Compare behavior, collision rate, speed, and learning feasibility.
-- [ ] Select one environment based on task suitability and computational feasibility.
-- [ ] Document the selection rationale and limits on generalization.
-- [ ] Update Phase 2 if pilot evidence requires it.
+- [x] Verify exact installed highway-env version. (`highway-env 1.12.1`, `EXPERIMENT.md` §2.1.)
+- [x] Verify exact IDs and registration behavior for Highway-v0 and Highway-fast-v0. (`HighwayEnv` & `HighwayEnvFast`, `max_episode_steps=None`, `EXPERIMENT.md` §2.2.)
+- [x] Extract actual configuration values from the installed package/source. (Full 29-key config & `(5, 5)` / `Discrete(5)` / `_rewards` extracted in `EXPERIMENT.md` §2.2.)
+- [x] Compare simulation frequency, policy frequency, lane count, traffic count, duration, spacing, observation, action space, reward, and termination conditions. (Full comparison & 5-parameter diff documented in `EXPERIMENT.md` §2.2.)
+- [x] Identify which differences change task difficulty or semantics. (Semantic impacts across physics tempo, lane geometry, `right_lane_reward`, traffic count, return cap, and initial gap documented in `EXPERIMENT.md` §2.2.)
+- [x] Define a pilot comparison protocol with controlled agent settings where possible. (Pilot P5 protocol specified in `EXPERIMENT.md` §2.4.)
+- [x] Measure wall-clock throughput and estimate training duration under a common timestep budget. (Observed pre-pilot IDLE stepping: `highway-v0` `3.26`/`3.27 steps/s` vs `highway-fast-v0` `37.59`/`37.58 steps/s` [`11.53x`]; `200k` single-env bounds `17.04 h` vs `1.48 h` in `EXPERIMENT.md` §2.3; full RL training throughput deferred to Pilot P5.)
+- [-] Compare behavior, collision rate, speed, and learning feasibility. (In progress / deferred to Phase 4 Pilot P5 after Phase 3 code implementation.)
+- [-] Select one environment based on task suitability and computational feasibility. (In progress / deferred to Phase 4 Pilot P5 after Phase 3 code implementation.)
+- [-] Document the selection rationale and limits on generalization. (Selection protocol & generalization limits framework written in `EXPERIMENT.md` §2.4; final environment rationale awaits Pilot P5 outcomes.)
+- [-] Update Phase 2 if pilot evidence requires it. (Awaits Phase 4 Pilot P1-P6 execution.)
 
 ### Stage 2.4 — PBRS methodological specification
 
-- [ ] Review canonical PBRS theory and policy-invariance conditions.
-- [ ] Define the candidate state potential function.
-- [ ] Investigate the candidate `speed_headway_exp` potential and its exact mathematical definition.
-- [ ] Define speed-alignment and forward-headway terms precisely.
-- [ ] Verify that all potential inputs are available from the environment observation/state.
-- [ ] Verify whether the observation is Markov-sufficient for the chosen potential.
-- [ ] Define scaling, bounds, and numerical behavior.
-- [ ] Define shaping discount factor and its consistency with the algorithm/environment setup.
-- [ ] Define terminal-state and truncation handling.
-- [ ] Preserve original environment reward and add only the PBRS shaping term.
-- [ ] Define logging for original reward, shaping term, and shaped reward.
-- [ ] Obtain Axel's approval before implementation is treated as final.
+- [x] Review canonical PBRS theory and policy-invariance conditions. (`EXPERIMENT.md` §3.1; `RESEARCH.md` §7.8.)
+- [x] Define the candidate state potential function. (`EXPERIMENT.md` §3.2.)
+- [x] Investigate the candidate `speed_headway_exp` potential and its exact mathematical definition. (Specified explicit proposed equation without reconstructing unrecorded formulas in `EXPERIMENT.md` §3.2.)
+- [x] Define speed-alignment and forward-headway terms precisely. (Gaussian speed term + exponential headway clearance + clear-lane continuity fallback specified in `EXPERIMENT.md` §3.2.)
+- [x] Verify that all potential inputs are available from the environment observation/state. (Exact `(5, 5)` `Kinematics` inverse scaling & verified `Vehicle.MAX_SPEED`/`PERCEPTION_DISTANCE`/`AbstractLane.DEFAULT_WIDTH` in `EXPERIMENT.md` §3.2.)
+- [x] Verify whether the observation is Markov-sufficient for the chosen potential. (Documented representation consistency and the 4-neighbor occlusion boundary note in `EXPERIMENT.md` §3.3.)
+- [x] Define scaling, bounds, and numerical behavior. ($\Phi \in [0, \alpha]$, $F \in [-\alpha, \gamma\alpha]$, scale $\alpha=0.5$, $Q_{\text{init}}$ bias guidance $b$ per `Müller & Kudenko (2025)` in `EXPERIMENT.md` §3.3.)
+- [x] Define shaping discount factor and its consistency with the algorithm/environment setup. ($\gamma_{\text{shaping}} \equiv \gamma_{\text{algo}}$ enforced across Fixed & Optuna runs in `EXPERIMENT.md` §3.3.)
+- [x] Define terminal-state and truncation handling. (`terminated=True` -> $\Phi_{\text{next}}=0$ per `Grześ (2017)`; `truncated=True` preserves $\Phi(o_{t+1})$ per `Kwiatkowski et al. (2025)` in `EXPERIMENT.md` §3.3.)
+- [x] Preserve original environment reward and add only the PBRS shaping term. (`EXPERIMENT.md` §§3.1, 3.4.)
+- [x] Define logging for original reward, shaping term, and shaped reward. (`info["pbrs"]` dict & episode summary fields in `EXPERIMENT.md` §3.4.)
+- [!] Obtain Axel's approval before implementation is treated as final. (`EXPERIMENT.md` §10 checklist pending.)
 
 ### Stage 2.5 — Evaluation and statistical plan
 
-- [ ] Define final unshaped return.
-- [ ] Define collision-free success rate.
-- [ ] Define collision rate.
-- [ ] Define mean speed and its measurement window.
-- [ ] Define learning curves and evaluation checkpoints.
-- [ ] Define the performance threshold for timesteps-to-threshold before main runs.
-- [ ] Define stability metrics: mean, standard deviation, median, IQR.
-- [ ] Define 95% confidence interval method and what population/quantity it represents.
-- [ ] Define training wall-clock cost and throughput.
-- [ ] Define evaluation episode count for pilot and main evaluation.
-- [ ] Define independent training seed count.
-- [ ] Define factorial main-effect and interaction analysis.
-- [ ] Check statistical assumptions and sample-size limitations.
-- [ ] Define treatment of failed runs and missing data before analysis.
-- [ ] Ensure evaluation uses the original unshaped reward.
-- [ ] Obtain Axel's approval.
+- [x] Define final unshaped return. (`EXPERIMENT.md` §7.1.)
+- [x] Define collision-free success rate. (`EXPERIMENT.md` §7.2.)
+- [x] Define collision rate. (`EXPERIMENT.md` §7.2 mutually exclusive `crashed` / `offroad` / `success` classification.)
+- [x] Define mean speed and its measurement window. (Step-weighted mean across full evaluation steps + survival steps in `EXPERIMENT.md` §7.1.)
+- [x] Define learning curves and evaluation checkpoints. (`EXPERIMENT.md` §§6.1, 7.3.)
+- [x] Define the performance threshold for timesteps-to-threshold before main runs. (Pre-registration rule, dual `tau_R`/`tau_c` condition, and right-censoring protocol defined in `EXPERIMENT.md` §7.3.)
+- [x] Define stability metrics: mean, standard deviation, median, IQR. (Plus IQM across independent seeds in `EXPERIMENT.md` §7.4.)
+- [x] Define 95% confidence interval method and what population/quantity it represents. (`B=10,000` bootstrap 95% CI estimating sampling uncertainty of expected condition-level seed performance in `EXPERIMENT.md` §7.4.)
+- [x] Define training wall-clock cost and throughput. (`EXPERIMENT.md` §7.5.)
+- [x] Define evaluation episode count for pilot and main evaluation. (`10` pilot; `20`-`30` main in `EXPERIMENT.md` §§6.1, 7.)
+- [x] Define independent training seed count. (Disjoint partitions `{100-109}`, `{200-209}`, `N=5` minimum `{1000..1004}` vs `N=10` target `{1000..1009}`, `{5000-5029}` in `EXPERIMENT.md` §6.1.)
+- [x] Define factorial main-effect and interaction analysis. (Two-tier bootstrap/permutation/Holm-Bonferroni + secondary 3-way ANOVA / ART ANOVA in `EXPERIMENT.md` §8.1.)
+- [x] Check statistical assumptions and sample-size limitations. (Shapiro-Wilk, Levene, and explicit $N=5$ power boundary in `EXPERIMENT.md` §8.1.)
+- [x] Define treatment of failed runs and missing data before analysis. (`failed_infra` vs `failed_nan` policy with zero silent replacement or imputation in `EXPERIMENT.md` §8.2.)
+- [x] Ensure evaluation uses the original unshaped reward. (`EXPERIMENT.md` §§7, 7.1.)
+- [!] Obtain Axel's approval. (`EXPERIMENT.md` §10 checklist pending.)
 
-**Exit gate:** A complete methodology specification exists, with open pilot-dependent choices explicitly labeled.
+- [!] **Exit gate:** Complete Phase 2 methodology specification drafted in [`EXPERIMENT.md`](EXPERIMENT.md) §§1-10 with pilot-dependent choices explicitly labeled open; awaiting Axel's Phase 0-2 Exit Gate approvals before Phase 3 technical implementation and Phase 4 pilots.
 
 ---
 
@@ -670,22 +670,23 @@ At every phase boundary:
 
 ## Current handoff
 
-**Date / Time:** 2026-11-30 01:28 +07:00  
-**Current phase:** Phase 1 (Stages 1.1-1.4 executed; awaiting Phase 0 & Phase 1 Exit Gate approvals before Phase 2)  
+**Date / Time:** 2026-11-30 01:56 +07:00  
+**Current phase:** Phase 2 (Stages 2.1-2.5 specified on disk; awaiting Axel's Phase 0-2 Exit Gate approvals before Phase 3 coding and Phase 4 pilots)  
 **What has been done:**
-- Phase 0 (0.1-0.5): Git baseline & tag (`backup/pre-phase0-cleanup`), 103->98 PDF deduplication/renaming, APA 7th bibliography & synthesis (`LITERATURE.md`), and doc reconciliation (`33fecb3`).
-- Phase 1 Stage 1.1: Audited `docs/DRAFT_REPORT_ORIGINAL.md` Chapter I/II claims and citations against `LITERATURE.md` and `.venv` code; authored neutral problem narrative and `Known vs Uncertain` matrix (`RESEARCH.md` §2).
-- Phase 1 Stage 1.2: Authored complete Chapter II theoretical framework (`RESEARCH.md` §7.1-7.12) with Unified Symbol & Notation Table (separating $\epsilon$ and $\varepsilon_{\text{clip}}$), exact `SB3 2.9.2` DQN Huber loss / PPO clipped surrogate / GAE($\lambda$) formulations, `Ng et al. (1999)` + `Grześ (2017)` + `Müller & Kudenko (2025)` PBRS conditions, Optuna abstractions, `highway-env 1.12.1` reward/kinematics mechanics, and evaluation/statistical foundations.
-- Phase 1 Stage 1.3: Built 15-study PBRS comparison (`RESEARCH.md` §6.1), 14-study DQN/PPO driving & HPO comparison (`§6.2`), two-mechanism causal gap argument rejecting novelty-by-rarity (`§6.3`), and bounded contribution/non-claims (`§6.4`).
-- Phase 1 Stage 1.4: Aligned `RQ0`, `RQ1`-`RQ4`, `RO1`-`RO6`, two-sided `H1`-`H4` with justification, scope/exclusions, assumptions/limitations, 1-to-1 Alignment Matrix (`§4.5`, cross-linked in `EXPERIMENT.md` §1), and Bahasa Indonesia Chapter I/II outlines reconciled with `AUTHOR_WRITING_STYLE.md` and `THESIS_GUIDE_2025.md` §1.4 Form 4 (`§8`).
+- Phase 0 (`33fecb3`): Git baseline & tag `backup/pre-phase0-cleanup`, 103->98 PDF deduplication/renaming, APA 7th bibliography & synthesis (`LITERATURE.md`), and doc reconciliation.
+- Phase 1 (`b36208c`): Audited `DRAFT_REPORT_ORIGINAL.md` (§2.1), problem narrative (§2.2), research gap (§6), aligned RQs/ROs/two-sided `H1`-`H4` (§4), qualified A2C scope (§5), unified Chapter II theory (`§7`), and Indonesian Bab I/II outlines (`§8`).
+- Phase 2 Stage 2.1: Formalized `E01`-`E08` factorial matrix, IV/DV/CV table, independent `seed` unit of analysis, interaction contrasts, and exclusion of environment as a 4th factor (`EXPERIMENT.md` §1).
+- Phase 2 Stage 2.2: Verified `SB3 2.9.2` defaults as Pilot P1 baselines (`§4`), Fixed manual tuning parity protocol (`§5.1`), independent Optuna protocol with equal budgets, DQN/PPO candidate search spaces, unshaped objective Option A/B, conservative `MedianPruner` (`>=40%` warmup), frozen PBRS params, and disjoint retraining (`§§5.2-5.3`).
+- Phase 2 Stage 2.3: Extracted exact 29-key `highway-v0` vs `highway-fast-v0` registration & semantic differences (`max_episode_steps=None`, `features_range`), recorded local hardware (`8 CPU`, `RTX 3050`), measured env-only throughput (`3.26`/`3.27` vs `37.59`/`37.58 steps/s`, `11.53x`), and specified Pilot P5 selection protocol (`§2`).
+- Phase 2 Stage 2.4: Specified proposed candidate `speed_headway_exp` equations over `(5, 5)` normalized observations, Markov-sufficiency boundary, `[0, alpha]` bounds, $\gamma_{\text{shaping}} \equiv \gamma_{\text{algo}}$, `terminated` ($\Phi=0$) vs `truncated` continuity, and separated `info["pbrs"]` logging (`§3`).
+- Phase 2 Stage 2.5: Defined disjoint seed ranges, `200k` candidate training baseline & replay-buffer resumability rule (`§6`), exact unshaped return/outcome/step-weighted speed/pre-registered `T_thresh`/IQM/bootstrap 95% CI/compute metrics (`§7`), Holm-Bonferroni + ART ANOVA + `N=5` power note + `failed_infra`/`failed_nan` policy (`§8`).
 
 **What has not been done:**
-- Axel's Phase 0 Exit Gate approvals (`Sutton_1998` deletion, 15 peripheral PDF triage, optional `Engstrom et al., 2020` acquisition, external `[VERIFY]` DOI lookups, remote `git push origin main` + second-machine clone/pull).
-- Axel's Phase 1 Exit Gate approvals (gap statement, RQs/ROs/two-sided H1-H4, unified Chapter II theory, Chapter I/II outlines, final title, advisor confirmation on `THESIS_GUIDE_2025.md` Bab II/III/IV & APA vs Harvard Lampiran 5).
-- Phase 2-5 execution (factorial & PBRS `speed_headway_exp` locks, `highway-v0` vs `highway-fast-v0` pilot benchmarks, Fixed vs Optuna search budget locks, `src/` pipeline code, main E01-E08 runs, analysis, thesis drafting).
+- Axel's Phase 0-2 Exit Gate approvals (`Sutton_1998` deletion, 15 peripheral PDF triage, optional `Engstrom et al., 2020`, `git push` + second-machine clone, Phase 1 title/gap/RQs/theory/advisor alignment, Phase 2 factorial/P5/candidate `speed_headway_exp`/HPO Option A vs B/eval & stats approvals).
+- Pilot empirical execution items in Stage 2.3 (`[-]` comparing RL behavior/learning feasibility and locking `highway-v0` vs `highway-fast-v0`), Phase 3 `src/` software implementation & unit/smoke tests, Phase 4 Pilots P1-P6, Phase 5 `E01`-`E08` main experiments & stats, and Phase 6 Indonesian thesis manuscript.
 
-**Expected next phase:** Axel reviews and approves Phase 0 & Phase 1 Exit Gates, then **Phase 2 (Research design, PBRS potential lock, HPO protocol lock, and pilot execution plan)**.  
-**Do not start:** Main experiment runs, final `speed_headway_exp` implementation claims, or environment lock before Exit Gate approvals and the Phase 2 pilot.
+**Expected next phase:** Axel reviews and approves Phase 0-2 Exit Gates, then **Phase 3 (Technical architecture, `src/` pipeline & PBRS wrapper tests)** followed by **Phase 4 (Pilots P1-P6 and main-experiment freeze)**.  
+**Do not start:** Main experiment runs (`E01`-`E08`), final PBRS claims, or silent lock-ins of open pilot parameters prior to Exit Gate approvals and Pilot P1-P6 evidence.
 
 ## Phase 0 execution run log (2026-11-30, WIB +07:00)
 
@@ -698,4 +699,12 @@ At every phase boundary:
 ## Phase 1 execution run log (2026-11-30, WIB +07:00)
 
 1. **~01:22-01:24 WIB | Phase 1 Context & Code Verification Run:** Read `MILESTONES.md` Phase 1 checklist, `RESEARCH.md`, `EXPERIMENT.md`, `DRAFT_REPORT_ORIGINAL.md`, `THESIS_GUIDE_2025.md`, `AUTHOR_WRITING_STYLE.md`, `ALGORITHMS.md`, and `HIGHWAY_ENV.md`; inspected installed `.venv` code for `SB3 2.9.2` `DQN.train`, `PPO.train`, and `RolloutBuffer.compute_returns_and_advantage`, plus `highway-env 1.12.1` `HighwayEnv._rewards`, `HighwayEnv._reward`, `KinematicObservation`, and `DiscreteMetaAction.ACTIONS_ALL`. Outcome: verified exact loss, GAE, normalization, clipping, and `(5, 5)` observation / `Discrete(5)` reward mechanics without guessing.
-2. **~01:26-01:28 WIB | Phase 1 Authoritative Document Synthesis & Sync:** Rewrote `docs/RESEARCH.md` (§§1-10 covering Stages 1.1-1.4), cross-linked alignment and unified notation in `docs/EXPERIMENT.md` §1, updated `README.md` status, and updated `docs/MILESTONES.md` and `docs/CHANGELOG.md` (followed immediately by post-edit automated verification gate and local signed commit on `main`).
+2. **~01:26-01:29 WIB | Phase 1 Authoritative Document Synthesis, Verification & Commit:** Rewrote `docs/RESEARCH.md` (§§1-10 covering Stages 1.1-1.4), cross-linked `docs/EXPERIMENT.md` §1, updated `README.md`/`MILESTONES.md`/`CHANGELOG.md`, passed post-edit verification (`PHASE_1_GATE_PASS`: 64 cites resolved, 0 antislop/preservation failures), and signed commit `b36208c7702edeac38c61641a65cd61a09084001` on `main`.
+
+## Phase 2 execution run log (2026-11-30, WIB +07:00)
+
+1. **~01:49-01:51 WIB | Environment Registration, `KinematicObservation` & Hardware Inspection:** Verified `gym.spec` for `highway-v0` (`HighwayEnv`) and `highway-fast-v0` (`HighwayEnvFast`) both have `max_episode_steps=None`, extracted all 29 resolved config keys and `info` schema, inspected `KinematicObservation.__init__/normalize_obs/observe`, verified `Vehicle.MAX_SPEED=40.0`, `AbstractLane.DEFAULT_WIDTH=4`, `AbstractEnv.PERCEPTION_DISTANCE=200.0`, `features_range` (`y`: `[-16,16]` vs `[-12,12]`), and local hardware (`8` CPU cores, `NVIDIA GeForce RTX 3050`).
+2. **~01:50-01:51 WIB | Pre-Pilot Env-Only Throughput Benchmarks (`seed=42`, `IDLE` policy):**
+   - Run 2a (`100` steps): `highway-v0` `30.669 s` (`3.26 steps/s`, `term=4, trunc=0`); `highway-fast-v0` `2.660 s` (`37.59 steps/s`, `term=5, trunc=1`).
+   - Run 2b (`40` steps replication + reset time): `highway-v0` reset `0.014 s`, `40` steps in `12.245 s` (`3.27 steps/s`, `term=2, trunc=0`); `highway-fast-v0` reset `0.007 s`, `40` steps in `1.064 s` (`37.58 steps/s`, `term=1, trunc=1`) -> `11.53x` raw physics speedup.
+3. **~01:54-01:56 WIB | Phase 2 Methodology Specification & Document Sync:** Specified `docs/EXPERIMENT.md` (§§1-10 covering Stages 2.1-2.5), cross-linked `docs/RESEARCH.md` (§§7.8, 10), updated `README.md`, and synchronized `docs/MILESTONES.md` and `docs/CHANGELOG.md` (followed immediately by post-edit verification gate and local signed commit on `main`).
