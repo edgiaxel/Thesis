@@ -53,6 +53,27 @@ These environment variants have been reported in prior project discussion to dif
 
 The comparison is a pilot suitability/feasibility assessment. Because the variants may change task semantics, do not interpret it as a pure speed-only comparison or claim their results are directly interchangeable.
 
+### Verified Phase 0 environment and software inventory
+
+Inspected directly in the repository `.venv` (`Python 3.12.16`, `cuda_available=True`):
+
+| Package | Verified Version | Verification Source |
+|---|---|---|
+| `gymnasium` | `1.4.0` | `.venv` runtime & metadata |
+| `highway-env` | `1.12.1` | `.venv` runtime (`Edouard Leurent`) |
+| `stable-baselines3` | `2.9.2` | `.venv` runtime (`Antonin Raffin`) |
+| `optuna` | `5.1.0` | `.venv` runtime (`Takuya Akiba`) |
+| `torch` | `2.15.0+cu132` | `.venv` runtime |
+| `numpy` | `2.5.4` | `.venv` runtime |
+| `pandas` | `3.1.1` | `.venv` runtime |
+| `scipy` | `1.18.1` | `.venv` runtime |
+
+Direct source inspection of installed `highway-env 1.12.1` (`HighwayEnv.default_config()` and `HighwayEnvFast.default_config()`) verified identical observation and action spaces across both candidates: `Kinematics` `Box(-inf, inf, (5, 5), float32)` and `DiscreteMetaAction` `Discrete(5)` with `policy_frequency=1`, `reward_speed_range=[20, 30]`, `collision_reward=-1`, `right_lane_reward=0.1`, `high_speed_reward=0.4`, `lane_change_reward=0`, `normalize_reward=True`, `offroad_terminal=False`, `offscreen_rendering=True`, and `neighbour_vehicles_connected_lanes=False`. `HighwayEnvFast` differs from `HighwayEnv` in exactly five parameters: `simulation_frequency` (`5` vs `15`), `lanes_count` (`3` vs `4`), `vehicles_count` (`20` vs `50`), `duration` (`30` vs `40`), and `ego_spacing` (`1.5` vs `2`). Code inspection also confirmed:
+
+1. `HighwayEnv._rewards()` computes `forward_speed = speed * cos(heading)` scaled clipped onto `[20, 30] -> [0, 1]`; `HighwayEnv._reward()` sums `collision_reward`, `right_lane_reward`, and `high_speed_reward` (note `lane_change_reward` is not summed in `HighwayEnv._rewards()`), scales from `[-1, 0.5]` to `[0, 1]` under `normalize_reward=True`, and multiplies by `on_road_reward`.
+2. `_is_terminated()` triggers on `vehicle.crashed or (offroad_terminal and not on_road)`, whereas `_is_truncated()` triggers at `time >= duration`.
+3. **Reference conflict vs `docs/HIGHWAY_ENV.md`:** Installed `highway-env 1.12.1` defaults to `offscreen_rendering: True` (rather than `None` in `docs/HIGHWAY_ENV.md`) and includes `neighbour_vehicles_connected_lanes: False`. Keep `highway-v0` vs `highway-fast-v0` selection OPEN pending the Phase 1 pilot.
+
 ## 3. Original reward and PBRS
 
 Original condition:
@@ -93,6 +114,8 @@ Before implementation, specify:
 - Why the potential is appropriate for the task and supported by literature.
 
 PBRS is not an arbitrary additional speed/headway reward. It adds a discounted potential difference between consecutive states. Its theoretical policy-invariance properties depend on satisfying the formulation's assumptions, including appropriate episodic/terminal treatment.
+
+Specifically, Grześ (2017) proves that in episodic finite-horizon MDPs, allowing nonzero potential values at absorbing or crash terminal states breaks policy invariance across variable episode lengths unless $\Phi(s_{\text{terminal}}) = 0$. Therefore, the Phase 2 PBRS wrapper must force $\Phi(s_{\text{terminal}}) = 0$ on true termination (`terminated=True`, e.g., crash or off-road end) while distinguishing time-limit truncation (`truncated=True`) per Gymnasium semantics (Kwiatkowski et al., 2025). In addition, Wiewiora (2003) and Müller and Kudenko (2025) show that PBRS interacts with initial $Q$-values and base step rewards under DQN bootstrapping; consequently, potential scale, bias alignment, and discount factor consistency must be verified cleanly without claiming `speed_headway_exp` as approved before researcher sign-off.
 
 ### Wrapper requirements
 
@@ -140,6 +163,27 @@ Record and freeze:
 - Any other non-default settings.
 
 Do not copy values from old experiments without verifying the exact code/configuration and context. The previously discussed architectures and learning rates are historical clues, not approved final settings.
+
+### Verified Stable-Baselines3 `2.9.2` defaults and `docs/HYPERPARAMETER.md` reconciliation
+
+Inspected directly against installed `stable-baselines3 2.9.2` `DQN.__init__` and `PPO.__init__`:
+
+| Parameter | SB3 `2.9.2` DQN Default | SB3 `2.9.2` PPO Default | Conflict / Note vs `docs/HYPERPARAMETER.md` |
+|---|---|---|---|
+| `learning_rate` | `0.0001` (`1e-4`) | `0.0003` (`3e-4`) | Matches `docs/HYPERPARAMETER.md`; HighwayEnv tutorial quickstart (`lr=5e-4`, `gamma=0.8`) is historical context only |
+| `buffer_size` / `n_steps` (rollout) | `1000000` (`buffer_size`) | `2048` (`n_steps`) | Matches `docs/HYPERPARAMETER.md` |
+| `learning_starts` (DQN) | `100` | N/A | **CONFLICT:** `docs/HYPERPARAMETER.md` recorded `50000`; actual SB3 `2.9.2` defaults to `100` |
+| `n_steps` (DQN n-step return) | `1` | N/A | **CONFLICT / NEW:** Present in SB3 `2.9.2` `DQN.__init__`; omitted in `docs/HYPERPARAMETER.md` |
+| `batch_size` | `32` | `64` | Matches |
+| `gamma` | `0.99` | `0.99` | Matches |
+| `tau` / `gae_lambda` | `tau=1.0` | `gae_lambda=0.95` | Matches |
+| `train_freq` / `n_epochs` | `train_freq=4` | `n_epochs=10` | Matches |
+| `gradient_steps` / `clip_range` | `gradient_steps=1` | `clip_range=0.2` | Matches |
+| `target_update_interval` / `ent_coef` | `10000` | `0.0` | Matches |
+| `exploration_*` / `vf_coef` | `frac=0.1, init=1.0, final=0.05` | `vf_coef=0.5` | Matches |
+| `max_grad_norm` / `normalize_advantage` | `10` / N/A | `0.5` / `True` | Matches |
+
+Exact fixed baseline settings, Optuna search spaces, trial budgets, and tuning vs testing seed partitions remain open pending researcher sign-off after the Phase 1 pilot.
 
 ## 5. Hyperparameter conditions
 

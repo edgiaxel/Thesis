@@ -2,7 +2,7 @@
 
 Research project investigating the effect of Potential-Based Reward Shaping (PBRS) on DQN and PPO in a highway-driving reinforcement-learning environment, including the contribution of hyperparameter optimization.
 
-> **Project status:** Reorganization and research-protocol definition  
+> **Project status:** Phase 0 repository setup, corpus cleanup, literature synthesis, and document reconciliation complete; awaiting Phase 0 Exit Gate review before Phase 1 pilot
 > **Researcher:** Axel  
 > **Submission deadline currently stated:** 4 December 2026, 23:59 WIB  
 > **Important:** The deadline is a project constraint, not evidence that all experiments can be completed by then.
@@ -35,21 +35,23 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 .
 ├── README.md
 ├── AGENTS.md
-├── CHANGELOG.md
+├── .gitignore
+├── .gitattributes
 ├── agents/
 │   ├── PERSONA.md
 │   └── BEHAVIOR.md
 ├── docs/
-│   ├── MILESTONES.md
-│   ├── RESEARCH.md
-│   ├── LITERATURE.md
-│   ├── EXPERIMENT.md
-│   ├── ALGORITHMS.md                 # Existing source document
-│   ├── AUTHOR_WRITING_STYLE.md       # Existing source document
-│   ├── DRAFT_REPORT_ORIGINAL.md      # Historical draft; not automatically authoritative
-│   ├── HIGHWAY_ENV.md                # Existing environment reference
-│   ├── HYPERPARAMETER.md             # Existing SB3/reference settings
-│   └── THESIS_GUIDE_2025.md          # College thesis guide
+│   ├── CHANGELOG.md                  # Authoritative append-only session & decision log
+│   ├── MILESTONES.md                 # Authoritative roadmap, gate checklists & D01-D20
+│   ├── RESEARCH.md                   # Authoritative RQs, hypotheses, scope & PBRS math
+│   ├── LITERATURE.md                 # Authoritative 103->98 audit, bibliography & synthesis
+│   ├── EXPERIMENT.md                 # Authoritative E01-E08 matrix & verified env/SB3 specs
+│   ├── ALGORITHMS.md                 # Reference background document
+│   ├── AUTHOR_WRITING_STYLE.md       # Authoritative manuscript voice guide
+│   ├── DRAFT_REPORT_ORIGINAL.md      # Preserved historical draft (not authoritative)
+│   ├── HIGHWAY_ENV.md                # Reference background (superseded on minor 1.12.1 defaults)
+│   ├── HYPERPARAMETER.md             # Reference background (superseded on SB3 2.9.2 DQN defaults)
+│   └── THESIS_GUIDE_2025.md          # Institutional STMIK LIKMI formatting & guide
 ├── papers/
 ├── src/
 │   ├── environments/

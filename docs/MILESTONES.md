@@ -55,86 +55,86 @@ This is the living execution tracker, not a substitute for the detailed research
 
 ### Stage 0.1 — Repository audit and preservation
 
-- [ ] Inspect current Git status, branches, remotes, commit history, and tracked/untracked files.
-- [ ] Confirm which repository is the clean active repository and which previous repository is historical.
-- [ ] Create or verify a backup/tag of the previous working tree before destructive changes.
-- [ ] Inventory existing source documents in `docs/`.
-- [ ] Identify historical experiment code, logs, checkpoints, figures, and reports.
-- [ ] Separate obsolete implementation from potentially useful historical evidence.
-- [ ] Do not delete old results until their contents and retention decision are recorded.
-- [ ] Confirm the active repository can be cloned/pulled on both the PC and laptop.
-- [ ] Verify Git line-ending and filename portability.
-- [ ] Check large files and decide whether Git LFS is necessary.
-- [ ] Create the agreed folder structure only where needed.
+- [x] Inspect current Git status, branches, remotes, commit history, and tracked/untracked files. (Verified `main`, `origin` remote URL `git@github.com-personal:edgiaxel/Thesis.git`, initial empty history -> root signed commit `439bad39a3b06b0c6200e9021dca3a18410b6694`.)
+- [x] Confirm which repository is the clean active repository and which previous repository is historical. (Checked parent directory `/home/axel/Development/`; `/home/axel/Development/Thesis` is the active repository and no separate old thesis folder exists locally.)
+- [x] Create or verify a backup/tag of the previous working tree before destructive changes. (Created signed commit `439bad39a3b06b0c6200e9021dca3a18410b6694` and annotated tag `backup/pre-phase0-cleanup`.)
+- [x] Inventory existing source documents in `docs/`. (All 11 `docs/*.md` files inspected and mapped in `RESEARCH.md` §13.)
+- [x] Identify historical experiment code, logs, checkpoints, figures, and reports. (Confirmed none exist in workspace outside `docs/DRAFT_REPORT_ORIGINAL.md` and `papers/`.)
+- [x] Separate obsolete implementation from potentially useful historical evidence. (Authority hierarchy recorded in `RESEARCH.md` §13 and `README.md`.)
+- [x] Do not delete old results until their contents and retention decision are recorded. (No historical results removed; `DRAFT_REPORT_ORIGINAL.md` preserved byte-for-byte.)
+- [-] Confirm the active repository can be cloned/pulled on both the PC and laptop. (Not executed: kept local without pushing to `origin`; requires researcher push and second-machine clone/pull check.)
+- [x] Verify Git line-ending and filename portability. (Added `.gitattributes` and `.gitignore`; verified `.venv/` ignored via `git check-ignore`; enforced ASCII filenames in `papers/`.)
+- [x] Check large files and decide whether Git LFS is necessary. (Audited `papers/` ~124 MB; largest PDF ~14.98 MB `Huang_2024_OpenRLBenchmark.pdf`, below 50/100 MB limits; Git LFS unnecessary for Phase 0 and deferred until Phase 3/4 checkpoints.)
+- [x] Create the agreed folder structure only where needed. (Verified no empty `src/`, `configs/`, `experiments/`, `results/`, or `reports/` directories created prematurely.)
 
-**Exit evidence:** Git audit/backup record, approved repository tree, and successful clone/pull test on the second machine.
+**Exit evidence:** Signed baseline commit `439bad39`, tag `backup/pre-phase0-cleanup`, verified `.gitignore`/`.gitattributes`, and authority tree in `README.md`; second-machine clone/pull (`[-]`) remains open pending remote push by Axel.
 
 ### Stage 0.2 — Paper inventory and deduplication
 
-- [ ] Enumerate every PDF in `papers/`.
-- [ ] Record file size and SHA-256 hash.
-- [ ] Detect exact duplicates by hash.
-- [ ] Detect likely duplicates with different filenames by comparing title, authors, year, DOI, and content.
-- [ ] Inspect suspicious pairs manually before removing anything.
-- [ ] Identify malformed, unreadable, incomplete, or unrelated papers.
-- [ ] Verify bibliographic metadata from the paper itself or a reliable publication record.
-- [ ] Rename verified papers using `Author_Year_ShortTitle.pdf`.
-- [ ] Use portable filenames (avoid Windows-invalid characters and control characters).
-- [ ] Preserve a mapping from old filename to new filename.
-- [ ] Record removed duplicates and their retained canonical file.
-- [ ] Do not remove relevant but weakly related papers without recording the reason.
+- [x] Enumerate every PDF in `papers/`. (103 original PDFs enumerated in `docs/LITERATURE.md` §1.3.)
+- [x] Record file size and SHA-256 hash. (Full 64-char SHA-256 digests and exact byte sizes recorded for all 103 entries.)
+- [x] Detect exact duplicates by hash. (Removed 1 byte-identical duplicate: `Implementation Matters in Deep Policy Gradients.pdf` matched `Henderson_2018_DeepRLThatMatters.pdf`.)
+- [x] Detect likely duplicates with different filenames by comparing title, authors, year, DOI, and content. (Removed 4 Ghostscript re-encoded duplicates matching retained originals in text, pages, and DOI/arXiv identity.)
+- [x] Inspect suspicious pairs manually before removing anything. (Verified `pdftotext`, `pdfinfo`, and identity on every deleted duplicate; documented in `docs/LITERATURE.md` §1.2.)
+- [x] Identify malformed, unreadable, incomplete, or unrelated papers. (Flagged `Ng_1999` missing ToUnicode CMap after visual read of all 10 rendered pages; isolated `Sutton_1998` 10-page Index excerpt in §2.2; labeled 15 unrelated domain PDFs as `Peripheral`.)
+- [x] Verify bibliographic metadata from the paper itself or a reliable publication record. (Verified from PDF page headers/extracts; unprinted volume/page/DOI values tagged `[VERIFY]`.)
+- [x] Rename verified papers using `Author_Year_ShortTitle.pdf`. (All 98 retained PDFs renamed cleanly.)
+- [x] Use portable filenames (avoid Windows-invalid characters and control characters). (Verified zero spaces, colons, newlines, or non-ASCII characters across all 98 PDFs.)
+- [x] Preserve a mapping from old filename to new filename. (Full 103-row mapping recorded in `docs/LITERATURE.md` §1.3.)
+- [x] Record removed duplicates and their retained canonical file. (Recorded in `docs/LITERATURE.md` §§1.1-1.3.)
+- [x] Do not remove relevant but weakly related papers without recording the reason. (Retained 15 peripheral papers pending Axel's pruning approval.)
 
-**Exit evidence:** Clean PDF directory and a complete inventory with duplicate decisions.
+**Exit evidence:** Clean `papers/` directory (`98` verified PDFs) and complete 103-row inventory in [`LITERATURE.md`](LITERATURE.md).
 
 ### Stage 0.3 — Bibliography records
 
-- [ ] Create one consolidated bibliography in `docs/LITERATURE.md`.
-- [ ] Record every retained paper using APA 7th edition reference formatting.
-- [ ] Include DOI or stable publisher URL when available.
-- [ ] Include abstract or a clearly labeled concise abstract summary.
-- [ ] Record objective, method, findings, limitations, and relevance.
-- [ ] Mark uncertain metadata rather than guessing.
-- [ ] Use APA author-date in-text citations in all synthesis prose.
-- [ ] Check that every in-text citation has a matching reference and vice versa.
+- [x] Create one consolidated bibliography in `docs/LITERATURE.md`. (All records consolidated in `docs/LITERATURE.md` §2.)
+- [x] Record every retained paper using APA 7th edition reference formatting. (97 full records in §2.1 sorted A-Z; incomplete `Sutton_1998` in §2.2; missing `Engstrom et al., 2020` in §2.3; software refs in §2.4.)
+- [x] Include DOI or stable publisher URL when available. (Verified DOIs/arXiv URLs included; missing metadata tagged `[VERIFY]`.)
+- [x] Include abstract or a clearly labeled concise abstract summary. (Included in every §2.1 record.)
+- [x] Record objective, method, findings, limitations, and relevance. (Recorded for all 97 §2.1 entries, distinguishing author-stated vs observed limitations.)
+- [x] Mark uncertain metadata rather than guessing. (`[VERIFY]` markers applied explicitly where publisher pagination/DOIs were absent from PDFs.)
+- [x] Use APA author-date in-text citations in all synthesis prose. (Enforced across `docs/LITERATURE.md` §§3-5 with zero `P01`-style internal IDs.)
+- [x] Check that every in-text citation has a matching reference and vice versa. (Cross-checked against §2.1 and §2.4; missing `Engstrom et al., 2020` excluded from narrative claims.)
 
-**Exit evidence:** Auditable bibliography and paper records; incomplete metadata visibly flagged.
+**Exit evidence:** Auditable APA 7th bibliography and 97 structured records in [`LITERATURE.md`](LITERATURE.md) §2, with unprinted metadata flagged `[VERIFY]`.
 
 ### Stage 0.4 — Literature extraction and synthesis
 
-- [ ] Extract foundational RL theory.
-- [ ] Extract deep RL theory.
-- [ ] Extract DQN theory, mechanics, and relevant limitations.
-- [ ] Extract PPO theory, mechanics, and relevant limitations.
-- [ ] Extract reward engineering and reward specification literature.
-- [ ] Extract PBRS theory, policy-invariance conditions, and applied work.
-- [ ] Extract autonomous-driving RL literature.
-- [ ] Extract highway simulator/environment literature.
-- [ ] Extract hyperparameter tuning and HPO literature.
-- [ ] Extract experimental design, benchmarking, evaluation, and reproducibility literature.
-- [ ] Distinguish theoretical papers, surveys, empirical studies, and implementation/framework papers.
-- [ ] Record study settings and metrics when discussing empirical results.
-- [ ] Identify agreements, disagreements, methodological limitations, and evidence gaps.
-- [ ] Build a literature synthesis rather than a sequence of disconnected paper summaries.
-- [ ] Draft a candidate research-gap argument with citations.
-- [ ] Verify that each claimed gap is genuinely supported by the reviewed corpus.
+- [x] Extract foundational RL theory. (`LITERATURE.md` §3.1)
+- [x] Extract deep RL theory. (`LITERATURE.md` §3.2)
+- [x] Extract DQN theory, mechanics, and relevant limitations. (`LITERATURE.md` §3.3)
+- [x] Extract PPO theory, mechanics, and relevant limitations. (`LITERATURE.md` §3.4)
+- [x] Extract reward engineering and reward specification literature. (`LITERATURE.md` §3.5)
+- [x] Extract PBRS theory, policy-invariance conditions, and applied work. (`LITERATURE.md` §3.6)
+- [x] Extract autonomous-driving RL literature. (`LITERATURE.md` §§3.5, 3.7)
+- [x] Extract highway simulator/environment literature. (`LITERATURE.md` §3.7)
+- [x] Extract hyperparameter tuning and HPO literature. (`LITERATURE.md` §3.8)
+- [x] Extract experimental design, benchmarking, evaluation, and reproducibility literature. (`LITERATURE.md` §3.9)
+- [x] Distinguish theoretical papers, surveys, empirical studies, and implementation/framework papers. (Labeled per record in §1.3, §2.1, and §4 synthesis matrix.)
+- [x] Record study settings and metrics when discussing empirical results. (Concrete settings, seeds, speeds, crash rates, fANOVA shares recorded in §§2.1, 3, and 4.)
+- [x] Identify agreements, disagreements, methodological limitations, and evidence gaps. (Synthesized across §§3.1-3.9.)
+- [x] Build a literature synthesis rather than a sequence of disconnected paper summaries. (`LITERATURE.md` §§3-4, 45-row synthesis matrix.)
+- [x] Draft a candidate research-gap argument with citations. (`LITERATURE.md` §5, 6-step argument marked candidate pending approval.)
+- [x] Verify that each claimed gap is genuinely supported by the reviewed corpus. (Anchored directly in verified §2 records.)
 
-**Exit evidence:** Thematic synthesis and evidence-backed candidate gap, ready for researcher review.
+**Exit evidence:** Thematic synthesis (§3), 45-study synthesis matrix (§4), and candidate 6-step research-gap argument (§5) in [`LITERATURE.md`](LITERATURE.md).
 
 ### Phase 0.5 — Existing document reconciliation
 
-- [ ] Inspect `ALGORITHMS.md`.
-- [ ] Inspect `AUTHOR_WRITING_STYLE.md`.
-- [ ] Inspect `DRAFT_REPORT_ORIGINAL.md`.
-- [ ] Inspect `HIGHWAY_ENV.md`.
-- [ ] Inspect `HYPERPARAMETER.md`.
-- [ ] Inspect `THESIS_GUIDE_2025.md`.
-- [ ] Identify which documents remain authoritative references and which are historical.
-- [ ] Preserve the original draft; do not silently overwrite it.
-- [ ] Map existing content into `RESEARCH.md`, `LITERATURE.md`, and `EXPERIMENT.md` where appropriate.
-- [ ] Resolve conflicting values by inspecting source evidence, not by choosing whichever value appears newest.
-- [ ] Keep `AUTHOR_WRITING_STYLE.md` as the writing-style authority; do not create a duplicate writing guide.
+- [x] Inspect `ALGORITHMS.md`. (Read lines 1-964; mapped as reference in `RESEARCH.md` §13.)
+- [x] Inspect `AUTHOR_WRITING_STYLE.md`. (Read lines 1-345; preserved as writing authority.)
+- [x] Inspect `DRAFT_REPORT_ORIGINAL.md`. (Read lines 1-226; documented scope/APA discrepancies in `RESEARCH.md` §13.)
+- [x] Inspect `HIGHWAY_ENV.md`. (Read lines 1-1012; reconciled `offscreen_rendering` and `neighbour_vehicles_connected_lanes` against `highway-env 1.12.1` in `EXPERIMENT.md` §2.)
+- [x] Inspect `HYPERPARAMETER.md`. (Read lines 1-147; reconciled `learning_starts=100` and `n_steps=1` against `stable-baselines3 2.9.2` in `EXPERIMENT.md` §4.)
+- [x] Inspect `THESIS_GUIDE_2025.md`. (Read lines 1-347; logged institutional formatting/citation advisor items in `RESEARCH.md` §13.)
+- [x] Identify which documents remain authoritative references and which are historical. (Recorded in `RESEARCH.md` §13 and `README.md`.)
+- [x] Preserve the original draft; do not silently overwrite it. (Diff against `backup/pre-phase0-cleanup` verified empty.)
+- [x] Map existing content into `RESEARCH.md`, `LITERATURE.md`, and `EXPERIMENT.md` where appropriate. (Reconciled in `RESEARCH.md` §§8, 13 and `EXPERIMENT.md` §§2-4.)
+- [x] Resolve conflicting values by inspecting source evidence, not by choosing whichever value appears newest. (Verified directly against installed `.venv` `highway-env 1.12.1` and `stable-baselines3 2.9.2` source code and PDF headers.)
+- [x] Keep `AUTHOR_WRITING_STYLE.md` as the writing-style authority; do not create a duplicate writing guide. (Verified preserved untouched.)
 
-**Exit gate:** Axel approves the cleaned repository, paper corpus, and document authority map.
+- [!] **Exit gate:** Awaiting Axel's review and approval of the cleaned repository, paper corpus triage (deletion of `Sutton_1998_RLIntroductionIndexExcerpt.pdf`, retention/pruning of 15 peripheral papers, optional acquisition of `Engstrom et al., 2020`), document authority map, and remote push / second-machine clone test before Phase 1.
 
 ---
 
@@ -645,7 +645,7 @@ For every run:
 
 - [ ] Exact research questions and directional hypotheses.
 - [ ] Exact PBRS potential equation, input variables, scaling, bounds, and terminal treatment.
-- [ ] Exact highway-env and SB3 package versions.
+- [x] Exact `highway-env` and `SB3` package versions: `highway-env 1.12.1`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `optuna 5.1.0`, `torch 2.15.0+cu132`, Python `3.12.16` (verified in `.venv`; see [`EXPERIMENT.md`](EXPERIMENT.md) §§2, 4).
 - [ ] Final selected environment variant and its complete configuration.
 - [ ] Exact fixed hyperparameters for DQN and PPO.
 - [ ] Optuna search spaces, sampler, objective, pruning policy, trial/compute budget.
@@ -670,6 +670,26 @@ At every phase boundary:
 
 ## Current handoff
 
-**Current phase:** Phase 0 — repository and literature preparation  
-**Immediate next action:** Audit and preserve the existing repository, then inventory and deduplicate the PDF corpus.  
-**Do not start:** Main experiment runs, final PBRS claims, or final environment selection before the required pilot and approval.
+**Date / Time:** 2026-11-30 01:05 +07:00  
+**Current phase:** Phase 0 (Stages 0.1-0.5 executed; awaiting Phase 0 Exit Gate review)  
+**What has been done:**
+- Stage 0.1: Added `.gitignore` and `.gitattributes`, confirmed `.venv/` ignored, created signed baseline commit `439bad39a3b06b0c6200e9021dca3a18410b6694` and tag `backup/pre-phase0-cleanup`, audited `.venv` packages and repo size (~124 MB after cleanup, max PDF ~14.98 MB).
+- Stage 0.2: Audited all 103 original PDFs with SHA-256, removed 5 verified duplicates (1 exact copy + 4 Ghostscript re-encoded copies), renamed 98 retained PDFs to portable `Author_Year_ShortTitle.pdf`, recorded complete 103-row mapping in `docs/LITERATURE.md` §1.
+- Stages 0.3-0.4: Built APA 7th bibliography and structured records (97 full records in §2.1, incomplete `Sutton_1998` in §2.2, missing `Engstrom et al., 2020` in §2.3, verified software refs in §2.4), thematic synthesis (§§3.1-3.9), 45-study synthesis matrix (§4), candidate 6-step research-gap argument (§5), and APA 7th checklist (§6).
+- Stage 0.5: Reconciled `EXPERIMENT.md` (§§2-4), `RESEARCH.md` (§§8, 13-14), and `README.md` against `.venv` runtime code (`highway-env 1.12.1`, `stable-baselines3 2.9.2`) and `papers/` while preserving historical/reference docs untouched.
+
+**What has not been done:**
+- Researcher Phase 0 Exit Gate approvals (`Sutton_1998` deletion, 15 peripheral PDF triage, optional `Engstrom et al., 2020` download, unresolved `[VERIFY]` external DOI/pagination checks).
+- Remote `git push origin main` and second-machine clone/pull verification (intentionally not pushed per project workflow).
+- Phase 1-5 execution (research design locks, pilot benchmarks, PBRS wrapper, Optuna HPO, main E01-E08 matrix, analysis, manuscript).
+
+**Expected next phase:** Phase 0 Exit Gate approval by Axel, followed by Phase 1 (Research discovery, final RQ/hypothesis/PBRS lock, and Phase 1 pilot setup).  
+**Do not start:** Main experiment runs, final PBRS claims, or final environment selection before Exit Gate approval and the Phase 1 pilot.
+
+## Phase 0 execution run log (2026-11-30, WIB +07:00)
+
+1. **~00:37-00:46 WIB | Repo, Git & Environment Inspection:** Verified `main` branch, `origin` remote (`git@github.com-personal:edgiaxel/Thesis.git`), Python `3.12.16` `.venv` (`gymnasium 1.4.0`, `highway-env 1.12.1`, `stable-baselines3 2.9.2`, `optuna 5.1.0`, `torch 2.15.0+cu132` CUDA active), `HighwayEnv`/`HighwayEnvFast` configs & reward code, and `SB3 2.9.2` `DQN`/`PPO` `__init__` signatures.
+2. **~00:50 WIB | Stage 0.1 Signed Git Baseline:** Created `.gitignore` and `.gitattributes`, confirmed `!! .venv/`, created signed commit `439bad39a3b06b0c6200e9021dca3a18410b6694` (`Good "git" signature`) and tag `backup/pre-phase0-cleanup`.
+3. **~00:50 WIB | Stage 0.2 Corpus Deduplication & Renaming:** Ran pre/post Python SHA-256 and `pdfinfo` verification across all 103 initial PDFs -> deleted 5 duplicates (`1` byte-identical, `4` Ghostscript near-duplicates) -> renamed and verified 98 portable PDFs (`STAGE_0_2_PASS`).
+4. **~00:52-00:58 WIB | Stage 0.3-0.4 Extraction & Targeted Paper Verification:** Generated `corpus_extract.txt` across 98 PDFs, visually inspected 10 rendered pages of `Ng_1999`, checked package metadata (`pip show`), and verified targeted sections (`Ghasemi_2025` §3.6, `Liu_2026` §6.1-8.2, `Muller_2025` §5, `Ito_2026`, `Ozkaya_2026`, `Ye_2026`, `Pineau_2020`).
+5. **~00:54-01:08 WIB | Literature Synthesis, Stage 0.5 Reconciliation & Final Verification Gate:** Populated `docs/LITERATURE.md` (§§1-6), reconciled `docs/EXPERIMENT.md`, `docs/RESEARCH.md`, and `README.md`, synchronized `docs/MILESTONES.md` and `docs/CHANGELOG.md`, ran the automated corpus/citation/antislop/preservation verification gate, and finalized with a local signed commit on `main` (without pushing).
