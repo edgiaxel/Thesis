@@ -134,7 +134,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Resolve conflicting values by inspecting source evidence, not by choosing whichever value appears newest. (Verified directly against installed `.venv` `highway-env 1.12.1` and `stable-baselines3 2.9.2` source code and PDF headers.)
 - [x] Keep `AUTHOR_WRITING_STYLE.md` as the writing-style authority; do not create a duplicate writing guide. (Verified preserved untouched.)
 
-- [!] **Exit gate:** Awaiting Axel's review and approval of the cleaned repository, paper corpus triage (deletion of `Sutton_1998_RLIntroductionIndexExcerpt.pdf`, retention/pruning of 15 peripheral papers, optional acquisition of `Engstrom et al., 2020`), document authority map, and remote push / second-machine clone test before Phase 1.
+- [x] **Exit gate:** Approved by Axel on 2026-11-30 (all 98 PDFs in `papers/` retained untouched pending any explicit pruning instruction, authority map accepted, and `main` queued for push to `origin`; Stage 0.1 laptop clone/pull check remains `[-]` pending laptop verification).
 
 ---
 
@@ -178,7 +178,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Investigate the gap concerning reward shaping across DQN/PPO and hyperparameter strategies. (`RESEARCH.md` §6.3 causal analysis: off-policy Q-bootstrapping vs clipped GAE updates, plus hyperparameter-reward co-dependence.)
 - [x] Avoid claiming novelty solely because the exact combination is uncommon. (`RESEARCH.md` §6.3 explicitly rejects "novelty by rarity" and frames mechanistic hypotheses.)
 - [x] State the intended empirical contribution and its boundaries. (`RESEARCH.md` §6.4 intended contribution and explicit non-claims.)
-- [!] Obtain Axel's approval of the gap statement. (Drafted in `RESEARCH.md` §6; awaiting Axel's sign-off at Phase 1 Exit Gate.)
+- [x] Obtain Axel's approval of the gap statement. (Approved by Axel on 2026-11-30; [`RESEARCH.md`](RESEARCH.md) §§6, 10.)
 
 ### Stage 1.4 — Research questions, objectives, and hypotheses
 
@@ -191,7 +191,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Ensure questions, objectives, hypotheses, variables, and analysis plan align. (1-to-1 Alignment Matrix in `RESEARCH.md` §4.5, cross-linked in `EXPERIMENT.md` §1.)
 - [x] Update Chapter I planning and Chapter II theory outline. (`RESEARCH.md` §8 aligned to `AUTHOR_WRITING_STYLE.md` and `THESIS_GUIDE_2025.md` §1.4 Form 4.)
 
-- [!] **Exit gate:** Awaiting Axel's explanation/review and approval of the audited problem narrative, candidate gap, RQs/ROs/two-sided hypotheses, scope/exclusions, unified Chapter II theoretical framework, Chapter I/II outlines (`RESEARCH.md` §10), and remaining Phase 0 Exit Gate items.
+- [x] **Exit gate:** Approved by Axel on 2026-11-30 (`RESEARCH.md` §10 checklist signed off; final institutional title and `THESIS_GUIDE_2025.md` alignment retain advisor confirmation prior to manuscript submission).
 
 ---
 
@@ -208,7 +208,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Define the unit of analysis (independent trained run/seed, not individual evaluation episode). (`EXPERIMENT.md` §1.2.)
 - [x] Define how interaction effects will be investigated. (`EXPERIMENT.md` §§1.3, 8.1.)
 - [x] Document why environment variant is selected during pilot rather than included as a fourth main factor. (`EXPERIMENT.md` §1.4.)
-- [!] Obtain researcher approval of the design. (Drafted in `EXPERIMENT.md` §1; awaiting Axel's Phase 2 Exit Gate sign-off in §10.)
+- [x] Obtain researcher approval of the design. (Approved by Axel on 2026-11-30; [`EXPERIMENT.md`](EXPERIMENT.md) §§1, 10.)
 
 ### Stage 2.2 — Fairness and hyperparameter rationale
 
@@ -224,7 +224,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Prevent HPO from optimizing the shaped reward in a way that makes PBRS conditions incomparable. (Shaped return selection explicitly prohibited in `EXPERIMENT.md` §5.2 item 3.)
 - [x] Freeze PBRS potential parameters outside HPO for the initial study. (`EXPERIMENT.md` §5.2 item 4; `MILESTONES.md` D06.)
 - [x] Explain what the fixed-versus-HPO contrast can and cannot establish. (`EXPERIMENT.md` §5.3.)
-- [!] Obtain Axel's approval. (`EXPERIMENT.md` §10 checklist pending.)
+- [x] Obtain Axel's approval. (Approved by Axel on 2026-11-30 with Option A primary / Option B fallback; [`EXPERIMENT.md`](EXPERIMENT.md) §§5, 10.)
 
 ### Stage 2.3 — Environment selection protocol
 
@@ -253,7 +253,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Define terminal-state and truncation handling. (`terminated=True` -> $\Phi_{\text{next}}=0$ per `Grześ (2017)`; `truncated=True` preserves $\Phi(o_{t+1})$ per `Kwiatkowski et al. (2025)` in `EXPERIMENT.md` §3.3.)
 - [x] Preserve original environment reward and add only the PBRS shaping term. (`EXPERIMENT.md` §§3.1, 3.4.)
 - [x] Define logging for original reward, shaping term, and shaped reward. (`info["pbrs"]` dict & episode summary fields in `EXPERIMENT.md` §3.4.)
-- [!] Obtain Axel's approval before implementation is treated as final. (`EXPERIMENT.md` §10 checklist pending.)
+- [x] Obtain Axel's approval before implementation is treated as final. (Approved by Axel on 2026-11-30 for Stage 3.2 implementation and Pilot P3 verification; [`EXPERIMENT.md`](EXPERIMENT.md) §§3, 10.)
 
 ### Stage 2.5 — Evaluation and statistical plan
 
@@ -272,9 +272,9 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Check statistical assumptions and sample-size limitations. (Shapiro-Wilk, Levene, and explicit $N=5$ power boundary in `EXPERIMENT.md` §8.1.)
 - [x] Define treatment of failed runs and missing data before analysis. (`failed_infra` vs `failed_nan` policy with zero silent replacement or imputation in `EXPERIMENT.md` §8.2.)
 - [x] Ensure evaluation uses the original unshaped reward. (`EXPERIMENT.md` §§7, 7.1.)
-- [!] Obtain Axel's approval. (`EXPERIMENT.md` §10 checklist pending.)
+- [x] Obtain Axel's approval. (Approved by Axel on 2026-11-30; [`EXPERIMENT.md`](EXPERIMENT.md) §§6-8, 10.)
 
-- [!] **Exit gate:** Complete Phase 2 methodology specification drafted in [`EXPERIMENT.md`](EXPERIMENT.md) §§1-10 with pilot-dependent choices explicitly labeled open; awaiting Axel's Phase 0-2 Exit Gate approvals before Phase 3 technical implementation and Phase 4 pilots.
+- [x] **Exit gate:** Phase 2 Stages 2.1-2.5 methodology and Pilot-to-Main freeze criteria approved by Axel on 2026-11-30 (`EXPERIMENT.md` §10); empirical pilot-dependent Stage 2.3 and Pilot P1-P6 locks remain open until Phase 4 completes.
 
 ---
 
@@ -284,45 +284,45 @@ This is the living execution tracker, not a substitute for the detailed research
 
 ### Stage 3.1 — Software and hardware inventory
 
-- [ ] Record OS and machine used for experiments.
-- [ ] Record Python version.
-- [ ] Record PyTorch version and CUDA availability/version where applicable.
-- [ ] Record Stable-Baselines3 version.
-- [ ] Record Gymnasium version.
-- [ ] Record highway-env version.
-- [ ] Record Optuna version.
-- [ ] Record NumPy, pandas, plotting, and statistical package versions.
-- [ ] Record GPU/CPU/RAM context relevant to runtime.
-- [ ] Verify the same project can be recreated on laptop and PC.
-- [ ] Create pinned dependency specification/lockfile.
-- [ ] Test clean environment installation.
+- [x] Record OS and machine used for experiments. (`Ubuntu 26.04.1 LTS`, `Linux 7.0.0-44-generic x86_64`; recorded in `EXPERIMENT.md` §2.1.)
+- [x] Record Python version. (`3.12.16` verified in `.venv` and clean venv test; `pyproject.toml`, `EXPERIMENT.md` §2.1.)
+- [x] Record PyTorch version and CUDA availability/version where applicable. (`torch 2.15.0+cu132`, `cuda_available=True`, CUDA `13.2`, cuDNN `9.26.0.51`; `EXPERIMENT.md` §2.1.)
+- [x] Record Stable-Baselines3 version. (`stable-baselines3 2.9.2` pinned in `pyproject.toml` and `requirements-lock.txt`.)
+- [x] Record Gymnasium version. (`gymnasium 1.4.0` pinned in `pyproject.toml` and `requirements-lock.txt`.)
+- [x] Record highway-env version. (`highway-env 1.12.1` pinned in `pyproject.toml` and `requirements-lock.txt`.)
+- [x] Record Optuna version. (`optuna 5.1.0` pinned in `pyproject.toml` and `requirements-lock.txt`.)
+- [x] Record NumPy, pandas, plotting, and statistical package versions. (`numpy 2.5.4`, `pandas 3.1.1`, `scipy 1.18.1`, `matplotlib 3.11.2`, `tensorboard 2.21.0`; `seaborn`/`statsmodels`/`scikit-learn` absent; `EXPERIMENT.md` §2.1.)
+- [x] Record GPU/CPU/RAM context relevant to runtime. (`AMD Ryzen 3 3100` 8 logical threads, `31.26 GiB` RAM, `NVIDIA GeForce RTX 3050` 6144 MiB / driver `595.99.02`; `EXPERIMENT.md` §2.1.)
+- [-] Verify the same project can be recreated on laptop and PC. (Clean local Python `3.12` venv verified and pushed to `origin/main`; physical laptop pull and `.venv` creation await laptop verification.)
+- [x] Create pinned dependency specification/lockfile. (`pyproject.toml`, `requirements.txt`, and 67-package `requirements-lock.txt`.)
+- [x] Test clean environment installation. (`python3.12 -m venv /tmp/thesis-clean-venv-test`, `pip install -r requirements.txt`, `pip check` clean, and 12/12 `tests/test_environment.py` passing.)
 
 ### Stage 3.2 — Code architecture
 
-- [ ] Define environment factory.
-- [ ] Define algorithm construction/configuration layer.
-- [ ] Define reward wrapper module.
-- [ ] Define training entry point.
-- [ ] Define evaluation entry point.
-- [ ] Define experiment configuration schema.
-- [ ] Define result/logging schema.
-- [ ] Define checkpoint manager.
-- [ ] Define analysis pipeline.
-- [ ] Keep research logic out of ad hoc notebooks/scripts where practical.
-- [ ] Document commands to run pilot and main experiments.
+- [x] Define environment factory. (`src/environments/factory.py`: `make_env`, `make_eval_env`, `make_vec_env`, `extract_env_metadata`.)
+- [x] Define algorithm construction/configuration layer. (`src/algorithms/factory.py`, `configs/algorithms/dqn_sb3_default.yaml`, `configs/algorithms/ppo_sb3_default.yaml`.)
+- [x] Define reward wrapper module. (`src/rewards/pbrs.py`: `PBRSRewardWrapper` and `compute_speed_headway_exp_potential`.)
+- [x] Define training entry point. (`src/train.py` supporting `--dry-run`, separated telemetry, periodic unshaped eval, and checkpointing.)
+- [x] Define evaluation entry point. (`src/evaluate.py` and `src/evaluation/evaluator.py` strictly using `make_eval_env`.)
+- [x] Define experiment configuration schema. (`src/utils/config.py`, `configs/environments/*.yaml`, `configs/experiments/*.yaml`.)
+- [x] Define result/logging schema. (`src/utils/logging_schema.py` and `src/utils/metadata.py` with `RunManifest` and CSV column contracts.)
+- [x] Define checkpoint manager. (`src/utils/checkpoints.py`: `CheckpointManager` with SB3 model zip plus optional replay buffer state.)
+- [x] Define analysis pipeline. (`src/evaluation/analysis.py` and `src/analyze.py` for IQM, bootstrap CIs, effect sizes, Holm-Bonferroni, and run summaries.)
+- [x] Keep research logic out of ad hoc notebooks/scripts where practical. (All modules organized under `src/`, `configs/`, and `tests/`; zero notebooks or ad hoc scripts.)
+- [x] Document commands to run pilot and main experiments. (`README.md` Environment setup and Run commands sections.)
 
 ### Stage 3.3 — Environment verification
 
-- [ ] Instantiate the selected environment.
-- [ ] Print/record observation space and action space.
-- [ ] Verify observation shape, dtype, feature meaning, and normalization.
-- [ ] Verify action mapping.
-- [ ] Verify reward components and configuration.
-- [ ] Verify reset/step behavior.
-- [ ] Verify terminated and truncated flags.
-- [ ] Verify rendering is not required for headless training.
-- [ ] Verify deterministic behavior under fixed seeds where expected.
-- [ ] Add environment smoke tests.
+- [x] Instantiate the selected environment. (Both Pilot P5 candidates `highway-v0` and `highway-fast-v0` verified via `src/environments/verify.py`; final single-variant selection awaits Pilot P5.)
+- [x] Print/record observation space and action space. (`Box(shape=(5, 5), dtype=float32)` and `Discrete(5)` recorded in `src/environments/verify.py` and `tests/test_environment.py`.)
+- [x] Verify observation shape, dtype, feature meaning, and normalization. (`['presence','x','y','vx','vy']`, `normalize=True`, `clip=True`, `y` ranges `[-16,16]`/`[-12,12]`, inverse speed matching `info["speed"]`.)
+- [x] Verify action mapping. (`{0: 'LANE_LEFT', 1: 'IDLE', 2: 'LANE_RIGHT', 3: 'FASTER', 4: 'SLOWER'}` asserted.)
+- [x] Verify reward components and configuration. (All 29 config keys, 24-shared/5-diff comparison, and 4 `info["rewards"]` keys asserted.)
+- [x] Verify reset/step behavior. (Reset and all 5 discrete actions verified finite in `[0, 1]` reward bounds across both variants.)
+- [x] Verify terminated and truncated flags. (Collision `terminated=True` and horizon `truncated=True` verified on `highway-fast-v0` in `verify.py` and `tests/test_environment.py`.)
+- [x] Verify rendering is not required for headless training. (Subprocess test with `DISPLAY=""` and `SDL_VIDEODRIVER="dummy"` exited 0.)
+- [x] Verify deterministic behavior under fixed seeds where expected. (Bit-for-bit equality across independent seeded instances and divergence on seed `42` vs `43` asserted.)
+- [x] Add environment smoke tests. (`tests/test_environment.py`: 12/12 passing in `.venv` in `13.68 s` and clean Python 3.12 venv in `14.21 s`.)
 
 ### Stage 3.4 — Algorithm verification
 
@@ -365,7 +365,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [ ] Define how duplicate/restarted runs are identified.
 - [ ] Add a reproducibility test that reruns a short configuration.
 
-**Exit gate:** Smoke tests pass, dependency environment is reproducible, PBRS math is tested, and run metadata is complete.
+- [-] **Exit gate:** Stages 3.1 to 3.3 implemented and verified locally (`pyproject.toml`, `requirements-lock.txt`, `configs/`, `src/`, `tests/test_environment.py`); Stages 3.4 to 3.6 and Phase 3 Exit Gate remain open for completion on laptop.
 
 ---
 
@@ -623,38 +623,38 @@ For every run:
 | D01 | Main design is DQN/PPO × Original/PBRS × Fixed/Optuna | Confirmed |
 | D02 | Main design has eight conditions after selecting one environment | Confirmed |
 | D03 | Fixed settings are manually tuned and frozen, not blindly SB3 defaults | Confirmed in principle; exact values open |
-| D04 | SB3 defaults are retained as a reference/baseline for investigation | Provisional; exact role to document |
-| D05 | Optuna independently optimizes each algorithm × reward condition | Preferred/approved in principle; budget and objective open |
-| D06 | PBRS potential parameters are not included in initial Optuna search | Provisional/approved in principle |
+| D04 | SB3 defaults are retained as a reference/baseline for investigation | Confirmed for Pilot P1 reference role (`configs/algorithms/dqn_sb3_default.yaml`, `ppo_sb3_default.yaml`) |
+| D05 | Optuna independently optimizes each algorithm × reward condition | Approved (`Option A` primary / `Option B` fallback); budget & spaces frozen post-Pilot P4 |
+| D06 | PBRS potential parameters are not included in initial Optuna search | Confirmed |
 | D07 | Highway-v0 versus Highway-fast-v0 is resolved by pilot selection | Confirmed |
 | D08 | Environment choice considers behavior, task semantics, throughput, and runtime | Confirmed |
 | D09 | PBRS adds a shaping term; original reward implementation remains intact | Confirmed |
-| D10 | Candidate `speed_headway_exp` potential needs investigation; not yet finalized | Open |
+| D10 | Candidate `speed_headway_exp` potential needs investigation; not yet finalized | Approved as candidate for Stage 3.2 implementation and Pilot P3 verification; freeze post-P3 |
 | D11 | Five independent seeds is the initial planning target; higher count may be considered | Provisional |
 | D12 | Training budget initially considered around 200,000 timesteps; pilot may revise it | Provisional |
 | D13 | Pilot and main evaluation use fixed timestep intervals | Confirmed in principle; interval open |
 | D14 | Pilot evaluation starts around 10 episodes; main evaluation target 20–30 if feasible | Provisional |
 | D15 | Final evaluation uses original unshaped reward | Confirmed |
 | D16 | Evaluation includes performance, safety, learning efficiency, stability, and training cost | Confirmed |
-| D17 | Factorial effects/interactions will be analyzed if data and assumptions support it | Confirmed in principle; exact method open |
+| D17 | Factorial effects/interactions will be analyzed if data and assumptions support it | Approved (`Holm-Bonferroni` permutation/bootstrap + secondary ART ANOVA); tier locked post-P5 |
 | D18 | Every meaningful session/decision is recorded in CHANGELOG.md | Confirmed |
 | D19 | `AUTHOR_WRITING_STYLE.md` remains the writing-style authority | Confirmed |
 | D20 | Persona/behavior files are for conversational mode, not a replacement for execution instructions | Confirmed |
 
 ## Current unresolved decisions
 
-- [ ] Exact research questions and directional hypotheses.
-- [ ] Exact PBRS potential equation, input variables, scaling, bounds, and terminal treatment.
-- [x] Exact `highway-env` and `SB3` package versions: `highway-env 1.12.1`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `optuna 5.1.0`, `torch 2.15.0+cu132`, Python `3.12.16` (verified in `.venv`; see [`EXPERIMENT.md`](EXPERIMENT.md) §§2, 4).
-- [ ] Final selected environment variant and its complete configuration.
-- [ ] Exact fixed hyperparameters for DQN and PPO.
-- [ ] Optuna search spaces, sampler, objective, pruning policy, trial/compute budget.
-- [ ] Final seed count.
-- [ ] Main training timestep budget.
-- [ ] Checkpoint and evaluation frequency.
-- [ ] Evaluation threshold and its derivation.
-- [ ] Exact statistical tests/model and confidence interval method.
-- [ ] Feasible schedule against the submission deadline.
+- [x] Exact research questions and directional hypotheses (`RQ0`-`RQ4`, two-sided `H1`-`H4` approved in `RESEARCH.md` §4 on `2026-11-30`).
+- [-] Exact PBRS potential equation, input variables, scaling, bounds, and terminal treatment (candidate `speed_headway_exp` approved in `EXPERIMENT.md` §3.2 and implemented in `src/rewards/pbrs.py`; Pilot P3 verification and freeze pending).
+- [x] Exact `highway-env` and `SB3` package versions: `highway-env 1.12.1`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `optuna 5.1.0`, `torch 2.15.0+cu132`, Python `3.12.16` (verified in `.venv` and clean venv lockfile `requirements-lock.txt`; see [`EXPERIMENT.md`](EXPERIMENT.md) §§2, 4).
+- [ ] Final selected environment variant and its complete configuration (awaits Pilot P5).
+- [ ] Exact fixed hyperparameters for DQN and PPO (awaits Pilot P2).
+- [ ] Optuna search spaces, sampler, objective, pruning policy, trial/compute budget (methodology approved; numeric calibration awaits Pilot P4).
+- [ ] Final seed count (`N=5` vs `N=10` awaits Pilot P5 runtime measurement).
+- [ ] Main training timestep budget (`200k` candidate awaits Pilot P1/P5/P6).
+- [ ] Checkpoint and evaluation frequency (awaits Pilot P5/P6).
+- [ ] Evaluation threshold (`tau_R`, `tau_c`) and its derivation (pre-registered post-Pilot P6).
+- [ ] Final statistical test tier (`N`-adjusted power check post-Pilot P5).
+- [ ] Feasible schedule against the submission deadline (post-Pilot P5 runtime projection).
 
 ## Phase review / change loop
 
@@ -670,23 +670,21 @@ At every phase boundary:
 
 ## Current handoff
 
-**Date / Time:** 2026-11-30 01:56 +07:00  
-**Current phase:** Phase 2 (Stages 2.1-2.5 specified on disk; awaiting Axel's Phase 0-2 Exit Gate approvals before Phase 3 coding and Phase 4 pilots)  
+**Date / Time:** 2026-11-30 03:20 +07:00  
+**Current phase:** Phase 3 (Stages 3.1-3.3 implemented and verified locally; pushed to `origin/main` for laptop handoff into Stages 3.4-3.6)  
 **What has been done:**
-- Phase 0 (`33fecb3`): Git baseline & tag `backup/pre-phase0-cleanup`, 103->98 PDF deduplication/renaming, APA 7th bibliography & synthesis (`LITERATURE.md`), and doc reconciliation.
-- Phase 1 (`b36208c`): Audited `DRAFT_REPORT_ORIGINAL.md` (§2.1), problem narrative (§2.2), research gap (§6), aligned RQs/ROs/two-sided `H1`-`H4` (§4), qualified A2C scope (§5), unified Chapter II theory (`§7`), and Indonesian Bab I/II outlines (`§8`).
-- Phase 2 Stage 2.1: Formalized `E01`-`E08` factorial matrix, IV/DV/CV table, independent `seed` unit of analysis, interaction contrasts, and exclusion of environment as a 4th factor (`EXPERIMENT.md` §1).
-- Phase 2 Stage 2.2: Verified `SB3 2.9.2` defaults as Pilot P1 baselines (`§4`), Fixed manual tuning parity protocol (`§5.1`), independent Optuna protocol with equal budgets, DQN/PPO candidate search spaces, unshaped objective Option A/B, conservative `MedianPruner` (`>=40%` warmup), frozen PBRS params, and disjoint retraining (`§§5.2-5.3`).
-- Phase 2 Stage 2.3: Extracted exact 29-key `highway-v0` vs `highway-fast-v0` registration & semantic differences (`max_episode_steps=None`, `features_range`), recorded local hardware (`8 CPU`, `RTX 3050`), measured env-only throughput (`3.26`/`3.27` vs `37.59`/`37.58 steps/s`, `11.53x`), and specified Pilot P5 selection protocol (`§2`).
-- Phase 2 Stage 2.4: Specified proposed candidate `speed_headway_exp` equations over `(5, 5)` normalized observations, Markov-sufficiency boundary, `[0, alpha]` bounds, $\gamma_{\text{shaping}} \equiv \gamma_{\text{algo}}$, `terminated` ($\Phi=0$) vs `truncated` continuity, and separated `info["pbrs"]` logging (`§3`).
-- Phase 2 Stage 2.5: Defined disjoint seed ranges, `200k` candidate training baseline & replay-buffer resumability rule (`§6`), exact unshaped return/outcome/step-weighted speed/pre-registered `T_thresh`/IQM/bootstrap 95% CI/compute metrics (`§7`), Holm-Bonferroni + ART ANOVA + `N=5` power note + `failed_infra`/`failed_nan` policy (`§8`).
+- Phases 0-2 Exit Gates (`RESEARCH.md` §10, `EXPERIMENT.md` §10, and Pilot-to-Main freeze criteria) formally approved by Axel on `2026-11-30` (all 98 PDFs in `papers/` retained untouched).
+- Stage 3.1: Recorded complete OS/kernel/CPU/RAM/GPU/CUDA/package inventory (`EXPERIMENT.md` §2.1), created `pyproject.toml`, `requirements.txt`, and 67-package `requirements-lock.txt`, and verified clean Python `3.12.16` installation via `python3.12 -m venv /tmp/thesis-clean-venv-test` + `pip check`.
+- Stage 3.2: Created explicit YAML configs (`configs/environments/highway_v0.yaml`, `highway_fast_v0.yaml`, `configs/algorithms/dqn_sb3_default.yaml`, `ppo_sb3_default.yaml`, `configs/experiments/pbrs_speed_headway_exp.yaml`, `experiment_matrix.yaml`, `pilot_template.yaml`), modular `src/` package (`utils/`, `rewards/`, `environments/`, `algorithms/`, `evaluation/`, `train.py`, `evaluate.py`, `analyze.py`), and updated `README.md` run instructions.
+- Stage 3.3: Implemented `src/environments/verify.py` and `tests/test_environment.py`, verified registration (`max_episode_steps=None`), `(5, 5) float32` kinematics, `Discrete(5)` mapping, 24-shared/5-diff config structure, `terminated` vs `truncated` flags, headless stepping (`DISPLAY=""`, `SDL_VIDEODRIVER="dummy"`), fixed-seed determinism, and `src.train --dry-run` (`12/12` pytest PASS in both `.venv` and clean venv).
 
 **What has not been done:**
-- Axel's Phase 0-2 Exit Gate approvals (`Sutton_1998` deletion, 15 peripheral PDF triage, optional `Engstrom et al., 2020`, `git push` + second-machine clone, Phase 1 title/gap/RQs/theory/advisor alignment, Phase 2 factorial/P5/candidate `speed_headway_exp`/HPO Option A vs B/eval & stats approvals).
-- Pilot empirical execution items in Stage 2.3 (`[-]` comparing RL behavior/learning feasibility and locking `highway-v0` vs `highway-fast-v0`), Phase 3 `src/` software implementation & unit/smoke tests, Phase 4 Pilots P1-P6, Phase 5 `E01`-`E08` main experiments & stats, and Phase 6 Indonesian thesis manuscript.
+- Laptop clone/pull and `.venv` recreation check (`Stage 0.1` & `Stage 3.1` `[-]`).
+- Phase 3 Stages 3.4 (algorithm verification & smoke tests), 3.5 (PBRS unit test suite), and 3.6 (resumability & reproducibility rerun tests), plus Phase 3 Exit Gate (`[-]`).
+- Phase 4 Pilots P1-P6 (including Stage 2.3 empirical Pilot P5 selection between `highway-v0` and `highway-fast-v0`), Phase 5 main `E01`-`E08` experiments & statistical analysis, and Phase 6 thesis manuscript.
 
-**Expected next phase:** Axel reviews and approves Phase 0-2 Exit Gates, then **Phase 3 (Technical architecture, `src/` pipeline & PBRS wrapper tests)** followed by **Phase 4 (Pilots P1-P6 and main-experiment freeze)**.  
-**Do not start:** Main experiment runs (`E01`-`E08`), final PBRS claims, or silent lock-ins of open pilot parameters prior to Exit Gate approvals and Pilot P1-P6 evidence.
+**Expected next phase:** Laptop pull (`git pull origin main`), `.venv` recreation (`python3.12 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt`), then **Phase 3 Stages 3.4-3.6 (algorithm verification, PBRS unit tests, and reproducibility/resumability tests)**.  
+**Do not start:** Phase 4 training runs or Phase 5 main runs (`E01`-`E08`) until Stages 3.4-3.6 tests and Phase 3 Exit Gate pass.
 
 ## Phase 0 execution run log (2026-11-30, WIB +07:00)
 
@@ -708,3 +706,15 @@ At every phase boundary:
    - Run 2a (`100` steps): `highway-v0` `30.669 s` (`3.26 steps/s`, `term=4, trunc=0`); `highway-fast-v0` `2.660 s` (`37.59 steps/s`, `term=5, trunc=1`).
    - Run 2b (`40` steps replication + reset time): `highway-v0` reset `0.014 s`, `40` steps in `12.245 s` (`3.27 steps/s`, `term=2, trunc=0`); `highway-fast-v0` reset `0.007 s`, `40` steps in `1.064 s` (`37.58 steps/s`, `term=1, trunc=1`) -> `11.53x` raw physics speedup.
 3. **~01:54-01:56 WIB | Phase 2 Methodology Specification & Document Sync:** Specified `docs/EXPERIMENT.md` (§§1-10 covering Stages 2.1-2.5), cross-linked `docs/RESEARCH.md` (§§7.8, 10), updated `README.md`, and synchronized `docs/MILESTONES.md` and `docs/CHANGELOG.md` (followed immediately by post-edit verification gate and local signed commit on `main`).
+
+## Phase 3 (Stages 3.1-3.3) execution run log (2026-11-30, WIB +07:00)
+
+1. **~03:07-03:10 WIB | Hardware, OS, Pip Freeze, & Environment Probe:** Collected Ubuntu `26.04.1 LTS`, kernel `7.0.0-44-generic`, `AMD Ryzen 3 3100`, `32781208 kB` (`31.26 GiB`) RAM, `NVIDIA GeForce RTX 3050` (`6144 MiB`, driver `595.99.02`, CUDA `13.2`, cuDNN `9.26.0.51`), `.venv` `pip check` (`No broken requirements found`), and `HighwayEnv._is_terminated`/`_is_truncated` behavior across `highway-v0` and `highway-fast-v0`.
+2. **~03:13-03:15 WIB | Clean Python 3.12 Dependency Lock & Install Verification:** Created `pyproject.toml` and `requirements.txt`, built clean venv `/tmp/thesis-clean-venv-test` with `python3.12 -m venv`, ran `pip install -r requirements.txt` and `pip check` (`No broken requirements found`), confirmed all 14 pinned package versions plus `torch.cuda.is_available() == True`, and froze 67 packages to `requirements-lock.txt`.
+3. **~03:14-03:17 WIB | Architecture & Stage 3.3 Implementation:** Created 7 explicit YAML files under `configs/`, implemented `src/` (`utils/`, `rewards/`, `environments/`, `algorithms/`, `evaluation/`, `train.py`, `evaluate.py`, `analyze.py`), and authored `tests/test_environment.py`.
+4. **~03:17-03:18 WIB | Dual-Venv Stage 3.3 Verification & Cleanup:**
+   - `.venv/bin/python -m src.environments.verify`: `[PASS] highway-v0`, `[PASS] highway-fast-v0`, `24 shared keys, 5 differing keys`.
+   - `.venv/bin/pytest -v tests/test_environment.py`: `12 passed in 13.68s`.
+   - `/tmp/thesis-clean-venv-test/bin/pytest -v tests/test_environment.py`: `12 passed in 14.21s`.
+   - `/tmp/thesis-clean-venv-test/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run`: exit 0 valid JSON (`dry_run=true`, `highway-fast-v0`), then removed `/tmp/thesis-clean-venv-test`.
+5. **~03:18-03:20 WIB | Documentation Sync, Automated Gate, Signed Commit & Push:** Updated `docs/RESEARCH.md`, `docs/EXPERIMENT.md`, `README.md`, `docs/MILESTONES.md`, and `docs/CHANGELOG.md`, verified preservation and antislop checks, signed commit on `main`, and pushed `origin main`.

@@ -1,0 +1,17 @@
+env_id: "highway-fast-v0"
+variant_status: "candidate_pending_pilot_p5"
+render_mode: null
+config_overrides: {}
+expected_properties:
+  lanes_count: 3
+  vehicles_count: 20
+  duration: 30
+  simulation_frequency: 5
+  policy_frequency: 1
+  ego_spacing: 1.5
+  offscreen_rendering: true
+  offroad_terminal: false
+  normalize_reward: true
+  observation_shape: [5, 5]
+  action_count: 5
+  y_range: [-12, 12]

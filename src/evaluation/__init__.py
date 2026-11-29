@@ -1,0 +1,29 @@
+"""Deterministic unshaped evaluation and statistical analysis utilities."""
+
+from src.evaluation.analysis import (
+    aggregate_experiment_runs,
+    bootstrap_ci,
+    cliffs_delta,
+    compute_auc_return,
+    compute_iqm,
+    compute_timesteps_to_threshold,
+    hedges_g,
+    holm_bonferroni,
+    permutation_test_two_sided,
+    summarize_condition_seeds,
+)
+from src.evaluation.evaluator import evaluate_policy_unshaped
+
+__all__ = [
+    "aggregate_experiment_runs",
+    "bootstrap_ci",
+    "cliffs_delta",
+    "compute_auc_return",
+    "compute_iqm",
+    "compute_timesteps_to_threshold",
+    "evaluate_policy_unshaped",
+    "hedges_g",
+    "holm_bonferroni",
+    "permutation_test_two_sided",
+    "summarize_condition_seeds",
+]

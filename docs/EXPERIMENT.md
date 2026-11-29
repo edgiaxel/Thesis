@@ -1,6 +1,6 @@
 # Experimental Methodology and Technical Specification
 
-**Status:** Phase 2 Stages 2.1 to 2.5 methodology specified on 2026-11-30; all researcher approval gates and pilot-dependent locks (`highway-v0` vs `highway-fast-v0`, candidate `speed_headway_exp` potential equation, Fixed settings, Optuna search budgets, seed count, timestep budget, and statistical freeze) remain explicitly open pending Axel's review and Phase 4 pilot validation.
+**Status:** Phase 2 Stages 2.1 to 2.5 methodology and Pilot-to-Main freeze criteria approved by Axel on 2026-11-30; empirical pilot-dependent locks (`highway-v0` vs `highway-fast-v0`, Fixed hyperparameters, Optuna budgets, seed count, timestep budget, performance thresholds, and statistical tier) remain open until Phase 4 Pilots P1 to P6 complete. Phase 3 Stages 3.1 to 3.3 software inventory, architecture, and environment verification completed on 2026-11-30.
 
 ---
 
@@ -53,19 +53,17 @@ Expanding the design with both `highway-v0` and `highway-fast-v0` would double t
 
 ### 2.1 Verified runtime software and hardware inventory
 
-Inspected directly inside the active repository `.venv` on the execution workstation:
+Inspected directly inside the active repository `.venv` and verified in a clean Python `3.12.16` virtual environment built from [`requirements.txt`](../requirements.txt) (pinned in [`pyproject.toml`](../pyproject.toml) and [`requirements-lock.txt`](../requirements-lock.txt)):
 
 | Component | Verified Value / Version | Inspection Evidence |
 |---|---|---|
-| Python | `3.12.16` | `.venv/bin/python` runtime |
-| Operating System | Linux | Workstation environment (`AGENTS.md` / runtime) |
-| CPU / GPU Hardware | `8` CPU cores, `NVIDIA GeForce RTX 3050` | `os.cpu_count()`, `torch.cuda.get_device_name(0)` (`cuda_available=True`) |
-| `gymnasium` | `1.4.0` | `.venv` runtime & metadata |
-| `highway-env` | `1.12.1` | `.venv` runtime (`Edouard Leurent`) |
-| `stable-baselines3` | `2.9.2` | `.venv` runtime (`Antonin Raffin`) |
-| `optuna` | `5.1.0` | `.venv` runtime (`Takuya Akiba`) |
-| `torch` | `2.15.0+cu132` | `.venv` runtime |
-| `numpy` / `pandas` / `scipy` | `2.5.4` / `3.1.1` / `1.18.1` | `.venv` runtime |
+| Operating System & Kernel | `Ubuntu 26.04.1 LTS` (`Linux 7.0.0-44-generic x86_64`) | `/etc/os-release`, `platform.platform()` |
+| Python | `3.12.16` | `.venv/bin/python` and clean venv test |
+| CPU & System RAM | `AMD Ryzen 3 3100 4-Core Processor` (`8` logical threads), `31.26 GiB` RAM | `/proc/cpuinfo`, `/proc/meminfo`, `psutil` |
+| GPU & CUDA Stack | `NVIDIA GeForce RTX 3050` (`6144 MiB` VRAM, driver `595.99.02`), CUDA `13.2`, cuDNN `9.26.0.51` | `nvidia-smi`, `torch.cuda` (`cuda_available=True`) |
+| Core RL & Env Libraries | `torch 2.15.0+cu132`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `highway-env 1.12.1`, `optuna 5.1.0` | `.venv` and `requirements-lock.txt` |
+| Data, Stats & Plotting | `numpy 2.5.4`, `pandas 3.1.1`, `scipy 1.18.1`, `matplotlib 3.11.2`, `tensorboard 2.21.0` | `.venv` runtime (`seaborn`, `statsmodels`, `scikit-learn` not installed) |
+| Config, Testing & Runtime Utils | `PyYAML 6.0.4`, `pytest 9.2.0`, `pygame-ce 2.5.8`, `tqdm 4.70.1`, `psutil 7.2.2` | `.venv` and `requirements-lock.txt` |
 
 ### 2.2 Registration behavior and verified 29-key configuration comparison
 
@@ -305,14 +303,14 @@ Permanent run IDs follow the 8-cell convention (`E01_DQN_Original_Fixed` through
 
 ## 10. Phase 2 approval and pilot-to-main freeze checklist
 
-**Stage 2.1-2.5 methodology approval (Phase 2 Exit Gate, before Phase 3 coding & Phase 4 pilots):**
-- [ ] Axel approves the `2 x 2 x 2` factorial variables, `seed` unit of analysis, and interaction plan (`§1`).
-- [ ] Axel approves Pilot P5 environment selection protocol (`highway-v0` vs `highway-fast-v0`) (`§2`).
-- [ ] Axel approves the candidate `speed_headway_exp` PBRS equation, input bounds, clear-lane fallback, discount lock, and `terminated` (`Phi=0`) vs `truncated` handling for Phase 3 implementation and Pilot P3 verification (`§3`).
-- [ ] Axel approves Fixed manual protocol (`§5.1`), Optuna candidate search spaces, HPO objective Option A vs Option B, `MedianPruner` warmup, and seed-disjoint retraining (`§5.2`).
-- [ ] Axel approves seed partitioning, evaluation metric definitions, Holm-Bonferroni / bootstrap statistical plan, and failed-run policy (`§§6-8`).
+**Stage 2.1-2.5 methodology approval (Phase 2 Exit Gate, approved by Axel on 2026-11-30):**
+- [x] Axel approves the `2 x 2 x 2` factorial variables, `seed` unit of analysis, and interaction plan (`§1`).
+- [x] Axel approves Pilot P5 environment selection protocol (`highway-v0` vs `highway-fast-v0`) (`§2`).
+- [x] Axel approves the candidate `speed_headway_exp` PBRS equation, input bounds, clear-lane fallback, discount lock, and `terminated` (`Phi=0`) vs `truncated` handling for Phase 3 implementation and Pilot P3 verification (`§3`).
+- [x] Axel approves Fixed manual protocol (`§5.1`), Optuna candidate search spaces, HPO objective Option A primary / Option B fallback, `MedianPruner` warmup, and seed-disjoint retraining (`§5.2`).
+- [x] Axel approves seed partitioning, evaluation metric definitions, Holm-Bonferroni / bootstrap statistical plan, and failed-run policy (`§§6-8`).
 
-**Pilot-to-Main freeze checklist (executed after Phase 4 Pilots P1-P6, before Phase 5 runs start):**
+**Pilot-to-Main freeze checklist (freeze criteria approved by Axel on 2026-11-30; empirical locks execute after Phase 4 Pilots P1-P6, before Phase 5 runs start):**
 - [ ] Environment selected (`highway-v0` vs `highway-fast-v0`) and exact 29-key config frozen.
 - [ ] DQN and PPO smoke tests pass (`Phase 3` & Pilot P1).
 - [ ] Fixed manual configurations (`E01==E02` and `E05==E06`) selected from Pilot P2 and frozen.

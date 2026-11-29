@@ -2,7 +2,7 @@
 
 Research project investigating the effect of Potential-Based Reward Shaping (PBRS) on DQN and PPO in a highway-driving reinforcement-learning environment, including the contribution of hyperparameter optimization.
 
-> **Project status:** Phases 0 (0.1-0.5), 1 (1.1-1.4), and 2 (2.1-2.5) methodology specifications completed on disk; awaiting Axel's Exit Gate reviews before Phase 3 technical implementation and Phase 4 pilots
+> **Project status:** Phases 0 to 2 approved by Axel (2026-11-30); Phase 3 Stages 3.1 to 3.3 implemented and verified locally (`pyproject.toml`, `requirements-lock.txt`, `configs/`, `src/`, `tests/test_environment.py`); Phase 3 Stages 3.4 to 3.6 and Phase 4 pilots pending
 > **Researcher:** Axel  
 > **Submission deadline currently stated:** 4 December 2026, 23:59 WIB  
 > **Important:** The deadline is a project constraint, not evidence that all experiments can be completed by then.
@@ -21,13 +21,13 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 
 ## Start here
 
-1. Read `AGENTS.md` before modifying project files or running experiments.
-2. Read `docs/MILESTONES.md` for the current phase, task checklist, gates, and unresolved decisions.
-3. Read `docs/RESEARCH.md` for the current research question, scope, hypotheses, and research decisions.
-4. Read `docs/EXPERIMENT.md` before changing the experimental protocol or code.
-5. Read `docs/LITERATURE.md` for bibliography status and evidence synthesis.
-6. Read `docs/CHANGELOG.md` for the latest handoff and decision history.
-7. For thesis prose, follow `docs/AUTHOR_WRITING_STYLE.md` and `docs/THESIS_GUIDE_2025.md`.
+1. Read [`AGENTS.md`](AGENTS.md) before modifying project files or running experiments.
+2. Read [`docs/MILESTONES.md`](docs/MILESTONES.md) for the current phase, task checklist, gates, and unresolved decisions.
+3. Read [`docs/RESEARCH.md`](docs/RESEARCH.md) for the current research question, scope, hypotheses, and research decisions.
+4. Read [`docs/EXPERIMENT.md`](docs/EXPERIMENT.md) before changing the experimental protocol or code.
+5. Read [`docs/LITERATURE.md`](docs/LITERATURE.md) for bibliography status and evidence synthesis.
+6. Read [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for the latest handoff and decision history.
+7. For thesis prose, follow [`docs/AUTHOR_WRITING_STYLE.md`](docs/AUTHOR_WRITING_STYLE.md) and [`docs/THESIS_GUIDE_2025.md`](docs/THESIS_GUIDE_2025.md).
 
 ## Repository map
 
@@ -37,47 +37,86 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 ├── AGENTS.md
 ├── .gitignore
 ├── .gitattributes
+├── pyproject.toml                        # Pinned Python 3.12 package spec and pytest config
+├── requirements.txt                      # Direct pinned runtime and dev requirements
+├── requirements-lock.txt                 # Clean Python 3.12 freeze lockfile (67 packages)
 ├── agents/
 │   ├── PERSONA.md
 │   └── BEHAVIOR.md
 ├── docs/
-│   ├── CHANGELOG.md                  # Authoritative append-only session & decision log
-│   ├── MILESTONES.md                 # Authoritative roadmap, gate checklists & D01-D20
-│   ├── RESEARCH.md                   # Authoritative RQs, hypotheses, scope & PBRS math
-│   ├── LITERATURE.md                 # Authoritative 103->98 audit, bibliography & synthesis
-│   ├── EXPERIMENT.md                 # Authoritative E01-E08 matrix & verified env/SB3 specs
-│   ├── ALGORITHMS.md                 # Reference background document
-│   ├── AUTHOR_WRITING_STYLE.md       # Authoritative manuscript voice guide
-│   ├── DRAFT_REPORT_ORIGINAL.md      # Preserved historical draft (not authoritative)
-│   ├── HIGHWAY_ENV.md                # Reference background (superseded on minor 1.12.1 defaults)
-│   ├── HYPERPARAMETER.md             # Reference background (superseded on SB3 2.9.2 DQN defaults)
-│   └── THESIS_GUIDE_2025.md          # Institutional STMIK LIKMI formatting & guide
-├── papers/
-├── src/
-│   ├── environments/
-│   ├── algorithms/
-│   ├── rewards/
-│   ├── evaluation/
-│   └── utils/
+│   ├── CHANGELOG.md                      # Authoritative append-only session & decision log
+│   ├── MILESTONES.md                     # Authoritative roadmap, gate checklists & D01-D20
+│   ├── RESEARCH.md                       # Authoritative RQs, hypotheses, scope & PBRS math
+│   ├── LITERATURE.md                     # Authoritative 103->98 audit, bibliography & synthesis
+│   ├── EXPERIMENT.md                     # Authoritative E01-E08 matrix & verified env/SB3 specs
+│   ├── ALGORITHMS.md                     # Reference background document
+│   ├── AUTHOR_WRITING_STYLE.md           # Authoritative manuscript voice guide
+│   ├── DRAFT_REPORT_ORIGINAL.md          # Preserved historical draft (not authoritative)
+│   ├── HIGHWAY_ENV.md                    # Reference background (superseded on minor 1.12.1 defaults)
+│   ├── HYPERPARAMETER.md                 # Reference background (superseded on SB3 2.9.2 DQN defaults)
+│   └── THESIS_GUIDE_2025.md              # Institutional STMIK LIKMI formatting & guide
+├── papers/                               # 98 verified PDF files
 ├── configs/
 │   ├── environments/
+│   │   ├── highway_v0.yaml               # Candidate highway-v0 spec (pending Pilot P5)
+│   │   └── highway_fast_v0.yaml          # Candidate highway-fast-v0 spec (pending Pilot P5)
 │   ├── algorithms/
+│   │   ├── dqn_sb3_default.yaml          # SB3 2.9.2 DQN Pilot P1 baseline
+│   │   └── ppo_sb3_default.yaml          # SB3 2.9.2 PPO Pilot P1 baseline
 │   └── experiments/
-├── experiments/
-│   ├── pilot/
-│   └── main/
-├── results/
-│   ├── raw/
-│   ├── processed/
-│   ├── figures/
-│   └── tables/
-├── reports/
-│   ├── chapters/
-│   └── final/
-└── requirements.txt
+│       ├── pbrs_speed_headway_exp.yaml   # Approved candidate PBRS configuration
+│       ├── experiment_matrix.yaml        # E01-E08 registry & disjoint seed partitions
+│       └── pilot_template.yaml           # Runnable pilot experiment template
+├── src/
+│   ├── __init__.py
+│   ├── environments/                     # Factory and Stage 3.3 verification CLI
+│   ├── algorithms/                       # SB3 DQN and PPO factory
+│   ├── rewards/                          # Stationary episodic PBRS wrapper
+│   ├── evaluation/                       # Strict unshaped evaluator and statistical helpers
+│   ├── utils/                            # Config, seeding, metadata, CSV schemas, checkpoints
+│   ├── train.py                          # Training and dry-run CLI entry point
+│   ├── evaluate.py                       # Standalone unshaped evaluation CLI entry point
+│   └── analyze.py                        # Run aggregation and summary CLI entry point
+└── tests/
+    └── test_environment.py               # Stage 3.3 environment and CLI smoke tests
 ```
 
-Directories may be created when their phase begins. Do not create empty placeholder files merely to make the tree look complete.
+`experiments/`, `results/`, and `reports/` are created only when their phase runs begin so no empty placeholders sit in the repository.
+
+## Environment setup (PC and laptop)
+
+Recreate the Python `3.12` virtual environment on each machine from the repository dependency files; never copy `.venv/` between machines:
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements-lock.txt
+.venv/bin/pip check
+```
+
+For clean high-level installs without host-specific lock pins, `.venv/bin/pip install -r requirements.txt` installs the exact 14 direct package versions validated in Stage 3.1.
+
+## Run commands (Stage 3.2)
+
+Verify both candidate environments (`highway-v0` and `highway-fast-v0`):
+
+```bash
+.venv/bin/python -m src.environments.verify
+.venv/bin/pytest -v tests/test_environment.py
+```
+
+Validate a pilot or experiment YAML configuration without starting training:
+
+```bash
+.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run
+```
+
+Run training, standalone unshaped evaluation, or run aggregation (once Stages 3.4 to 3.6 and Phase 4 pilots begin):
+
+```bash
+.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml
+.venv/bin/python -m src.evaluate --config configs/experiments/pilot_template.yaml --checkpoint experiments/pilot/P1_DQN_Original_Pilot/seed_100/checkpoints/final
+.venv/bin/python -m src.analyze --experiments-dir experiments/pilot --out-dir results/processed/pilot
+```
 
 ## Evidence and version-control policy
 

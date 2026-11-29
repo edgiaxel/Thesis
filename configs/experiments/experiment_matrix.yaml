@@ -1,0 +1,51 @@
+status: "unfrozen_pending_pilots"
+environment_variant: "pending_pilot_p5_selection"
+seed_partitions:
+  pilot: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
+  optuna_train: [200, 201]
+  optuna_eval: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319]
+  pilot_eval: [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009]
+  main_test_min_n5: [1000, 1001, 1002, 1003, 1004]
+  main_test_target_n10: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+  main_eval: [5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5019, 5020, 5021, 5022, 5023, 5024, 5025, 5026, 5027, 5028, 5029]
+conditions:
+  - experiment_id: "E01_DQN_Original_Fixed"
+    short_id: "E01"
+    algorithm: "DQN"
+    reward_condition: "Original"
+    hpo_strategy: "Fixed"
+  - experiment_id: "E02_DQN_PBRS_Fixed"
+    short_id: "E02"
+    algorithm: "DQN"
+    reward_condition: "PBRS"
+    hpo_strategy: "Fixed"
+  - experiment_id: "E03_DQN_Original_Optuna"
+    short_id: "E03"
+    algorithm: "DQN"
+    reward_condition: "Original"
+    hpo_strategy: "Optuna"
+  - experiment_id: "E04_DQN_PBRS_Optuna"
+    short_id: "E04"
+    algorithm: "DQN"
+    reward_condition: "PBRS"
+    hpo_strategy: "Optuna"
+  - experiment_id: "E05_PPO_Original_Fixed"
+    short_id: "E05"
+    algorithm: "PPO"
+    reward_condition: "Original"
+    hpo_strategy: "Fixed"
+  - experiment_id: "E06_PPO_PBRS_Fixed"
+    short_id: "E06"
+    algorithm: "PPO"
+    reward_condition: "PBRS"
+    hpo_strategy: "Fixed"
+  - experiment_id: "E07_PPO_Original_Optuna"
+    short_id: "E07"
+    algorithm: "PPO"
+    reward_condition: "Original"
+    hpo_strategy: "Optuna"
+  - experiment_id: "E08_PPO_PBRS_Optuna"
+    short_id: "E08"
+    algorithm: "PPO"
+    reward_condition: "PBRS"
+    hpo_strategy: "Optuna"

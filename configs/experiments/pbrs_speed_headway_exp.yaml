@@ -1,0 +1,14 @@
+enabled: true
+potential_name: "speed_headway_exp"
+w_speed: 0.5
+w_headway: 0.5
+alpha: 0.5
+v_target_mps: 30.0
+sigma_v_mps: 5.0
+d0_m: 30.0
+bias: 0.0
+lane_width_m: 4.0
+perception_distance_m: 200.0
+max_speed_mps: 40.0
+speed_scale_mps: 80.0
+gamma_shaping: null

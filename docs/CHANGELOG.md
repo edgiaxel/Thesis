@@ -15,6 +15,43 @@ For each meaningful session, record:
 
 ---
 
+## 2026-11-30 03:20 +07:00: Phase 0-2 approvals and Phase 3 (Stages 3.1-3.3) software inventory, code architecture, and environment verification
+
+### 1. Summary of work done
+- **Phase 0-2 Exit Gate approvals:** Recorded Axel's approval of `docs/RESEARCH.md` §10, `docs/EXPERIMENT.md` Stages 2.1-2.5 and Pilot-to-Main freeze criteria, and Phase 0-2 Exit Gates in `docs/MILESTONES.md`, keeping all 98 PDFs in `papers/` intact and keeping advisor sign-off on final title / `THESIS_GUIDE_2025.md` tracked prior to manuscript submission.
+- **Stage 3.1 (Software and hardware inventory):** Documented complete workstation OS/kernel (`Ubuntu 26.04.1 LTS`, `Linux 7.0.0-44-generic x86_64`), CPU/RAM (`AMD Ryzen 3 3100`, `8` threads, `31.26 GiB`), GPU/CUDA (`NVIDIA GeForce RTX 3050`, `6144 MiB`, driver `595.99.02`, CUDA `13.2`, cuDNN `9.26.0.51`), and exact Python `3.12.16` library versions in `docs/EXPERIMENT.md` §2.1. Created `pyproject.toml`, `requirements.txt` (14 direct pins), and `requirements-lock.txt` (67 clean freeze pins), and verified clean installation in `/tmp/thesis-clean-venv-test`.
+- **Stage 3.2 (Modular code architecture):** Implemented explicit YAML configurations under `configs/` (`environments/`, `algorithms/`, `experiments/`) and modular Python modules under `src/` (`utils/`, `rewards/`, `environments/`, `algorithms/`, `evaluation/`, `train.py`, `evaluate.py`, `analyze.py`), plus updated `README.md` with laptop/PC setup and CLI commands.
+- **Stage 3.3 (Environment verification):** Implemented `src/environments/verify.py` and `tests/test_environment.py`, validating registration (`max_episode_steps=None`), `(5, 5) float32` normalized kinematics, `Discrete(5)` meta-actions, 24-shared/5-diff config alignment, `terminated` vs `truncated` flags, headless stepping (`DISPLAY=""`, `SDL_VIDEODRIVER="dummy"`), fixed-seed determinism, and `src.train --dry-run` on both `highway-v0` and `highway-fast-v0`.
+
+### 2. Every execution and verification run performed (2026-11-30, WIB +07:00)
+1. **~03:07-03:10 WIB | Hardware, OS, `.venv` freeze & `HighwayEnv` termination probe:** Recorded CPU/RAM/GPU/CUDA metadata, ran `.venv/bin/pip freeze` and `.venv/bin/pip check` (`No broken requirements found`), verified `git ls-remote origin`, and confirmed deterministic stepping plus `terminated`/`truncated` behavior across `highway-v0` and `highway-fast-v0`.
+2. **~03:13-03:15 WIB | Clean Python 3.12 venv installation & lockfile:** Ran `python3.12 -m venv /tmp/thesis-clean-venv-test && /tmp/thesis-clean-venv-test/bin/pip install -r requirements.txt && /tmp/thesis-clean-venv-test/bin/pip check`, verified all 14 pinned package versions plus `torch.cuda.is_available() == True`, and froze 67 packages to `requirements-lock.txt`.
+3. **~03:17-03:18 WIB | Stage 3.3 verification CLI, dual-venv pytest, & dry-run:**
+   - `.venv/bin/python -m src.environments.verify`: `[PASS] highway-v0`, `[PASS] highway-fast-v0`, `24 shared keys, 5 differing keys`.
+   - `.venv/bin/pytest -v tests/test_environment.py`: `12 passed in 13.68s`.
+   - `/tmp/thesis-clean-venv-test/bin/pytest -v tests/test_environment.py`: `12 passed in 14.21s`.
+   - `/tmp/thesis-clean-venv-test/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run`: exit 0 JSON output (`dry_run=true`, `experiment_id="P1_DQN_Original_Pilot"`, `env_id="highway-fast-v0"`); removed `/tmp/thesis-clean-venv-test`.
+4. **~03:20-03:22 WIB | Documentation sync, automated gate, signed commit & push:** Synced `docs/RESEARCH.md`, `docs/EXPERIMENT.md`, `README.md`, `docs/MILESTONES.md`, and `docs/CHANGELOG.md`, verified preservation/antislop/pytest gate, created signed commit on `main`, and pushed `origin main`.
+
+### 3. Files created, modified, and preserved
+- **Created:** `pyproject.toml`, `requirements.txt`, `requirements-lock.txt`, `configs/environments/highway_v0.yaml`, `configs/environments/highway_fast_v0.yaml`, `configs/algorithms/dqn_sb3_default.yaml`, `configs/algorithms/ppo_sb3_default.yaml`, `configs/experiments/pbrs_speed_headway_exp.yaml`, `configs/experiments/experiment_matrix.yaml`, `configs/experiments/pilot_template.yaml`, `src/__init__.py`, `src/train.py`, `src/evaluate.py`, `src/analyze.py`, `src/utils/__init__.py`, `src/utils/config.py`, `src/utils/seeding.py`, `src/utils/metadata.py`, `src/utils/logging_schema.py`, `src/utils/checkpoints.py`, `src/rewards/__init__.py`, `src/rewards/pbrs.py`, `src/environments/__init__.py`, `src/environments/factory.py`, `src/environments/verify.py`, `src/algorithms/__init__.py`, `src/algorithms/factory.py`, `src/evaluation/__init__.py`, `src/evaluation/evaluator.py`, `src/evaluation/analysis.py`, `tests/test_environment.py`.
+- **Modified:** `README.md`, `docs/RESEARCH.md`, `docs/EXPERIMENT.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`.
+- **Preserved untouched:** Zero premature `experiments/`, `results/`, or `reports/` dirs created; all 98 PDFs in `papers/`, `docs/LITERATURE.md`, historical `docs/CHANGELOG.md` entries, `docs/DRAFT_REPORT_ORIGINAL.md`, `docs/AUTHOR_WRITING_STYLE.md`, `docs/ALGORITHMS.md`, `docs/HIGHWAY_ENV.md`, `docs/HYPERPARAMETER.md`, `docs/THESIS_GUIDE_2025.md`, `agents/*`, and `docs/MILESTONES.md` lines 10-15 preserved verbatim.
+
+### 4. Decisions approved vs open / what has not been done
+- **Approved by Axel (2026-11-30):** Phase 0-2 Exit Gates, `RESEARCH.md` §10, `EXPERIMENT.md` Stages 2.1-2.5 (Option A primary / Option B fallback HPO objective, candidate `speed_headway_exp` PBRS equation, Holm-Bonferroni + ART ANOVA stats), and Pilot-to-Main freeze criteria.
+- **Not done / Open (`[-]` & `[ ]`):** Laptop `git pull` and `.venv` recreation verification (`Stage 0.1`, `Stage 3.1`); Phase 3 Stages 3.4 (algorithm smoke tests), 3.5 (PBRS unit test suite), and 3.6 (resumability/reproducibility rerun tests); Phase 4 Pilots P1-P6 & empirical freezes (`highway-v0` vs `highway-fast-v0`, Fixed HPs, Optuna budgets, `N=5` vs `N=10`, `T_train`, `tau_R`, `tau_c`); Phase 5 `E01`-`E08` main experiments & stats; Phase 6 thesis manuscript.
+
+### 5. Risks & limitations
+- Laptop hardware/OS/CUDA differences may require CPU/driver adjustments if `torch==2.15.0` CUDA wheels differ on the laptop; `requirements.txt` and `requirements-lock.txt` assume Python `3.12.x` on Linux `x86_64` with CUDA `13.2` runtime packages.
+- Algorithm smoke tests (Stage 3.4), PBRS wrapper unit tests (Stage 3.5), and replay-buffer resumability checks (Stage 3.6) are implemented in `src/` architecture but intentionally not yet unit-tested or executed per Stage 3.1-3.3 scope boundary.
+
+### 6. Expected next phase & exact next action
+- **Expected next phase:** Continue **Phase 3 Stages 3.4 to 3.6** (algorithm verification, PBRS unit tests, and resumability/reproducibility tests) on Axel's laptop, followed by Phase 4 Pilots P1-P6.
+- **Immediate next action:** On laptop, run `git pull origin main`, create clean Python `3.12` venv (`python3.12 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt && .venv/bin/pip check`), run `.venv/bin/pytest -v tests/test_environment.py`, and implement/execute Stages 3.4 to 3.6.
+
+---
+
 ## 2026-11-30 01:56 +07:00: Phase 2 (Stages 2.1-2.5) execution: Factorial protocol, HPO fairness, env benchmarks, candidate PBRS math, and statistical plan
 
 ### 1. Summary of work done

@@ -1,0 +1,17 @@
+env_id: "highway-v0"
+variant_status: "candidate_pending_pilot_p5"
+render_mode: null
+config_overrides: {}
+expected_properties:
+  lanes_count: 4
+  vehicles_count: 50
+  duration: 40
+  simulation_frequency: 15
+  policy_frequency: 1
+  ego_spacing: 2
+  offscreen_rendering: true
+  offroad_terminal: false
+  normalize_reward: true
+  observation_shape: [5, 5]
+  action_count: 5
+  y_range: [-16, 16]

@@ -1,6 +1,6 @@
 # Research Definition and Theoretical Foundation
 
-**Status:** Phase 1 Stages 1.1 to 1.4 drafted on 2026-11-30; research problem, Chapter I draft audit, Chapter II theoretical framework, research-gap comparison, aligned RQs/hypotheses, and thesis chapter outlines await Axel's review and Phase 1 Exit Gate approval.
+**Status:** Phase 1 Stages 1.1 to 1.4 and Section 10 approval checklist approved by Axel on 2026-11-30; working title and `THESIS_GUIDE_2025.md` adaptation remain subject to thesis-advisor confirmation prior to final manuscript submission.
 
 ---
 
@@ -429,11 +429,11 @@ Per Stage 0.5 and Phase 1 reconciliation, repository documents follow a strict a
 
 ## 10. Researcher approval checklist (Phase 1 Exit Gate & Phase 2 Locks)
 
-- [ ] Phase 0 Exit Gate confirmed (`Sutton_1998` deletion, 15 peripheral PDFs retention/pruning, remote push & clone test).
-- [ ] Phase 1 Stage 1.1 problem statement and `DRAFT_REPORT_ORIGINAL.md` audit disposition approved (§2).
-- [ ] Phase 1 Stage 1.2 Chapter II theoretical framework and unified notation approved (§7).
-- [ ] Phase 1 Stage 1.3 comparative gap statement and bounded contribution approved (§6).
-- [ ] Phase 1 Stage 1.4 aligned main question (`RQ0`), sub-questions (`RQ1`-`RQ4`), objectives (`RO1`-`RO6`), two-sided hypotheses (`H1`-`H4`), scope/exclusions (A2C excluded), and Chapter I/II outlines approved (§§4, 5, 8).
-- [ ] Final Indonesian/English thesis title approved (advisor consultation).
-- [ ] Institutional `THESIS_GUIDE_2025.md` Bab II/III/IV adaptation and APA 7th alignment confirmed with advisor.
-- [ ] Phase 2 methodology specification (`2 x 2 x 2` variables/unit of analysis, Pilot P5 protocol, candidate `speed_headway_exp` equation/bounds/terminal clamp, Fixed/Optuna fairness & search spaces, evaluation metrics, Holm-Bonferroni / ART stats, failed-run policy in [`EXPERIMENT.md`](EXPERIMENT.md) §§1-10) and final pilot-dependent locks approved across Phase 2 Exit Gate and post-pilot freeze.
+- [x] Phase 0 Exit Gate confirmed by Axel on 2026-11-30 (all 98 PDFs in `papers/` retained untouched pending any explicit pruning instruction; `main` pushed to `origin` for laptop clone/pull check).
+- [x] Phase 1 Stage 1.1 problem statement and `DRAFT_REPORT_ORIGINAL.md` audit disposition approved by Axel on 2026-11-30 (§2).
+- [x] Phase 1 Stage 1.2 Chapter II theoretical framework and unified notation approved by Axel on 2026-11-30 (§7).
+- [x] Phase 1 Stage 1.3 comparative gap statement and bounded contribution approved by Axel on 2026-11-30 (§6).
+- [x] Phase 1 Stage 1.4 aligned main question (`RQ0`), sub-questions (`RQ1`-`RQ4`), objectives (`RO1`-`RO6`), two-sided hypotheses (`H1`-`H4`), scope/exclusions (A2C excluded), and Chapter I/II outlines approved by Axel on 2026-11-30 (§§4, 5, 8).
+- [x] Working thesis topic and title direction approved by Axel on 2026-11-30 (final institutional title remains open to advisor consultation before Bab I freeze).
+- [x] Institutional `THESIS_GUIDE_2025.md` Bab II/III/IV adaptation and APA 7th plan approved by Axel on 2026-11-30 (formal advisor confirmation tracked prior to manuscript writing).
+- [x] Phase 2 methodology specification (`2 x 2 x 2` variables/unit of analysis, Pilot P5 protocol, candidate `speed_headway_exp` equation/bounds/terminal clamp, Fixed/Optuna fairness & search spaces, evaluation metrics, Holm-Bonferroni / ART stats, failed-run policy in [`EXPERIMENT.md`](EXPERIMENT.md) §§1-10) approved by Axel on 2026-11-30; pilot-dependent empirical values await Phase 4 Pilot P1-P6 freeze.

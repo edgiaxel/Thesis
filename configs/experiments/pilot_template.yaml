@@ -1,0 +1,20 @@
+experiment_id: "P1_DQN_Original_Pilot"
+stage: "pilot"
+environment_config_path: "configs/environments/highway_fast_v0.yaml"
+algorithm_config_path: "configs/algorithms/dqn_sb3_default.yaml"
+pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
+reward_overrides:
+  enabled: false
+training:
+  seeds: [100]
+  total_timesteps: 5000
+  n_envs: 1
+  use_subproc: false
+  eval_freq: 2500
+  checkpoint_freq: 5000
+  save_replay_buffer: true
+evaluation:
+  eval_seeds: [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009]
+  deterministic: true
+  use_unshaped_reward: true
+output_root: "experiments/pilot"

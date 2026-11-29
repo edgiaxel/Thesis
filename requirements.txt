@@ -1,0 +1,16 @@
+# Pinned project dependencies for Python 3.12.x (tested on Python 3.12.16).
+# Recreate on a clean machine via: python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+torch==2.15.0
+stable-baselines3==2.9.2
+gymnasium==1.4.0
+highway-env==1.12.1
+optuna==5.1.0
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+PyYAML==6.0.4
+tensorboard==2.21.0
+tqdm==4.70.1
+psutil==7.2.2
+pytest==9.2.0
