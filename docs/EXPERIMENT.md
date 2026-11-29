@@ -17,7 +17,7 @@ After selecting one environment during pilot testing, the main design contains e
 | E07 | PPO | Original | Optuna |
 | E08 | PPO | PBRS | Optuna |
 
-The environment variant is selected before the main experiment. It is not a fourth factorial factor in the current design.
+The environment variant is selected before the main experiment. It is not a fourth factorial factor in the current design. Experimental variables, outcomes, and controls align 1-to-1 with [`RESEARCH.md` §4.5](RESEARCH.md#45-alignment-matrix-across-questions-objectives-hypotheses-variables-and-analysis), and mathematical notation follows [`RESEARCH.md` §7.1](RESEARCH.md#71-unified-symbol-and-notation-table) (notably $\epsilon$ for DQN exploration versus $\varepsilon_{\text{clip}}$ for PPO clipping); all pilot-dependent parameters remain open pending Phase 2 design and pilot approval.
 
 ## 2. Environment candidates
 

@@ -144,54 +144,54 @@ This is the living execution tracker, not a substitute for the detailed research
 
 ### Stage 1.1 — Research problem and background
 
-- [ ] Review the existing Chapter I draft.
-- [ ] Extract the current problem statement and background.
-- [ ] Verify background claims against literature.
-- [ ] Explain the highway-driving problem and why RL is relevant.
-- [ ] Explain the reward-design problem relevant to the study.
-- [ ] Identify what is known and what remains uncertain.
-- [ ] Draft a coherent problem narrative.
-- [ ] Avoid presenting the proposed solution as a proven improvement.
+- [x] Review the existing Chapter I draft. (Audited `docs/DRAFT_REPORT_ORIGINAL.md` L1-226 line by line in [`RESEARCH.md` §2.1](RESEARCH.md#21-audit-of-docsdraft_report_originalmd-chapters-i-and-ii).)
+- [x] Extract the current problem statement and background. (Extracted and dispositioned in `RESEARCH.md` §2.1.)
+- [x] Verify background claims against literature. (Cross-checked against verified `papers/` records in `LITERATURE.md`; corrected absent `Sutton & Barto (1998)`, A2C/Huang et al. (2022) omission, and `Ghasemi`/`Agarwal`/`Henderson`/`Kwiatkowski` metadata.)
+- [x] Explain the highway-driving problem and why RL is relevant. (`RESEARCH.md` §2.2 citing `Sutton & Barto, 2016`; `Leurent, 2018`; `Kiran et al., 2021`; `Li et al., 2026`.)
+- [x] Explain the reward-design problem relevant to the study. (`RESEARCH.md` §2.2 citing `Abouelazm et al., 2024`; `Ibrahim et al., 2024`; `Laidlaw et al., 2025`; `Ng et al., 1999`; `Grześ, 2017`; `Müller & Kudenko, 2025`.)
+- [x] Identify what is known and what remains uncertain. (Explicit `Known vs Uncertain` matrix in `RESEARCH.md` §2.2.)
+- [x] Draft a coherent problem narrative. (`RESEARCH.md` §2.2.)
+- [x] Avoid presenting the proposed solution as a proven improvement. (Explicit neutral two-sided framing maintained in §§2.2, 4.4, and 6.4.)
 
 ### Stage 1.2 — Theoretical foundation for Chapter II
 
-- [ ] Define the RL problem and Markov decision process.
-- [ ] Explain state, action, reward, transition, policy, return, and discount factor.
-- [ ] Explain value functions and policy learning at the required thesis depth.
-- [ ] Explain deep reinforcement learning and function approximation.
-- [ ] Explain DQN: Q-learning, neural Q-function, replay buffer, target network, and relevant exploration mechanism.
-- [ ] Explain PPO: policy-gradient/actor-critic basis, advantage estimation, clipped objective, and update behavior.
-- [ ] Explain reward engineering and the distinction between environment reward and shaping reward.
-- [ ] Explain PBRS mathematically and its policy-invariance motivation/conditions.
-- [ ] Explain hyperparameters and the distinction between manual tuning and HPO.
-- [ ] Explain Optuna's study/trial/objective/search-space concept at the level needed by the thesis.
-- [ ] Explain the selected highway environment and its task mechanics.
-- [ ] Explain evaluation and reproducibility concepts relevant to this study.
-- [ ] Use APA 7th citations for sourced claims.
-- [ ] Ensure every equation's symbols are defined and consistent.
+- [x] Define the RL problem and Markov decision process. (`RESEARCH.md` §7.2.)
+- [x] Explain state, action, reward, transition, policy, return, and discount factor. (`RESEARCH.md` §§7.1-7.2.)
+- [x] Explain value functions and policy learning at the required thesis depth. (`RESEARCH.md` §7.3.)
+- [x] Explain deep reinforcement learning and function approximation. (`RESEARCH.md` §7.4.)
+- [x] Explain DQN: Q-learning, neural Q-function, replay buffer, target network, and relevant exploration mechanism. (`RESEARCH.md` §7.5 verified directly against `SB3 2.9.2` `DQN.train` and `ALGORITHMS.md` L17.)
+- [x] Explain PPO: policy-gradient/actor-critic basis, advantage estimation, clipped objective, and update behavior. (`RESEARCH.md` §7.6 verified against `SB3 2.9.2` `PPO.train`, `RolloutBuffer.compute_returns_and_advantage`, and `Huang et al., 2022`.)
+- [x] Explain reward engineering and the distinction between environment reward and shaping reward. (`RESEARCH.md` §7.7.)
+- [x] Explain PBRS mathematically and its policy-invariance motivation/conditions. (`RESEARCH.md` §7.8 covering `Ng et al., 1999`, telescoping return, `Grześ, 2017` terminal zeroing, `Devlin & Kudenko, 2012`, `Wiewiora, 2003`, `Müller & Kudenko, 2025`, `Gupta et al., 2023`, and unapproved `speed_headway_exp`.)
+- [x] Explain hyperparameters and the distinction between manual tuning and HPO. (`RESEARCH.md` §7.9.)
+- [x] Explain Optuna's study/trial/objective/search-space concept at the level needed by the thesis. (`RESEARCH.md` §7.10 covering Study, Trial, Define-by-Run Search Space, Objective, TPE Sampler, and Pruner caveats.)
+- [x] Explain the selected highway environment and its task mechanics. (`RESEARCH.md` §7.11 documenting IDM/MOBIL, `highway-env 1.12.1` `(5, 5)` `Kinematics`, `Discrete(5)`, `_rewards`/`_reward`, `_is_terminated`/`_is_truncated`, and `highway-v0` vs `highway-fast-v0` candidates pending pilot.)
+- [x] Explain evaluation and reproducibility concepts relevant to this study. (`RESEARCH.md` §7.12.)
+- [x] Use APA 7th citations for sourced claims. (Verified across `RESEARCH.md` against `LITERATURE.md` §§2.1 & 2.4.)
+- [x] Ensure every equation's symbols are defined and consistent. (Unified Symbol & Notation Table in `RESEARCH.md` §7.1 separating $\epsilon$ and $\varepsilon_{\text{clip}}$.)
 
 ### Stage 1.3 — Research gap and contribution
 
-- [ ] Compare relevant prior PBRS studies.
-- [ ] Compare relevant DQN/PPO autonomous-driving studies.
-- [ ] Identify what prior work has and has not compared.
-- [ ] Investigate the gap concerning reward shaping across DQN/PPO and hyperparameter strategies.
-- [ ] Avoid claiming novelty solely because the exact combination is uncommon.
-- [ ] State the intended empirical contribution and its boundaries.
-- [ ] Obtain Axel's approval of the gap statement.
+- [x] Compare relevant prior PBRS studies. (15-study comparative matrix in `RESEARCH.md` §6.1.)
+- [x] Compare relevant DQN/PPO autonomous-driving studies. (14-study driving & HPO matrix in `RESEARCH.md` §6.2.)
+- [x] Identify what prior work has and has not compared. (`RESEARCH.md` §§6.1-6.3.)
+- [x] Investigate the gap concerning reward shaping across DQN/PPO and hyperparameter strategies. (`RESEARCH.md` §6.3 causal analysis: off-policy Q-bootstrapping vs clipped GAE updates, plus hyperparameter-reward co-dependence.)
+- [x] Avoid claiming novelty solely because the exact combination is uncommon. (`RESEARCH.md` §6.3 explicitly rejects "novelty by rarity" and frames mechanistic hypotheses.)
+- [x] State the intended empirical contribution and its boundaries. (`RESEARCH.md` §6.4 intended contribution and explicit non-claims.)
+- [!] Obtain Axel's approval of the gap statement. (Drafted in `RESEARCH.md` §6; awaiting Axel's sign-off at Phase 1 Exit Gate.)
 
 ### Stage 1.4 — Research questions, objectives, and hypotheses
 
-- [ ] Draft the main research question.
-- [ ] Draft sub-questions covering algorithm, reward, and hyperparameter strategy.
-- [ ] Define the research objectives.
-- [ ] Define hypotheses or explicitly justify an exploratory question where a directional hypothesis is not defensible.
-- [ ] Define the scope and exclusions (including A2C exclusion).
-- [ ] Define limitations and assumptions.
-- [ ] Ensure questions, objectives, hypotheses, variables, and analysis plan align.
-- [ ] Update Chapter I planning and Chapter II theory outline.
+- [x] Draft the main research question. (`RQ0` in `RESEARCH.md` §4.1.)
+- [x] Draft sub-questions covering algorithm, reward, and hyperparameter strategy. (`RQ1`-`RQ4` in `RESEARCH.md` §4.2.)
+- [x] Define the research objectives. (`RO1`-`RO6` in `RESEARCH.md` §4.3.)
+- [x] Define hypotheses or explicitly justify an exploratory question where a directional hypothesis is not defensible. (`H1`-`H4` framed as two-sided working hypotheses with mechanistic justification in `RESEARCH.md` §4.4.)
+- [x] Define the scope and exclusions (including A2C exclusion). (`RESEARCH.md` §§5.1-5.2 with qualified `Huang et al., 2022` A2C rationale.)
+- [x] Define limitations and assumptions. (`RESEARCH.md` §5.3.)
+- [x] Ensure questions, objectives, hypotheses, variables, and analysis plan align. (1-to-1 Alignment Matrix in `RESEARCH.md` §4.5, cross-linked in `EXPERIMENT.md` §1.)
+- [x] Update Chapter I planning and Chapter II theory outline. (`RESEARCH.md` §8 aligned to `AUTHOR_WRITING_STYLE.md` and `THESIS_GUIDE_2025.md` §1.4 Form 4.)
 
-**Exit gate:** Axel can explain and approves the problem, gap, research questions, objectives, hypotheses, scope, and theoretical framework.
+- [!] **Exit gate:** Awaiting Axel's explanation/review and approval of the audited problem narrative, candidate gap, RQs/ROs/two-sided hypotheses, scope/exclusions, unified Chapter II theoretical framework, Chapter I/II outlines (`RESEARCH.md` §10), and remaining Phase 0 Exit Gate items.
 
 ---
 
@@ -670,21 +670,22 @@ At every phase boundary:
 
 ## Current handoff
 
-**Date / Time:** 2026-11-30 01:05 +07:00  
-**Current phase:** Phase 0 (Stages 0.1-0.5 executed; awaiting Phase 0 Exit Gate review)  
+**Date / Time:** 2026-11-30 01:28 +07:00  
+**Current phase:** Phase 1 (Stages 1.1-1.4 executed; awaiting Phase 0 & Phase 1 Exit Gate approvals before Phase 2)  
 **What has been done:**
-- Stage 0.1: Added `.gitignore` and `.gitattributes`, confirmed `.venv/` ignored, created signed baseline commit `439bad39a3b06b0c6200e9021dca3a18410b6694` and tag `backup/pre-phase0-cleanup`, audited `.venv` packages and repo size (~124 MB after cleanup, max PDF ~14.98 MB).
-- Stage 0.2: Audited all 103 original PDFs with SHA-256, removed 5 verified duplicates (1 exact copy + 4 Ghostscript re-encoded copies), renamed 98 retained PDFs to portable `Author_Year_ShortTitle.pdf`, recorded complete 103-row mapping in `docs/LITERATURE.md` §1.
-- Stages 0.3-0.4: Built APA 7th bibliography and structured records (97 full records in §2.1, incomplete `Sutton_1998` in §2.2, missing `Engstrom et al., 2020` in §2.3, verified software refs in §2.4), thematic synthesis (§§3.1-3.9), 45-study synthesis matrix (§4), candidate 6-step research-gap argument (§5), and APA 7th checklist (§6).
-- Stage 0.5: Reconciled `EXPERIMENT.md` (§§2-4), `RESEARCH.md` (§§8, 13-14), and `README.md` against `.venv` runtime code (`highway-env 1.12.1`, `stable-baselines3 2.9.2`) and `papers/` while preserving historical/reference docs untouched.
+- Phase 0 (0.1-0.5): Git baseline & tag (`backup/pre-phase0-cleanup`), 103->98 PDF deduplication/renaming, APA 7th bibliography & synthesis (`LITERATURE.md`), and doc reconciliation (`33fecb3`).
+- Phase 1 Stage 1.1: Audited `docs/DRAFT_REPORT_ORIGINAL.md` Chapter I/II claims and citations against `LITERATURE.md` and `.venv` code; authored neutral problem narrative and `Known vs Uncertain` matrix (`RESEARCH.md` §2).
+- Phase 1 Stage 1.2: Authored complete Chapter II theoretical framework (`RESEARCH.md` §7.1-7.12) with Unified Symbol & Notation Table (separating $\epsilon$ and $\varepsilon_{\text{clip}}$), exact `SB3 2.9.2` DQN Huber loss / PPO clipped surrogate / GAE($\lambda$) formulations, `Ng et al. (1999)` + `Grześ (2017)` + `Müller & Kudenko (2025)` PBRS conditions, Optuna abstractions, `highway-env 1.12.1` reward/kinematics mechanics, and evaluation/statistical foundations.
+- Phase 1 Stage 1.3: Built 15-study PBRS comparison (`RESEARCH.md` §6.1), 14-study DQN/PPO driving & HPO comparison (`§6.2`), two-mechanism causal gap argument rejecting novelty-by-rarity (`§6.3`), and bounded contribution/non-claims (`§6.4`).
+- Phase 1 Stage 1.4: Aligned `RQ0`, `RQ1`-`RQ4`, `RO1`-`RO6`, two-sided `H1`-`H4` with justification, scope/exclusions, assumptions/limitations, 1-to-1 Alignment Matrix (`§4.5`, cross-linked in `EXPERIMENT.md` §1), and Bahasa Indonesia Chapter I/II outlines reconciled with `AUTHOR_WRITING_STYLE.md` and `THESIS_GUIDE_2025.md` §1.4 Form 4 (`§8`).
 
 **What has not been done:**
-- Researcher Phase 0 Exit Gate approvals (`Sutton_1998` deletion, 15 peripheral PDF triage, optional `Engstrom et al., 2020` download, unresolved `[VERIFY]` external DOI/pagination checks).
-- Remote `git push origin main` and second-machine clone/pull verification (intentionally not pushed per project workflow).
-- Phase 1-5 execution (research design locks, pilot benchmarks, PBRS wrapper, Optuna HPO, main E01-E08 matrix, analysis, manuscript).
+- Axel's Phase 0 Exit Gate approvals (`Sutton_1998` deletion, 15 peripheral PDF triage, optional `Engstrom et al., 2020` acquisition, external `[VERIFY]` DOI lookups, remote `git push origin main` + second-machine clone/pull).
+- Axel's Phase 1 Exit Gate approvals (gap statement, RQs/ROs/two-sided H1-H4, unified Chapter II theory, Chapter I/II outlines, final title, advisor confirmation on `THESIS_GUIDE_2025.md` Bab II/III/IV & APA vs Harvard Lampiran 5).
+- Phase 2-5 execution (factorial & PBRS `speed_headway_exp` locks, `highway-v0` vs `highway-fast-v0` pilot benchmarks, Fixed vs Optuna search budget locks, `src/` pipeline code, main E01-E08 runs, analysis, thesis drafting).
 
-**Expected next phase:** Phase 0 Exit Gate approval by Axel, followed by Phase 1 (Research discovery, final RQ/hypothesis/PBRS lock, and Phase 1 pilot setup).  
-**Do not start:** Main experiment runs, final PBRS claims, or final environment selection before Exit Gate approval and the Phase 1 pilot.
+**Expected next phase:** Axel reviews and approves Phase 0 & Phase 1 Exit Gates, then **Phase 2 (Research design, PBRS potential lock, HPO protocol lock, and pilot execution plan)**.  
+**Do not start:** Main experiment runs, final `speed_headway_exp` implementation claims, or environment lock before Exit Gate approvals and the Phase 2 pilot.
 
 ## Phase 0 execution run log (2026-11-30, WIB +07:00)
 
@@ -692,4 +693,9 @@ At every phase boundary:
 2. **~00:50 WIB | Stage 0.1 Signed Git Baseline:** Created `.gitignore` and `.gitattributes`, confirmed `!! .venv/`, created signed commit `439bad39a3b06b0c6200e9021dca3a18410b6694` (`Good "git" signature`) and tag `backup/pre-phase0-cleanup`.
 3. **~00:50 WIB | Stage 0.2 Corpus Deduplication & Renaming:** Ran pre/post Python SHA-256 and `pdfinfo` verification across all 103 initial PDFs -> deleted 5 duplicates (`1` byte-identical, `4` Ghostscript near-duplicates) -> renamed and verified 98 portable PDFs (`STAGE_0_2_PASS`).
 4. **~00:52-00:58 WIB | Stage 0.3-0.4 Extraction & Targeted Paper Verification:** Generated `corpus_extract.txt` across 98 PDFs, visually inspected 10 rendered pages of `Ng_1999`, checked package metadata (`pip show`), and verified targeted sections (`Ghasemi_2025` §3.6, `Liu_2026` §6.1-8.2, `Muller_2025` §5, `Ito_2026`, `Ozkaya_2026`, `Ye_2026`, `Pineau_2020`).
-5. **~00:54-01:08 WIB | Literature Synthesis, Stage 0.5 Reconciliation & Final Verification Gate:** Populated `docs/LITERATURE.md` (§§1-6), reconciled `docs/EXPERIMENT.md`, `docs/RESEARCH.md`, and `README.md`, synchronized `docs/MILESTONES.md` and `docs/CHANGELOG.md`, ran the automated corpus/citation/antislop/preservation verification gate, and finalized with a local signed commit on `main` (without pushing).
+5. **~00:54-01:08 WIB | Literature Synthesis, Stage 0.5 Reconciliation & Final Verification Gate:** Populated `docs/LITERATURE.md` (§§1-6), reconciled `docs/EXPERIMENT.md`, `docs/RESEARCH.md`, and `README.md`, synchronized `docs/MILESTONES.md` and `docs/CHANGELOG.md`, ran the automated corpus/citation/antislop/preservation verification gate (`VERIFICATION_GATE_PASS`), and created signed commit `33fecb365a2a3b7ab252718fc25745c22d74c73f` on `main` (without pushing).
+
+## Phase 1 execution run log (2026-11-30, WIB +07:00)
+
+1. **~01:22-01:24 WIB | Phase 1 Context & Code Verification Run:** Read `MILESTONES.md` Phase 1 checklist, `RESEARCH.md`, `EXPERIMENT.md`, `DRAFT_REPORT_ORIGINAL.md`, `THESIS_GUIDE_2025.md`, `AUTHOR_WRITING_STYLE.md`, `ALGORITHMS.md`, and `HIGHWAY_ENV.md`; inspected installed `.venv` code for `SB3 2.9.2` `DQN.train`, `PPO.train`, and `RolloutBuffer.compute_returns_and_advantage`, plus `highway-env 1.12.1` `HighwayEnv._rewards`, `HighwayEnv._reward`, `KinematicObservation`, and `DiscreteMetaAction.ACTIONS_ALL`. Outcome: verified exact loss, GAE, normalization, clipping, and `(5, 5)` observation / `Discrete(5)` reward mechanics without guessing.
+2. **~01:26-01:28 WIB | Phase 1 Authoritative Document Synthesis & Sync:** Rewrote `docs/RESEARCH.md` (§§1-10 covering Stages 1.1-1.4), cross-linked alignment and unified notation in `docs/EXPERIMENT.md` §1, updated `README.md` status, and updated `docs/MILESTONES.md` and `docs/CHANGELOG.md` (followed immediately by post-edit automated verification gate and local signed commit on `main`).

@@ -15,6 +15,36 @@ For each meaningful session, record:
 
 ---
 
+## 2026-11-30 01:28 +07:00: Phase 1 (Stages 1.1-1.4) execution: Problem audit, Chapter II theory, research gap, aligned RQs/H1-H4, and outlines
+
+### 1. Summary of work done
+- **Stage 1.1 (Research problem & Chapter I audit):** Audited every major claim and citation in `docs/DRAFT_REPORT_ORIGINAL.md` (lines 1-226) against `docs/LITERATURE.md` and `.venv` package inspections in `docs/RESEARCH.md` §2.1, authored a neutral background narrative and explicit `Known vs Uncertain` breakdown in §2.2 without assuming PBRS improvement ahead of data.
+- **Stage 1.2 (Chapter II theoretical foundation):** Built `docs/RESEARCH.md` §§7.1-7.12 featuring a Unified Symbol & Notation Table (separating DQN exploration $\epsilon$ from PPO clip threshold $\varepsilon_{\text{clip}}$), formal MDP and Gymnasium `terminated`/`truncated` semantics, verified `stable-baselines3 2.9.2` DQN Huber-loss and PPO clipped-surrogate + `GAE(lambda)` equations, `Ng et al. (1999)` + `Grześ (2017)` $\Phi(s_{\text{terminal}})=0$ + `Wiewiora (2003)` + `Müller & Kudenko (2025)` + `Gupta et al. (2023)` PBRS theory, HPO and Optuna concepts, verified `highway-env 1.12.1` reward/kinematics mechanics, and evaluation/statistical foundations.
+- **Stage 1.3 (Research gap & contribution):** Built a 15-study PBRS comparative matrix (`§6.1`), a 14-study autonomous-driving DQN/PPO and HPO comparative matrix (`§6.2`), a mechanistic two-factor gap argument rejecting novelty-by-rarity (`§6.3`), and bounded contribution/non-claim statements (`§6.4`) marked candidate pending Axel's sign-off.
+- **Stage 1.4 (RQs, objectives, hypotheses, scope & chapter outlines):** Formulated main question `RQ0`, sub-questions `RQ1`-`RQ4`, objectives `RO1`-`RO6`, two-sided working hypotheses `H1`-`H4` with justification (`§§4.1-4.4`), a 1-to-1 Alignment Matrix (`§4.5`, cross-linked in `EXPERIMENT.md` §1), refined scope/exclusions with qualified `Huang et al. (2022)` A2C rationale (`§5`), and Bahasa Indonesia Bab I/II manuscript outlines aligned with `AUTHOR_WRITING_STYLE.md` and `THESIS_GUIDE_2025.md` §1.4 Form 4 (`§8`).
+
+### 2. Every execution and verification run performed (2026-11-30, WIB +07:00)
+1. **~01:22-01:24 WIB | Phase 1 documentation & runtime code inspection:** Read `MILESTONES.md`, `RESEARCH.md`, `EXPERIMENT.md`, `DRAFT_REPORT_ORIGINAL.md`, `THESIS_GUIDE_2025.md`, `AUTHOR_WRITING_STYLE.md`, `ALGORITHMS.md`, and `HIGHWAY_ENV.md`; executed `.venv` inspection of `SB3 2.9.2` (`DQN.train`, `PPO.train`, `RolloutBuffer.compute_returns_and_advantage`) and `highway-env 1.12.1` (`HighwayEnv._rewards`, `HighwayEnv._reward`, `KinematicObservation` shape `(5, 5)` features `['presence', 'x', 'y', 'vx', 'vy']`, `DiscreteMetaAction.ACTIONS_ALL`). Outcome: verified exact loss functions, GAE formula, reward normalization, and `HIGHWAY_ENV.md` line discrepancies.
+2. **~01:26-01:28 WIB | Authoritative doc authoring & tracker sync:** Wrote `docs/RESEARCH.md` §§1-10, updated cross-references in `docs/EXPERIMENT.md` §1 and `README.md`, and synchronized `docs/MILESTONES.md` (Phase 1 checkboxes `[x]` / `[!]`, handoff, and run log) and `docs/CHANGELOG.md` (with post-edit automated verification gate on citations, symbols, antislop rules, and preserved files + local signed commit executed immediately after).
+
+### 3. Files modified and preserved
+- **Modified:** `docs/RESEARCH.md`, `docs/EXPERIMENT.md`, `README.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`.
+- **Unchanged / Preserved:** No new unapproved `.md` files created (`AGENTS.md` §6); `papers/` (`98` PDFs) untouched; historical `CHANGELOG.md` entries untouched; `DRAFT_REPORT_ORIGINAL.md`, `AUTHOR_WRITING_STYLE.md`, `ALGORITHMS.md`, `HIGHWAY_ENV.md`, `HYPERPARAMETER.md`, `THESIS_GUIDE_2025.md`, `agents/PERSONA.md`, `agents/BEHAVIOR.md`, and `MILESTONES.md` lines 10-15 preserved verbatim.
+
+### 4. Decisions made vs open / what has not been done
+- **Made (specification wording, not method locks):** Adopted unified symbol convention (`epsilon` vs `varepsilon_clip`), neutral two-sided hypothesis framing `H1`-`H4`, Form 4 thesis framing bridge (`THESIS_GUIDE_2025.md` §1.4), and 1-to-1 `RQ -> RO -> H -> Variables -> Analysis` alignment structure in `docs/RESEARCH.md` awaiting researcher review.
+- **Not done / Open (`[!]`):** All Phase 0 Exit Gate decisions (`Sutton_1998` deletion, 15 peripheral PDF pruning decision, optional `Engstrom et al., 2020` PDF, remote `git push` + second-machine clone/pull); all Phase 1 Exit Gate approvals (`RESEARCH.md` §10: title, gap, RQs/H1-H4, Chapter II framework, Bab I/II outlines, advisor confirmation on `THESIS_GUIDE_2025.md` Bab II/III/IV & APA vs Harvard Lampiran 5); all Phase 2-5 locks (`highway-v0` vs `highway-fast-v0` pilot, `speed_headway_exp` math & terminal clamping, Fixed HPs, Optuna search spaces & budgets, seed count, timestep budget, `src/` pipeline, experiments, analysis, manuscript).
+
+### 5. Risks & limitations
+- Hypotheses `H1`-`H4` remain two-sided exploratory hypotheses until Phase 2 locks and experimental data determine empirical effect signs and variance across `E01`-`E08`.
+- `THESIS_GUIDE_2025.md` chapter structure (`2.1`/`2.3` and Bab III/IV) and Lampiran 5 citation formatting conflict with empirical ML conventions and require explicit thesis-advisor sign-off prior to Indonesian manuscript drafting.
+
+### 6. Expected next phase & exact next action
+- **Expected next phase:** Phase 0 & Phase 1 Exit Gate review by Axel, followed by **Phase 2 (Research design, `speed_headway_exp` PBRS mathematical specification, HPO protocol lock, and Phase 2 pilot plan)**.
+- **Immediate next action:** Axel reviews [`docs/RESEARCH.md`](RESEARCH.md) (§§1-10) and [`docs/MILESTONES.md`](MILESTONES.md) Phase 0/1 Exit Gates, confirms title/scope/gap/PBRS direction and `THESIS_GUIDE_2025.md` advisor questions, and approves entry into Phase 2.
+
+---
+
 ## 2026-11-30 01:08 +07:00: Phase 0 (Stages 0.1-0.5) execution: Git baseline, corpus cleanup, synthesis, and doc reconciliation
 
 ### 1. Summary of work done
