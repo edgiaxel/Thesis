@@ -1,0 +1,675 @@
+# Research Milestones and Execution Tracker
+
+**Project:** PBRS effects on DQN and PPO in a highway-driving RL environment  
+**Researcher:** Axel  
+**Current project deadline:** 4 December 2026, 23:59 WIB (as stated by researcher)  
+**Document status:** Initial planning baseline; update throughout the project.
+
+---
+
+**IMPORTANT:** do not delete this section, this is my template prompt.
+
+```
+$caveman $ultracave $antislop $antislop-copywriting - antislop during implementation, use antislop copywriting to write your output in documents.
+Read docs/ and necessary documents. Before finishing, update and sync every necessary documents. Update [CHANGELOG.md](docs/CHANGELOG.md) and [MILESTONES.md](docs/MILESTONES.md) to appends the date, time, what has been done, hasn't been done, and expected next phase. Document every single run here.
+```
+
+## How to use this document
+
+This is the living execution tracker, not a substitute for the detailed research and experiment specifications.
+
+- Mark a task `[x]` only when evidence exists.
+- Use `[ ]` for not started and `[-]` for in progress or blocked.
+- Add a short evidence pointer beside completed tasks.
+- Record important decisions and changes in `docs/CHANGELOG.md`.
+- Keep the authoritative detail in `RESEARCH.md`, `LITERATURE.md`, or `EXPERIMENT.md`; do not copy entire sections here.
+- At the end of each phase, review earlier phases. If new evidence changes an earlier decision, reopen the affected task, update the relevant specification, and record why.
+- A phase is complete only when its exit criteria are met and Axel approves the gate.
+- The sequence is a working order, not a prohibition on parallel preparation. Do not start dependent main experiments before their prerequisites are frozen.
+
+## Status legend
+
+- `[ ]` Not started
+- `[-]` In progress / blocked
+- `[x]` Completed with evidence
+- `[!]` Requires decision or researcher approval
+- `[N/A]` Explicitly not applicable, with reason recorded
+
+## Project-wide rules
+
+- Axel is the researcher and final decision-maker.
+- Agents may recommend and implement approved decisions but may not silently alter methodology.
+- Pilot results inform feasibility and protocol selection; they are not automatically main-experiment evidence.
+- Preserve historical code/results separately from the active experiment pipeline.
+- Keep original reward, shaping reward, and shaped training reward distinguishable.
+- Final evaluation uses the original, unshaped environment reward.
+- All main configurations must use the same selected environment and a documented, fair training/evaluation budget.
+- Maintain portable project files across Linux machines. Do not transfer virtual environments or caches.
+- Record every material handoff in `docs/CHANGELOG.md`.
+
+---
+
+# Phase 0 — Repository and literature preparation
+
+**Objective:** Establish a clean, portable repository and a trustworthy paper corpus without losing useful historical evidence.
+
+### Stage 0.1 — Repository audit and preservation
+
+- [ ] Inspect current Git status, branches, remotes, commit history, and tracked/untracked files.
+- [ ] Confirm which repository is the clean active repository and which previous repository is historical.
+- [ ] Create or verify a backup/tag of the previous working tree before destructive changes.
+- [ ] Inventory existing source documents in `docs/`.
+- [ ] Identify historical experiment code, logs, checkpoints, figures, and reports.
+- [ ] Separate obsolete implementation from potentially useful historical evidence.
+- [ ] Do not delete old results until their contents and retention decision are recorded.
+- [ ] Confirm the active repository can be cloned/pulled on both the PC and laptop.
+- [ ] Verify Git line-ending and filename portability.
+- [ ] Check large files and decide whether Git LFS is necessary.
+- [ ] Create the agreed folder structure only where needed.
+
+**Exit evidence:** Git audit/backup record, approved repository tree, and successful clone/pull test on the second machine.
+
+### Stage 0.2 — Paper inventory and deduplication
+
+- [ ] Enumerate every PDF in `papers/`.
+- [ ] Record file size and SHA-256 hash.
+- [ ] Detect exact duplicates by hash.
+- [ ] Detect likely duplicates with different filenames by comparing title, authors, year, DOI, and content.
+- [ ] Inspect suspicious pairs manually before removing anything.
+- [ ] Identify malformed, unreadable, incomplete, or unrelated papers.
+- [ ] Verify bibliographic metadata from the paper itself or a reliable publication record.
+- [ ] Rename verified papers using `Author_Year_ShortTitle.pdf`.
+- [ ] Use portable filenames (avoid Windows-invalid characters and control characters).
+- [ ] Preserve a mapping from old filename to new filename.
+- [ ] Record removed duplicates and their retained canonical file.
+- [ ] Do not remove relevant but weakly related papers without recording the reason.
+
+**Exit evidence:** Clean PDF directory and a complete inventory with duplicate decisions.
+
+### Stage 0.3 — Bibliography records
+
+- [ ] Create one consolidated bibliography in `docs/LITERATURE.md`.
+- [ ] Record every retained paper using APA 7th edition reference formatting.
+- [ ] Include DOI or stable publisher URL when available.
+- [ ] Include abstract or a clearly labeled concise abstract summary.
+- [ ] Record objective, method, findings, limitations, and relevance.
+- [ ] Mark uncertain metadata rather than guessing.
+- [ ] Use APA author-date in-text citations in all synthesis prose.
+- [ ] Check that every in-text citation has a matching reference and vice versa.
+
+**Exit evidence:** Auditable bibliography and paper records; incomplete metadata visibly flagged.
+
+### Stage 0.4 — Literature extraction and synthesis
+
+- [ ] Extract foundational RL theory.
+- [ ] Extract deep RL theory.
+- [ ] Extract DQN theory, mechanics, and relevant limitations.
+- [ ] Extract PPO theory, mechanics, and relevant limitations.
+- [ ] Extract reward engineering and reward specification literature.
+- [ ] Extract PBRS theory, policy-invariance conditions, and applied work.
+- [ ] Extract autonomous-driving RL literature.
+- [ ] Extract highway simulator/environment literature.
+- [ ] Extract hyperparameter tuning and HPO literature.
+- [ ] Extract experimental design, benchmarking, evaluation, and reproducibility literature.
+- [ ] Distinguish theoretical papers, surveys, empirical studies, and implementation/framework papers.
+- [ ] Record study settings and metrics when discussing empirical results.
+- [ ] Identify agreements, disagreements, methodological limitations, and evidence gaps.
+- [ ] Build a literature synthesis rather than a sequence of disconnected paper summaries.
+- [ ] Draft a candidate research-gap argument with citations.
+- [ ] Verify that each claimed gap is genuinely supported by the reviewed corpus.
+
+**Exit evidence:** Thematic synthesis and evidence-backed candidate gap, ready for researcher review.
+
+### Phase 0.5 — Existing document reconciliation
+
+- [ ] Inspect `ALGORITHMS.md`.
+- [ ] Inspect `AUTHOR_WRITING_STYLE.md`.
+- [ ] Inspect `DRAFT_REPORT_ORIGINAL.md`.
+- [ ] Inspect `HIGHWAY_ENV.md`.
+- [ ] Inspect `HYPERPARAMETER.md`.
+- [ ] Inspect `THESIS_GUIDE_2025.md`.
+- [ ] Identify which documents remain authoritative references and which are historical.
+- [ ] Preserve the original draft; do not silently overwrite it.
+- [ ] Map existing content into `RESEARCH.md`, `LITERATURE.md`, and `EXPERIMENT.md` where appropriate.
+- [ ] Resolve conflicting values by inspecting source evidence, not by choosing whichever value appears newest.
+- [ ] Keep `AUTHOR_WRITING_STYLE.md` as the writing-style authority; do not create a duplicate writing guide.
+
+**Exit gate:** Axel approves the cleaned repository, paper corpus, and document authority map.
+
+---
+
+# Phase 1 — Research discovery and theoretical foundation
+
+**Objective:** Formalize the research rationale and theoretical foundation using the cleaned literature corpus.
+
+### Stage 1.1 — Research problem and background
+
+- [ ] Review the existing Chapter I draft.
+- [ ] Extract the current problem statement and background.
+- [ ] Verify background claims against literature.
+- [ ] Explain the highway-driving problem and why RL is relevant.
+- [ ] Explain the reward-design problem relevant to the study.
+- [ ] Identify what is known and what remains uncertain.
+- [ ] Draft a coherent problem narrative.
+- [ ] Avoid presenting the proposed solution as a proven improvement.
+
+### Stage 1.2 — Theoretical foundation for Chapter II
+
+- [ ] Define the RL problem and Markov decision process.
+- [ ] Explain state, action, reward, transition, policy, return, and discount factor.
+- [ ] Explain value functions and policy learning at the required thesis depth.
+- [ ] Explain deep reinforcement learning and function approximation.
+- [ ] Explain DQN: Q-learning, neural Q-function, replay buffer, target network, and relevant exploration mechanism.
+- [ ] Explain PPO: policy-gradient/actor-critic basis, advantage estimation, clipped objective, and update behavior.
+- [ ] Explain reward engineering and the distinction between environment reward and shaping reward.
+- [ ] Explain PBRS mathematically and its policy-invariance motivation/conditions.
+- [ ] Explain hyperparameters and the distinction between manual tuning and HPO.
+- [ ] Explain Optuna's study/trial/objective/search-space concept at the level needed by the thesis.
+- [ ] Explain the selected highway environment and its task mechanics.
+- [ ] Explain evaluation and reproducibility concepts relevant to this study.
+- [ ] Use APA 7th citations for sourced claims.
+- [ ] Ensure every equation's symbols are defined and consistent.
+
+### Stage 1.3 — Research gap and contribution
+
+- [ ] Compare relevant prior PBRS studies.
+- [ ] Compare relevant DQN/PPO autonomous-driving studies.
+- [ ] Identify what prior work has and has not compared.
+- [ ] Investigate the gap concerning reward shaping across DQN/PPO and hyperparameter strategies.
+- [ ] Avoid claiming novelty solely because the exact combination is uncommon.
+- [ ] State the intended empirical contribution and its boundaries.
+- [ ] Obtain Axel's approval of the gap statement.
+
+### Stage 1.4 — Research questions, objectives, and hypotheses
+
+- [ ] Draft the main research question.
+- [ ] Draft sub-questions covering algorithm, reward, and hyperparameter strategy.
+- [ ] Define the research objectives.
+- [ ] Define hypotheses or explicitly justify an exploratory question where a directional hypothesis is not defensible.
+- [ ] Define the scope and exclusions (including A2C exclusion).
+- [ ] Define limitations and assumptions.
+- [ ] Ensure questions, objectives, hypotheses, variables, and analysis plan align.
+- [ ] Update Chapter I planning and Chapter II theory outline.
+
+**Exit gate:** Axel can explain and approves the problem, gap, research questions, objectives, hypotheses, scope, and theoretical framework.
+
+---
+
+# Phase 2 — Research design and evidence planning
+
+**Objective:** Convert the research rationale into a testable, defensible methodology.
+
+### Stage 2.1 — Main factorial design
+
+- [ ] Confirm the three main factors: algorithm, reward condition, hyperparameter strategy.
+- [ ] Confirm two levels per factor: DQN/PPO, Original/PBRS, Fixed/Optuna.
+- [ ] Confirm the resulting eight main configurations.
+- [ ] Define the independent variables, dependent variables, and controlled variables.
+- [ ] Define the unit of analysis (independent trained run/seed, not individual evaluation episode).
+- [ ] Define how interaction effects will be investigated.
+- [ ] Document why environment variant is selected during pilot rather than included as a fourth main factor.
+- [ ] Obtain researcher approval of the design.
+
+### Stage 2.2 — Fairness and hyperparameter rationale
+
+- [ ] Document SB3 defaults as starting/reference settings, not automatically fair optimal settings.
+- [ ] Define the role of default-setting baseline runs.
+- [ ] Define the manual tuning procedure and what evidence is needed to freeze a fixed configuration.
+- [ ] Use algorithm-specific fixed configurations where justified.
+- [ ] Keep fixed configurations identical between Original and PBRS conditions within the same algorithm.
+- [ ] Define independent Optuna optimization for each algorithm × reward condition, subject to compute feasibility.
+- [ ] Define a fair and equal HPO trial or compute budget within each comparable algorithm condition.
+- [ ] Define algorithm-specific search spaces from literature, SB3 implementation, and pilot evidence.
+- [ ] Decide whether the HPO objective uses unshaped evaluation return and how safety is handled.
+- [ ] Prevent HPO from optimizing the shaped reward in a way that makes PBRS conditions incomparable.
+- [ ] Freeze PBRS potential parameters outside HPO for the initial study.
+- [ ] Explain what the fixed-versus-HPO contrast can and cannot establish.
+- [ ] Obtain Axel's approval.
+
+### Stage 2.3 — Environment selection protocol
+
+- [ ] Verify exact installed highway-env version.
+- [ ] Verify exact IDs and registration behavior for Highway-v0 and Highway-fast-v0.
+- [ ] Extract actual configuration values from the installed package/source.
+- [ ] Compare simulation frequency, policy frequency, lane count, traffic count, duration, spacing, observation, action space, reward, and termination conditions.
+- [ ] Identify which differences change task difficulty or semantics.
+- [ ] Define a pilot comparison protocol with controlled agent settings where possible.
+- [ ] Measure wall-clock throughput and estimate training duration under a common timestep budget.
+- [ ] Compare behavior, collision rate, speed, and learning feasibility.
+- [ ] Select one environment based on task suitability and computational feasibility.
+- [ ] Document the selection rationale and limits on generalization.
+- [ ] Update Phase 2 if pilot evidence requires it.
+
+### Stage 2.4 — PBRS methodological specification
+
+- [ ] Review canonical PBRS theory and policy-invariance conditions.
+- [ ] Define the candidate state potential function.
+- [ ] Investigate the candidate `speed_headway_exp` potential and its exact mathematical definition.
+- [ ] Define speed-alignment and forward-headway terms precisely.
+- [ ] Verify that all potential inputs are available from the environment observation/state.
+- [ ] Verify whether the observation is Markov-sufficient for the chosen potential.
+- [ ] Define scaling, bounds, and numerical behavior.
+- [ ] Define shaping discount factor and its consistency with the algorithm/environment setup.
+- [ ] Define terminal-state and truncation handling.
+- [ ] Preserve original environment reward and add only the PBRS shaping term.
+- [ ] Define logging for original reward, shaping term, and shaped reward.
+- [ ] Obtain Axel's approval before implementation is treated as final.
+
+### Stage 2.5 — Evaluation and statistical plan
+
+- [ ] Define final unshaped return.
+- [ ] Define collision-free success rate.
+- [ ] Define collision rate.
+- [ ] Define mean speed and its measurement window.
+- [ ] Define learning curves and evaluation checkpoints.
+- [ ] Define the performance threshold for timesteps-to-threshold before main runs.
+- [ ] Define stability metrics: mean, standard deviation, median, IQR.
+- [ ] Define 95% confidence interval method and what population/quantity it represents.
+- [ ] Define training wall-clock cost and throughput.
+- [ ] Define evaluation episode count for pilot and main evaluation.
+- [ ] Define independent training seed count.
+- [ ] Define factorial main-effect and interaction analysis.
+- [ ] Check statistical assumptions and sample-size limitations.
+- [ ] Define treatment of failed runs and missing data before analysis.
+- [ ] Ensure evaluation uses the original unshaped reward.
+- [ ] Obtain Axel's approval.
+
+**Exit gate:** A complete methodology specification exists, with open pilot-dependent choices explicitly labeled.
+
+---
+
+# Phase 3 — Technical architecture and experimental preparation
+
+**Objective:** Implement the approved design with reproducible software, configurations, logging, and tests.
+
+### Stage 3.1 — Software and hardware inventory
+
+- [ ] Record OS and machine used for experiments.
+- [ ] Record Python version.
+- [ ] Record PyTorch version and CUDA availability/version where applicable.
+- [ ] Record Stable-Baselines3 version.
+- [ ] Record Gymnasium version.
+- [ ] Record highway-env version.
+- [ ] Record Optuna version.
+- [ ] Record NumPy, pandas, plotting, and statistical package versions.
+- [ ] Record GPU/CPU/RAM context relevant to runtime.
+- [ ] Verify the same project can be recreated on laptop and PC.
+- [ ] Create pinned dependency specification/lockfile.
+- [ ] Test clean environment installation.
+
+### Stage 3.2 — Code architecture
+
+- [ ] Define environment factory.
+- [ ] Define algorithm construction/configuration layer.
+- [ ] Define reward wrapper module.
+- [ ] Define training entry point.
+- [ ] Define evaluation entry point.
+- [ ] Define experiment configuration schema.
+- [ ] Define result/logging schema.
+- [ ] Define checkpoint manager.
+- [ ] Define analysis pipeline.
+- [ ] Keep research logic out of ad hoc notebooks/scripts where practical.
+- [ ] Document commands to run pilot and main experiments.
+
+### Stage 3.3 — Environment verification
+
+- [ ] Instantiate the selected environment.
+- [ ] Print/record observation space and action space.
+- [ ] Verify observation shape, dtype, feature meaning, and normalization.
+- [ ] Verify action mapping.
+- [ ] Verify reward components and configuration.
+- [ ] Verify reset/step behavior.
+- [ ] Verify terminated and truncated flags.
+- [ ] Verify rendering is not required for headless training.
+- [ ] Verify deterministic behavior under fixed seeds where expected.
+- [ ] Add environment smoke tests.
+
+### Stage 3.4 — Algorithm verification
+
+- [ ] Instantiate DQN using the selected SB3 version.
+- [ ] Instantiate PPO using the selected SB3 version.
+- [ ] Verify observation/action compatibility.
+- [ ] Verify both can collect transitions and update.
+- [ ] Verify training logs and episode boundaries.
+- [ ] Verify save/load behavior.
+- [ ] Verify deterministic evaluation mode.
+- [ ] Record default configurations as a baseline reference.
+- [ ] Add algorithm smoke tests.
+
+### Stage 3.5 — PBRS wrapper verification
+
+- [ ] Implement wrapper without modifying the environment's original reward implementation.
+- [ ] Calculate potential from the approved state/observation information.
+- [ ] Calculate shaping term using the approved discount factor.
+- [ ] Handle terminal and truncated transitions according to the approved episodic formulation.
+- [ ] Expose original reward, potential values, shaping term, and shaped reward in logs/info as appropriate.
+- [ ] Unit-test the shaping equation on known transitions.
+- [ ] Test zero-potential or disabled-shaping behavior against original reward.
+- [ ] Test terminal transitions.
+- [ ] Test numerical stability and finite values.
+- [ ] Verify wrapper does not alter observations, actions, or environment dynamics.
+- [ ] Verify Original condition truly uses the unmodified reward path.
+
+### Stage 3.6 — Reproducibility and run management
+
+- [ ] Define permanent experiment IDs E01–E08.
+- [ ] Define seed list and seed propagation.
+- [ ] Define configuration serialization.
+- [ ] Define run metadata schema.
+- [ ] Define logging fields and filenames.
+- [ ] Define checkpoint interval after pilot runtime measurements.
+- [ ] Verify what state is required for resumable training.
+- [ ] Verify interrupted-run behavior.
+- [ ] Define run status (planned/running/completed/failed/interrupted).
+- [ ] Define raw result retention.
+- [ ] Define how duplicate/restarted runs are identified.
+- [ ] Add a reproducibility test that reruns a short configuration.
+
+**Exit gate:** Smoke tests pass, dependency environment is reproducible, PBRS math is tested, and run metadata is complete.
+
+---
+
+# Phase 4 — Pilot experiments and protocol validation
+
+**Objective:** Establish that the algorithms, reward wrapper, tuning procedure, and selected environment are suitable before the main experiment.
+
+### Stage 4.1 — Pilot P1: algorithm smoke training
+
+- [ ] Run short DQN training on candidate environment(s).
+- [ ] Run short PPO training on candidate environment(s).
+- [ ] Confirm learning updates occur.
+- [ ] Confirm no NaN/Inf values or API errors.
+- [ ] Inspect episode termination and reward logging.
+- [ ] Inspect driving behavior, including speed, lane changes, following, and collisions.
+- [ ] Record wall-clock throughput.
+- [ ] Preserve configs, logs, and checkpoints.
+- [ ] Decide whether the default SB3 settings are usable as a reference and whether they are adequate as actual fixed settings.
+
+### Stage 4.2 — Pilot P2: manual tuning and fixed configuration
+
+- [ ] Identify the problematic behavior to address for each algorithm.
+- [ ] Choose a small set of justified hyperparameters to investigate.
+- [ ] Change one parameter or a clearly documented group at a time where feasible.
+- [ ] Record each trial's exact configuration and outcome.
+- [ ] Avoid declaring a configuration superior from one noisy run.
+- [ ] Check that DQN and PPO both learn meaningful highway behavior.
+- [ ] Compare against SB3 default reference runs.
+- [ ] Select algorithm-specific fixed configurations.
+- [ ] Freeze those configurations for both Original and PBRS fixed conditions.
+- [ ] Record why each setting was selected and what remains uncertain.
+
+### Stage 4.3 — Pilot P3: PBRS functional and learning test
+
+- [ ] Test wrapper unit tests independently of training.
+- [ ] Run short DQN + PBRS training.
+- [ ] Run short PPO + PBRS training.
+- [ ] Compare original reward, shaping term, and shaped reward logs.
+- [ ] Verify shaping term is not accidentally double-counted.
+- [ ] Inspect behavior and learning curves.
+- [ ] Check for reward-scale domination or unintended incentives.
+- [ ] Review terminal/truncation handling.
+- [ ] Decide whether the candidate potential is meaningful and implementable.
+- [ ] Revise PBRS specification if needed and obtain Axel's approval.
+
+### Stage 4.4 — Pilot P4: Optuna pipeline validation
+
+- [ ] Explain Optuna study, trial, objective, sampler, and pruning to Axel.
+- [ ] Define algorithm-specific search spaces.
+- [ ] Define equal trial/compute budget across Original/PBRS within each algorithm.
+- [ ] Define a consistent objective based on unshaped evaluation performance.
+- [ ] Decide how safety is represented in the objective or selection rule.
+- [ ] Test a small number of trials end-to-end.
+- [ ] Verify trial parameters, intermediate values, failures, and best-trial metadata are saved.
+- [ ] Verify HPO does not tune PBRS potential parameters in the initial design.
+- [ ] Estimate the full HPO runtime.
+- [ ] Freeze the HPO protocol only after researcher approval.
+
+### Stage 4.5 — Pilot P5: environment comparison and selection
+
+- [ ] Run the approved comparison on Highway-v0.
+- [ ] Run the approved comparison on Highway-fast-v0.
+- [ ] Record actual configuration for each variant.
+- [ ] Compare task semantics and behavior, not only raw speed.
+- [ ] Measure wall-clock time per fixed number of environment steps.
+- [ ] Estimate duration for proposed training and evaluation budgets.
+- [ ] Compare collision/success behavior and learning feasibility.
+- [ ] Select one environment for the main study.
+- [ ] Document why the other variant was not selected.
+- [ ] Update research design, environment specification, and Chapter III plan where needed.
+
+### Stage 4.6 — Pilot P6: end-to-end mini-run
+
+- [ ] Run at least one short end-to-end example for each of the eight planned conditions if feasible.
+- [ ] Verify config → training → checkpoint → evaluation → result export.
+- [ ] Verify all conditions use the selected environment.
+- [ ] Verify original-reward evaluation is consistent.
+- [ ] Verify results can be regenerated/read on the second machine.
+- [ ] Estimate total main-experiment runtime.
+- [ ] Freeze training budget, evaluation schedule, seed count, checkpoint schedule, and HPO budget.
+- [ ] Update Phase 2 and Phase 3 decisions based on pilot evidence.
+- [ ] Obtain Axel's formal approval to start the main experiment.
+
+**Exit gate:** The full pipeline works, environment is selected, configurations and budgets are frozen, and all pilot-dependent methodology changes are documented.
+
+---
+
+# Phase 5 — Main experiments and evaluation
+
+**Objective:** Execute the eight approved conditions with independent runs and preserve complete evidence.
+
+### Stage 5.1 — Pre-run freeze
+
+- [ ] Tag or commit the approved code version.
+- [ ] Freeze environment configuration.
+- [ ] Freeze DQN/PPO fixed configurations.
+- [ ] Freeze PBRS formulation and wrapper version.
+- [ ] Freeze Optuna search spaces and budgets.
+- [ ] Freeze training timesteps.
+- [ ] Freeze independent seed list.
+- [ ] Freeze evaluation episodes and schedule.
+- [ ] Freeze performance threshold.
+- [ ] Freeze statistical analysis plan.
+- [ ] Verify available disk space and compute availability.
+- [ ] Generate the run matrix and expected runtime estimate.
+
+### Stage 5.2 — Execute main runs in controlled batches
+
+Run IDs:
+
+- [ ] E01 — DQN / Original / Fixed
+- [ ] E02 — DQN / PBRS / Fixed
+- [ ] E03 — DQN / Original / Optuna
+- [ ] E04 — DQN / PBRS / Optuna
+- [ ] E05 — PPO / Original / Fixed
+- [ ] E06 — PPO / PBRS / Fixed
+- [ ] E07 — PPO / Original / Optuna
+- [ ] E08 — PPO / PBRS / Optuna
+
+For every run:
+- [ ] Record run ID and seed.
+- [ ] Save exact resolved configuration.
+- [ ] Save software/environment metadata.
+- [ ] Save training logs and original/shaping/shaped reward components.
+- [ ] Save scheduled checkpoints.
+- [ ] Record evaluation results at fixed intervals.
+- [ ] Record wall-clock duration.
+- [ ] Record failures, interruptions, and restarts.
+- [ ] Preserve per-seed results.
+- [ ] Verify output integrity before marking complete.
+
+### Stage 5.3 — Final evaluation
+
+- [ ] Evaluate final/best selected checkpoints under the frozen evaluation protocol.
+- [ ] Use the original, unshaped environment reward.
+- [ ] Record collision-free success rate.
+- [ ] Record collision rate.
+- [ ] Record original cumulative return.
+- [ ] Record mean speed.
+- [ ] Record learning efficiency.
+- [ ] Record training wall-clock cost.
+- [ ] Preserve episode-level evaluation data.
+- [ ] Verify no condition received a different evaluation protocol.
+
+### Stage 5.4 — Statistical analysis
+
+- [ ] Validate completeness and schema of all run data.
+- [ ] Identify failed/missing runs and apply the predeclared handling rule.
+- [ ] Calculate per-condition mean and standard deviation.
+- [ ] Calculate median and IQR.
+- [ ] Calculate 95% confidence intervals with the specified method.
+- [ ] Generate learning curves with variability/uncertainty.
+- [ ] Calculate timesteps to the predefined performance threshold.
+- [ ] Compare collision and success outcomes.
+- [ ] Compare wall-clock cost.
+- [ ] Analyze factorial main effects.
+- [ ] Analyze reward × hyperparameter interaction.
+- [ ] Analyze algorithm-related effects/interactions where supported.
+- [ ] Check assumptions and sample-size limitations.
+- [ ] Report effect sizes and uncertainty where appropriate.
+- [ ] Avoid overclaiming statistical significance or generalization.
+
+### Stage 5.5 — Results deliverables
+
+- [ ] Export clean machine-readable raw result tables.
+- [ ] Export processed per-seed and per-condition tables.
+- [ ] Generate learning-curve figures.
+- [ ] Generate performance comparison figures.
+- [ ] Generate safety comparison figures.
+- [ ] Generate learning-efficiency figures.
+- [ ] Generate training-cost figures.
+- [ ] Generate factorial effect/interaction figures where appropriate.
+- [ ] Generate thesis-ready tables with units, definitions, and sample counts.
+- [ ] Ensure all plotted values can be traced to source result files.
+- [ ] Write a results interpretation separating observation from explanation.
+
+**Exit gate:** All planned runs are accounted for, results are auditable, statistical analysis is reproducible, and Axel approves the interpretation.
+
+---
+
+# Phase 6 — Thesis reporting and finalization
+
+**Objective:** Produce a thesis whose claims, methodology, and conclusions match the actual evidence.
+
+### Stage 6.1 — Chapter I
+
+- [ ] Finalize background.
+- [ ] Finalize problem identification/formulation.
+- [ ] Finalize research questions.
+- [ ] Finalize objectives.
+- [ ] Finalize significance/contribution.
+- [ ] Finalize scope and limitations.
+- [ ] Check alignment with final approved research design.
+
+### Stage 6.2 — Chapter II
+
+- [ ] Finalize RL theoretical foundation.
+- [ ] Finalize deep RL foundation.
+- [ ] Finalize DQN section.
+- [ ] Finalize PPO section.
+- [ ] Finalize reward engineering section.
+- [ ] Finalize PBRS section.
+- [ ] Finalize HPO section.
+- [ ] Finalize highway environment section.
+- [ ] Finalize related-work synthesis and research gap.
+- [ ] Verify APA 7th citations and reference list.
+
+### Stage 6.3 — Chapter III
+
+- [ ] Describe research design and factorial structure.
+- [ ] Describe environment and exact configuration.
+- [ ] Describe software/hardware and versions.
+- [ ] Describe DQN/PPO implementations.
+- [ ] Describe original reward and PBRS formulation.
+- [ ] Describe fixed hyperparameter procedure.
+- [ ] Describe Optuna search procedure.
+- [ ] Describe seeds, training budget, checkpoints, and evaluation.
+- [ ] Describe metrics and statistical analysis.
+- [ ] Include a reproducible workflow diagram.
+- [ ] Ensure every statement matches the frozen protocol actually executed.
+
+### Stage 6.4 — Chapter IV
+
+- [ ] Present experiment execution summary.
+- [ ] Present descriptive results.
+- [ ] Present learning curves.
+- [ ] Present performance and safety results.
+- [ ] Present learning efficiency and stability.
+- [ ] Present statistical/factorial analysis.
+- [ ] Discuss unexpected outcomes and limitations.
+- [ ] Ensure every table/figure is referenced and explained.
+
+### Stage 6.5 — Chapter V and final quality assurance
+
+- [ ] Answer each research question.
+- [ ] State which hypotheses were supported, unsupported, or inconclusive.
+- [ ] Distinguish evidence from speculation.
+- [ ] State limitations and threats to validity.
+- [ ] Provide future-work recommendations.
+- [ ] Verify all citations and references.
+- [ ] Verify formatting against the college guide.
+- [ ] Verify figure/table numbering and captions.
+- [ ] Proofread using `AUTHOR_WRITING_STYLE.md`.
+- [ ] Preserve final source files and reproducibility artifacts.
+- [ ] Obtain final researcher approval.
+
+**Exit gate:** Final thesis is internally consistent, evidence-backed, formatted, and approved for submission.
+
+---
+
+## Decision register (current baseline)
+
+| ID | Decision | Current status |
+|---|---|---|
+| D01 | Main design is DQN/PPO × Original/PBRS × Fixed/Optuna | Confirmed |
+| D02 | Main design has eight conditions after selecting one environment | Confirmed |
+| D03 | Fixed settings are manually tuned and frozen, not blindly SB3 defaults | Confirmed in principle; exact values open |
+| D04 | SB3 defaults are retained as a reference/baseline for investigation | Provisional; exact role to document |
+| D05 | Optuna independently optimizes each algorithm × reward condition | Preferred/approved in principle; budget and objective open |
+| D06 | PBRS potential parameters are not included in initial Optuna search | Provisional/approved in principle |
+| D07 | Highway-v0 versus Highway-fast-v0 is resolved by pilot selection | Confirmed |
+| D08 | Environment choice considers behavior, task semantics, throughput, and runtime | Confirmed |
+| D09 | PBRS adds a shaping term; original reward implementation remains intact | Confirmed |
+| D10 | Candidate `speed_headway_exp` potential needs investigation; not yet finalized | Open |
+| D11 | Five independent seeds is the initial planning target; higher count may be considered | Provisional |
+| D12 | Training budget initially considered around 200,000 timesteps; pilot may revise it | Provisional |
+| D13 | Pilot and main evaluation use fixed timestep intervals | Confirmed in principle; interval open |
+| D14 | Pilot evaluation starts around 10 episodes; main evaluation target 20–30 if feasible | Provisional |
+| D15 | Final evaluation uses original unshaped reward | Confirmed |
+| D16 | Evaluation includes performance, safety, learning efficiency, stability, and training cost | Confirmed |
+| D17 | Factorial effects/interactions will be analyzed if data and assumptions support it | Confirmed in principle; exact method open |
+| D18 | Every meaningful session/decision is recorded in CHANGELOG.md | Confirmed |
+| D19 | `AUTHOR_WRITING_STYLE.md` remains the writing-style authority | Confirmed |
+| D20 | Persona/behavior files are for conversational mode, not a replacement for execution instructions | Confirmed |
+
+## Current unresolved decisions
+
+- [ ] Exact research questions and directional hypotheses.
+- [ ] Exact PBRS potential equation, input variables, scaling, bounds, and terminal treatment.
+- [ ] Exact highway-env and SB3 package versions.
+- [ ] Final selected environment variant and its complete configuration.
+- [ ] Exact fixed hyperparameters for DQN and PPO.
+- [ ] Optuna search spaces, sampler, objective, pruning policy, trial/compute budget.
+- [ ] Final seed count.
+- [ ] Main training timestep budget.
+- [ ] Checkpoint and evaluation frequency.
+- [ ] Evaluation threshold and its derivation.
+- [ ] Exact statistical tests/model and confidence interval method.
+- [ ] Feasible schedule against the submission deadline.
+
+## Phase review / change loop
+
+At every phase boundary:
+
+1. Review the evidence produced.
+2. Revisit any earlier decision affected by the evidence.
+3. Mark affected milestone tasks as reopened if necessary.
+4. Update the authoritative specification.
+5. Record the old decision, new decision, reason, evidence, and impact in `CHANGELOG.md`.
+6. Obtain Axel's approval for methodological changes.
+7. Continue only when the relevant gate is satisfied.
+
+## Current handoff
+
+**Current phase:** Phase 0 — repository and literature preparation  
+**Immediate next action:** Audit and preserve the existing repository, then inventory and deduplicate the PDF corpus.  
+**Do not start:** Main experiment runs, final PBRS claims, or final environment selection before the required pilot and approval.

@@ -1,0 +1,16 @@
+# Enforce portable LF line endings for text files across Linux/Windows
+* text=auto eol=lf
+
+# Binary assets and research artifacts
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pt binary
+*.pth binary
+*.zip binary
+*.npz binary
+*.pkl binary
+*.db binary
+*.sqlite binary

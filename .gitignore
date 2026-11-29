@@ -1,0 +1,24 @@
+# Virtual environments and caches (never transfer or version-control .venv)
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Note: docs/, papers/, configs/, experiments/, results/, and reports/ are
+# intentionally tracked per README.md evidence policy (not ignored here).
