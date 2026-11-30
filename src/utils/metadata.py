@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.metadata as md
 import json
 import math
@@ -9,13 +10,17 @@ import os
 import platform
 import subprocess
 import sys
+import uuid
 from dataclasses import asdict, dataclass, field, is_dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import psutil
 import torch
+
+from src.utils.logging_schema import RAW_RUN_ARTIFACTS
 
 VALID_RUN_STATUSES = (
     "planned",
@@ -171,12 +176,37 @@ class RunManifest:
     checkpoint_paths: list[str] = field(default_factory=list)
     system: dict[str, Any] = field(default_factory=dict)
     notes: str = ""
+    run_id: str = ""
+    attempt_index: int = 1
+    config_sha256: str = ""
+    resumed_from: str | None = None
+    restarted_from: str | None = None
+    attempt_history: list[dict[str, Any]] = field(default_factory=list)
+    raw_artifacts: list[str] = field(default_factory=lambda: list(RAW_RUN_ARTIFACTS))
 
     def __post_init__(self) -> None:
         if self.run_status not in VALID_RUN_STATUSES:
             raise ValueError(
                 f"Invalid run_status '{self.run_status}'. Expected one of {VALID_RUN_STATUSES}."
             )
+
+
+def generate_run_id(experiment_id: str, seed: int, attempt_index: int = 1) -> str:
+    """Create a unique identifier for a single run attempt."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    suffix = uuid.uuid4().hex[:8]
+    return f"{experiment_id}_seed{int(seed)}_a{int(attempt_index):02d}_{stamp}_{suffix}"
+
+
+def compute_config_sha256(cfg: Any) -> str:
+    """Compute SHA-256 hex digest of a canonical JSON-serialized configuration."""
+    canonical = json.dumps(json_sanitize(cfg), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def read_run_metadata(path: str | Path) -> dict[str, Any]:
+    """Load an existing run_metadata.json payload from disk."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def write_run_metadata(path: str | Path, manifest: RunManifest | dict[str, Any]) -> Path:

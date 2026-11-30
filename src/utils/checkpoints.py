@@ -37,14 +37,23 @@ class CheckpointManager:
             replay_buffer_path = ckpt_dir / "replay_buffer.pkl"
             model.save_replay_buffer(str(replay_buffer_path))
 
+        replay_saved = replay_buffer_path is not None
         meta = {
             "timesteps": int(timesteps),
             "tag": folder_name,
             "saved_at": datetime.now(timezone.utc).isoformat(),
             "model_path": str(model_path),
-            "replay_buffer_saved": replay_buffer_path is not None,
+            "weights_and_optimizer_saved": True,
+            "replay_buffer_saved": replay_saved,
             "replay_buffer_path": str(replay_buffer_path) if replay_buffer_path else None,
-            "exact_resumable": replay_buffer_path is not None or not hasattr(model, "replay_buffer"),
+            "env_and_rng_state_saved": False,
+            "resumability_level": (
+                "continuation_with_replay_buffer"
+                if replay_saved
+                else "continuation_weights_optimizer_only"
+            ),
+            "model_num_timesteps": int(getattr(model, "num_timesteps", timesteps)),
+            "model_n_updates": int(getattr(model, "_n_updates", 0)),
             "extra": extra_metadata or {},
         }
         with (ckpt_dir / "checkpoint_meta.json").open("w", encoding="utf-8") as handle:
@@ -86,12 +95,26 @@ class CheckpointManager:
             if path.is_dir() and (path / "model.zip").exists()
         )
 
-    def latest_checkpoint(self) -> Path | None:
-        """Return the highest-step checkpoint directory if any exists."""
-        step_dirs = [
-            path for path in self.list_checkpoints() if path.name.startswith("step_")
-        ]
-        if step_dirs:
-            return step_dirs[-1]
-        all_dirs = self.list_checkpoints()
-        return all_dirs[-1] if all_dirs else None
+    def latest_checkpoint(self, include_final: bool = False) -> Path | None:
+        """Return the checkpoint directory with the highest recorded timesteps."""
+        candidates = self.list_checkpoints()
+        if not include_final:
+            candidates = [path for path in candidates if path.name != "final"]
+        if not candidates:
+            return None
+
+        def _sort_key(path: Path) -> tuple[int, str, str]:
+            meta_file = path / "checkpoint_meta.json"
+            if meta_file.exists():
+                try:
+                    meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                    return (
+                        int(meta.get("timesteps", -1)),
+                        str(meta.get("saved_at", "")),
+                        path.name,
+                    )
+                except Exception:
+                    pass
+            return (-1, "", path.name)
+
+        return max(candidates, key=_sort_key)

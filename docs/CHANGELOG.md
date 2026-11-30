@@ -15,6 +15,125 @@ For each meaningful session, record:
 
 ---
 
+## 2026-11-30 20:44 +07:00: Pre-Phase-4 verification, doc sync, commit, and push to `origin/main`
+
+**Done:**
+- Ran full laptop verification suite prior to committing and pushing Phase 3 (Stages 3.3-3.6) + Phase 6 (Stages 6.1-6.2) work:
+  1. **~20:42 WIB | Dependency & Environment Verification:** `.venv/bin/pip check` (`No broken requirements found`), `.venv/bin/python -m src.environments.verify` (`[PASS] highway-v0`, `[PASS] highway-fast-v0`, `24` shared keys, `5` differing keys).
+  2. **~20:42 WIB | Dry-Run CLI Check:** `.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run` (exit `0`, valid JSON for `P1_DQN_Original_Pilot` on `highway-fast-v0`).
+  3. **~20:42-20:43 WIB | Full Test Suite:** `.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py` (`38 passed in 56.57s`).
+- Synced `docs/CHANGELOG.md` and `docs/MILESTONES.md` (`## Current handoff` + execution run log), committed all Phase 3 (Stages 3.3-3.6) and Phase 6 (Stages 6.1-6.2) changes, and pushed `main` to `origin/main`.
+
+**Not done:**
+- Phase 4 Pilots P1-P6 on RTX 3050 home PC (`highway-v0` vs `highway-fast-v0` lock, Fixed HP freeze, Optuna budget freeze, `N`, `T_train`, numeric `checkpoint_freq`, and `tau_R`/`tau_c`).
+- Phase 5 main `E01`-`E08` experiments & statistical tests, and Phase 6 Stages 6.3-6.5 (Chapters III-V & front-matter finalization) plus thesis-advisor confirmation on title, Bab III/IV headings, and `[VERIFY]` bibliographic publisher fields in `docs/LITERATURE.md`.
+
+**Expected next phase:** Pull `origin/main` on the RTX 3050 home PC, verify `.venv`, and start **Phase 4 Pilot P1 (Stage 4.1)**.
+
+---
+
+## 2026-11-30 16:32 +07:00: Simplified Phase 6 Chapter I & II manuscript (`docs/DRAFT_REPORT.{md,docx,pdf}`), visual fix, and doc sync
+
+**Done:**
+- Revised `docs/DRAFT_REPORT.md` to plain, high-level Indonesian prose: kept only the two canonical PBRS equations in Section 2.2.7 (`F(s, s') = \gamma \Phi(s') - \Phi(s)` and `R'(s, a, s') = R(s, a, s') + F(s, s')`) plus plain-word terminal zero potential; removed all other equations, mathematical symbols, notation/related-work tables, and internal project IDs (`E01`-`E08`, `P1`-`P6`, `RQ0`-`RQ4`, `RO1`-`RO6`, repo filenames); replaced `×` with `X`; aligned 4 numbered `Rumusan Masalah` 1-to-1 with 4 numbered `Tujuan Penelitian`; and updated `DAFTAR TABEL`/`DAFTAR SIMBOL` `[TBD]` placeholders.
+- Exported `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` (`44` A4 pages, `4.00 cm` left / `3.00 cm` margins, Arial 10 pt 2.0 spacing, `image1.png` cover logo, bottom-center Arabic page numbers starting at Chapter I, `0` tables in body), visually caught and fixed 4 nested bold-italic spans (`*` inside `**...**`), rebuilt, and re-verified rendered pages (`b14-13.png`, `f192-28.png`, `hyp-33.png`) plus `65/65` 1-to-1 verified APA 7th citations against `docs/LITERATURE.md` §§2.1 & 2.4.
+- Synced `docs/RESEARCH.md` §8 outlines, `docs/MILESTONES.md` Stages 6.1-6.2 / `## Current handoff` / Phase 6 log (without altering `lines 10-18` or `docs/DRAFT_REPORT_ORIGINAL.*`), and `README.md`.
+
+**Not done:**
+- Phase 4 Pilots P1-P6 on RTX 3050 home PC, Phase 5 main `E01`-`E08` experiments, and Phase 6 Stages 6.3-6.5 (Chapters III-V & front-matter finalization) plus thesis-advisor confirmation.
+
+**Expected next phase:** Review `docs/DRAFT_REPORT.pdf` / `.docx` (and consult advisor if needed), commit and push from laptop, then pull onto home PC for **Phase 4 Pilot P1 (Stage 4.1)**.
+
+---
+
+## 2026-11-30 11:52 +07:00: Phase 6 Chapter I & II manuscript draft (`docs/DRAFT_REPORT.{md,docx,pdf}`) and OOXML/PDF exporter
+
+### 1. Summary of work done
+- **Authored revised manuscript (`docs/DRAFT_REPORT.md`):** Drafted Front Matter summary, Chapter I (`1.1`-`1.6` aligned with `RESEARCH.md` §§2, 4, 5, leaving Pilot P5 env choice marked `[TBD]`), complete Chapter II (`2.1`-`2.3`, Tabel 2.1 notation table, Tabel 2.2 synthesis table, 2-mechanism research gap, `H1`-`H4`, verified `highway-env 1.12.1` / `stable-baselines3 2.9.2` / `optuna 5.1.0` software sections), Chapters III-V/Lampiran placeholders, and 64 verified APA 7th references from `docs/LITERATURE.md` (excluding all unverified/absent citations from `DRAFT_REPORT_ORIGINAL.md`).
+- **Implemented reproducible OOXML/PDF exporter (`src/utils/export_draft.py`):** Clones `docs/DRAFT_REPORT_ORIGINAL.docx` front matter (`B000`-`B169`) and STMIK LIKMI logo (`word/media/image1.png`) untouched, sets exact integer A4 margins (`4.00 cm` left, `3.00 cm` top/right/bottom), adds bottom-center Arabic page numbering starting at `1` on Chapter I (`word/footer1.xml`), formats Arial 10 pt double-spaced body prose, Arial 14 pt bold centered chapter headings, Unicode/superscript/subscript math runs, single-spaced tables (`Tabel 2.1`, `Tabel 2.2`), and single-spaced hanging-indent `DAFTAR PUSTAKA`, and converts to PDF via LibreOffice.
+- **Generated and verified outputs:** Produced `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` (`45` pages A4, `0` raw LaTeX/Markdown/em-dash/`dimana`, `64/64` citation bijection) while keeping `docs/DRAFT_REPORT_ORIGINAL.{md,docx,pdf}` untouched.
+
+### 2. Every execution and verification run performed (2026-11-30, WIB +07:00)
+1. **~11:37-11:39 WIB | Original DOCX/PDF Inspection & Reference Audit:** Inspected OOXML `sectPr`, styles, numbering, `image1.png`, and `DRAFT_REPORT_ORIGINAL.pdf` (40 pages), and extracted verified APA 7th records from `docs/LITERATURE.md`.
+2. **~11:45-11:49 WIB | Initial Build & LibreOffice/Citation Audit:** Fixed stdlib `re.sub` `\u0302` escape and preserved default `[Content_Types].xml` / `.rels` XML namespaces so `soffice --headless --convert-to pdf` rendered `docs/DRAFT_REPORT.pdf` cleanly (`45` pages); verified `64/64` in-text-to-reference citation parity; rendered 6 PNGs (`pages 1, 8, 19, 25, 33, 41`) and caught minor `di mana` conjunction + `\{`/`\}` + `\theta^-` + `\widetilde` glyph defects.
+3. **~11:50-11:51 WIB | Polished Rebuild, Visual Re-check & Pytest (`task-225`):** Rebuilt `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` (`45` pages, `DOCX`/`PDF` checks: `latex=0, md=0, em_dash=0, dimana=[]`), visually re-verified `page-19.png` (`Tabel 2.1`) and `page-25.png`, removed `/tmp/draft_verify`, and ran `.venv/bin/pytest -v tests/test_environment.py` (`12 passed in 16.13s`).
+
+### 3. Files created, modified, and preserved
+- **Created:** `docs/DRAFT_REPORT.md`, `docs/DRAFT_REPORT.docx`, `docs/DRAFT_REPORT.pdf`, `src/utils/export_draft.py`.
+- **Modified:** `docs/MILESTONES.md`, `docs/CHANGELOG.md`, `README.md`.
+- **Preserved untouched:** `docs/DRAFT_REPORT_ORIGINAL.md`, `docs/DRAFT_REPORT_ORIGINAL.docx`, `docs/DRAFT_REPORT_ORIGINAL.pdf`, `papers/` (98 PDFs), `docs/LITERATURE.md`, `docs/RESEARCH.md`, `docs/EXPERIMENT.md`, `docs/AUTHOR_WRITING_STYLE.md`, `docs/THESIS_GUIDE_2025.md`, `docs/MILESTONES.md` lines 10-17.
+
+### 4. Decisions made vs open / what has not been done
+- **Done:** Stage 6.2 Chapter II draft and Stage 6.1 Chapter I draft (`1.1`-`1.3`, `1.5`, with `1.4` env `[TBD]` and `1.6` pending final locks).
+- **Open:** Thesis-advisor confirmation on final Indonesian/English title, Bab III/IV heading structure (`THESIS_GUIDE_2025.md`), and remaining `[VERIFY]` publisher fields in `docs/LITERATURE.md`; Phase 4 Pilots P1-P6 on the RTX 3050 PC; Phase 5 `E01`-`E08`; Phase 6 Chapters III-V.
+
+### 5. Risks & limitations
+- `DAFTAR PUSTAKA` intentionally omits `[VERIFY]` tags from manuscript prose; incomplete publisher pagination/DOIs remain flagged in `docs/LITERATURE.md` and must be resolved before final binding/submission.
+- Chapter I §1.4 and §1.6 retain `[TBD]` scope placeholders until Pilot P5 selects `highway-v0` vs `highway-fast-v0` on the PC.
+
+### 6. Expected next phase & exact next action
+- **Expected next phase:** Review `docs/DRAFT_REPORT.pdf` / `.docx` and prepare for **Phase 4 Pilot P1 (Stage 4.1)** on the home PC.
+- **Immediate next action:** Commit and push repository changes on laptop, pull on home PC, and start Pilot P1.
+
+---
+
+## 2026-11-30 11:27 +07:00: Phase 3 Exit Gate approval, side-by-side PC/laptop spec table, and laptop writing handoff
+
+### 1. Summary of work done
+- **Phase 3 Exit Gate approved:** Recorded Axel's approval of the Phase 3 Exit Gate in `docs/MILESTONES.md`, `docs/EXPERIMENT.md`, and `README.md` (keeping numeric `checkpoint_freq` deferred to Pilot P5/P6 runtime measurements per D13).
+- **Hardware inventory updated:** Converted `docs/EXPERIMENT.md` §2.1 into a side-by-side table pairing the home PC training workstation (`Ryzen 3 3100`, `31.26 GiB`, `RTX 3050`) with the laptop verification/writing host (`i5-1235U`, `15 GiB`, CPU-only).
+- **Execution split decided:** Phase 4 pilot runs deferred to the home PC; laptop session pivots to planning and drafting **Phase 6 Chapter II (Stage 6.2)** and **Chapter I (Stage 6.1)**.
+
+### 2. Files modified
+- `docs/EXPERIMENT.md`, `docs/MILESTONES.md`, `README.md`, `docs/CHANGELOG.md`.
+
+### 3. Next exact action
+- Plan the Chapter II and Chapter I manuscript workflow (output file location, `THESIS_GUIDE_2025.md` / `AUTHOR_WRITING_STYLE.md` formatting alignment, and advisor-open items) before drafting Chapter II first.
+
+---
+
+## 2026-11-30 11:15 +07:00: Phase 3 Stages 3.3-3.6 verification, resumability/run-management hardening, and laptop sync
+
+### 1. Summary of work done
+- **Laptop environment and repo handoff verified (`Stage 0.1`, `Stage 3.1`, `Stage 3.3`):** Confirmed `main...origin/main` pulled cleanly onto laptop (`Debian GNU/Linux 13 (trixie)`, `Linux 6.12.107+deb13-amd64 x86_64`, `12th Gen Intel(R) Core(TM) i5-1235U`, `12` logical threads, `15 GiB` RAM, CPU-only `cuda_available=False`), verified `.venv` Python `3.12.16` from `requirements-lock.txt` (`pip check` clean), and re-verified Stage 3.3 (`12/12` in `tests/test_environment.py` and `src.environments.verify`).
+- **Hardened `src/` for Stages 3.4 to 3.6:**
+  - `src/utils/logging_schema.py`: Added canonical artifact filename constants (`RESOLVED_CONFIG_FILENAME`, `RUN_METADATA_FILENAME`, `TRAIN_EPISODES_FILENAME`, `EVAL_EPISODES_FILENAME`, `EVAL_SUMMARY_FILENAME`, `RAW_RUN_ARTIFACTS`).
+  - `src/utils/config.py`: Added `EXPECTED_MAIN_EXPERIMENT_IDS` and `load_experiment_matrix()` validating `E01`-`E08` factorial coverage and disjoint `SEED_PARTITIONS`.
+  - `src/utils/metadata.py` and `src/evaluation/analysis.py`: Added `generate_run_id()`, `compute_config_sha256()`, `read_run_metadata()`, `RunManifest` attempt/resumption fields (`run_id`, `attempt_index`, `config_sha256`, `resumed_from`, `restarted_from`, `attempt_history`, `raw_artifacts`), and corresponding summary columns in `aggregate_experiment_runs()`.
+  - `src/utils/checkpoints.py`: Replaced `exact_resumable` with factual fields (`weights_and_optimizer_saved`, `replay_buffer_saved`, `env_and_rng_state_saved: false`, `resumability_level`, `model_num_timesteps`, `model_n_updates`) and fixed `latest_checkpoint()` to sort by `(timesteps, saved_at, path.name)`.
+  - `src/rewards/pbrs.py`: Added non-finite observation rejection, strict `gamma_shaping` validation when `enabled=True`, and pre-reset `step()` guard.
+  - `src/train.py` and `src/evaluate.py`: Added `create_planned_manifest()`, `resolve_run_dir()`, `--allow-restart` numbered attempt dirs, `FileExistsError` protection against silent overwrites, emergency `checkpoints/interrupted/` save on `KeyboardInterrupt`, capped `--resume-from` remaining timesteps (`total_timesteps - model.num_timesteps`), monotonic resumed episode counters, multi-env safe eval/ckpt step scheduling, and `info["rewards"]["on_road_reward"]` logging.
+- **Authored and ran Stage 3.4-3.6 test suites:** Created `tests/test_algorithms.py` (`9` tests), `tests/test_pbrs.py` (`9` tests), and `tests/test_reproducibility.py` (`8` tests).
+
+### 2. Every execution and verification run performed (2026-11-30, WIB +07:00)
+1. **~11:01-11:03 WIB | Laptop Host, Git, `.venv`, SB3 State Inspection & Stage 3.3 Check:** Verified laptop CPU/RAM/OS, `pip check` clean, SB3 `_excluded_save_params` and `_setup_learn` behavior, and `.venv/bin/pytest -v tests/test_environment.py` (`12 passed in 15.08s`).
+2. **~11:10-11:11 WIB | Initial Full Verification Run (`task-89`):** `.venv/bin/pip check` (`No broken requirements found`), `src.environments.verify` (`PASS`), and `pytest -v` across all 4 suites (`34 passed, 4 failed in 83.50s`: `learning_starts` passed to PPO in test helper, `completed["git"]` path typo in test, and `latest_checkpoint` tie-break at step 20/16).
+3. **~11:12-11:14 WIB | Post-Fix Full Verification Suite (`task-100`):**
+   - `.venv/bin/pip check`: `No broken requirements found`.
+   - `.venv/bin/python -m src.environments.verify`: `[PASS] highway-v0`, `[PASS] highway-fast-v0`, `24 shared keys, 5 differing keys`.
+   - `.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py`: `38 passed in 100.82s`.
+   - `.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run`: exit 0 JSON (`dry_run=true`).
+   - Verified `experiments/`, `results/`, and `reports/` do not exist at repository root.
+
+### 3. Files created, modified, and preserved
+- **Created:** `tests/test_algorithms.py`, `tests/test_pbrs.py`, `tests/test_reproducibility.py`.
+- **Modified:** `src/utils/logging_schema.py`, `src/utils/config.py`, `src/utils/metadata.py`, `src/utils/checkpoints.py`, `src/rewards/pbrs.py`, `src/train.py`, `src/evaluate.py`, `src/evaluation/analysis.py`, `docs/EXPERIMENT.md`, `README.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`.
+- **Preserved untouched:** All 98 PDFs in `papers/`, `docs/LITERATURE.md`, `docs/RESEARCH.md`, historical `docs/CHANGELOG.md` entries, `docs/DRAFT_REPORT_ORIGINAL.md`, `docs/AUTHOR_WRITING_STYLE.md`, `docs/ALGORITHMS.md`, `docs/HIGHWAY_ENV.md`, `docs/HYPERPARAMETER.md`, `docs/THESIS_GUIDE_2025.md`, `agents/*`, `configs/*`, `tests/test_environment.py`, and `docs/MILESTONES.md` lines 10-17.
+
+### 4. Decisions made vs open / what has not been done
+- **Verified and ready for gate:** Phase 3 Stages 3.1 to 3.6 engineering work and verification (`38/38` tests passing). Phase 3 Exit Gate marked `[!]` for Axel's approval.
+- **Open (`[-]` & `[ ]`):** Pilot-dependent numeric `checkpoint_freq` freeze (`Stage 3.6`, deferred to Pilot P5/P6 runtime measurements per D13); Phase 4 Pilots P1 to P6 (including Pilot P5 `highway-v0` vs `highway-fast-v0` selection on PC); Phase 5 main `E01`-`E08` experiments; Phase 6 thesis manuscript.
+
+### 5. Risks & limitations
+- Resuming via `--resume-from` restores SB3 network weights, optimizer state, step counters, and DQN's replay buffer, but does not serialize Gymnasium environment state or global RNG streams (`env_and_rng_state_saved=False`); resumed runs are valid continuations rather than bit-identical replays of an uninterrupted run.
+- Laptop testing ran CPU-only (`cuda_available=False`); CUDA runtime throughput on the RTX 3050 PC will be measured during Phase 4 Pilot P1/P5.
+
+### 6. Expected next phase & exact next action
+- **Expected next phase:** Axel approves the **Phase 3 Exit Gate**, then starts **Phase 4 Pilot P1 (Stage 4.1)** on the PC (or begins drafting Chapters I and II on laptop).
+- **Immediate next action:** Review changes and test results, sign off the Phase 3 Exit Gate, commit/push when ready, and pull onto the PC for Pilot P1.
+
+---
+
 ## 2026-11-30 03:20 +07:00: Phase 0-2 approvals and Phase 3 (Stages 3.1-3.3) software inventory, code architecture, and environment verification
 
 ### 1. Summary of work done

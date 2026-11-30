@@ -10,6 +10,8 @@
 **IMPORTANT:** do not delete this section, this is my template prompt.
 
 ```
+Read [BEHAVIOR.md](agents/BEHAVIOR.md) and [PERSONA.md](agents/PERSONA.md) , answer use that personality.
+
 $caveman $ultracave $antislop $antislop-copywriting - antislop during implementation, use antislop copywriting to write your output in documents.
 Read docs/ and necessary documents. Before finishing, update and sync every necessary documents. Update [CHANGELOG.md](docs/CHANGELOG.md) and [MILESTONES.md](docs/MILESTONES.md) to appends the date, time, what has been done, hasn't been done, and expected next phase. Document every single run here.
 ```
@@ -62,7 +64,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Identify historical experiment code, logs, checkpoints, figures, and reports. (Confirmed none exist in workspace outside `docs/DRAFT_REPORT_ORIGINAL.md` and `papers/`.)
 - [x] Separate obsolete implementation from potentially useful historical evidence. (Authority hierarchy recorded in `RESEARCH.md` §13 and `README.md`.)
 - [x] Do not delete old results until their contents and retention decision are recorded. (No historical results removed; `DRAFT_REPORT_ORIGINAL.md` preserved byte-for-byte.)
-- [-] Confirm the active repository can be cloned/pulled on both the PC and laptop. (Not executed: kept local without pushing to `origin`; requires researcher push and second-machine clone/pull check.)
+- [x] Confirm the active repository can be cloned/pulled on both the PC and laptop. (Verified on PC `92b2844` push to `origin/main` and laptop pull on `Debian GNU/Linux 13 (trixie)`, matching `main...origin/main`.)
 - [x] Verify Git line-ending and filename portability. (Added `.gitattributes` and `.gitignore`; verified `.venv/` ignored via `git check-ignore`; enforced ASCII filenames in `papers/`.)
 - [x] Check large files and decide whether Git LFS is necessary. (Audited `papers/` ~124 MB; largest PDF ~14.98 MB `Huang_2024_OpenRLBenchmark.pdf`, below 50/100 MB limits; Git LFS unnecessary for Phase 0 and deferred until Phase 3/4 checkpoints.)
 - [x] Create the agreed folder structure only where needed. (Verified no empty `src/`, `configs/`, `experiments/`, `results/`, or `reports/` directories created prematurely.)
@@ -293,7 +295,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Record Optuna version. (`optuna 5.1.0` pinned in `pyproject.toml` and `requirements-lock.txt`.)
 - [x] Record NumPy, pandas, plotting, and statistical package versions. (`numpy 2.5.4`, `pandas 3.1.1`, `scipy 1.18.1`, `matplotlib 3.11.2`, `tensorboard 2.21.0`; `seaborn`/`statsmodels`/`scikit-learn` absent; `EXPERIMENT.md` §2.1.)
 - [x] Record GPU/CPU/RAM context relevant to runtime. (`AMD Ryzen 3 3100` 8 logical threads, `31.26 GiB` RAM, `NVIDIA GeForce RTX 3050` 6144 MiB / driver `595.99.02`; `EXPERIMENT.md` §2.1.)
-- [-] Verify the same project can be recreated on laptop and PC. (Clean local Python `3.12` venv verified and pushed to `origin/main`; physical laptop pull and `.venv` creation await laptop verification.)
+- [x] Verify the same project can be recreated on laptop and PC. (PC clean Python `3.12` venv tested in Stage 3.1; laptop `.venv` built on `Debian 13` / Python `3.12.16` from `requirements-lock.txt` with clean `pip check` and `38/38` pytest pass on 2026-11-30.)
 - [x] Create pinned dependency specification/lockfile. (`pyproject.toml`, `requirements.txt`, and 67-package `requirements-lock.txt`.)
 - [x] Test clean environment installation. (`python3.12 -m venv /tmp/thesis-clean-venv-test`, `pip install -r requirements.txt`, `pip check` clean, and 12/12 `tests/test_environment.py` passing.)
 
@@ -322,50 +324,50 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Verify terminated and truncated flags. (Collision `terminated=True` and horizon `truncated=True` verified on `highway-fast-v0` in `verify.py` and `tests/test_environment.py`.)
 - [x] Verify rendering is not required for headless training. (Subprocess test with `DISPLAY=""` and `SDL_VIDEODRIVER="dummy"` exited 0.)
 - [x] Verify deterministic behavior under fixed seeds where expected. (Bit-for-bit equality across independent seeded instances and divergence on seed `42` vs `43` asserted.)
-- [x] Add environment smoke tests. (`tests/test_environment.py`: 12/12 passing in `.venv` in `13.68 s` and clean Python 3.12 venv in `14.21 s`.)
+- [x] Add environment smoke tests. (`tests/test_environment.py`: 12/12 passing on PC `.venv`, clean Python 3.12 venv, and laptop `Debian 13` Python `3.12.16` `.venv` on 2026-11-30.)
 
 ### Stage 3.4 — Algorithm verification
 
-- [ ] Instantiate DQN using the selected SB3 version.
-- [ ] Instantiate PPO using the selected SB3 version.
-- [ ] Verify observation/action compatibility.
-- [ ] Verify both can collect transitions and update.
-- [ ] Verify training logs and episode boundaries.
-- [ ] Verify save/load behavior.
-- [ ] Verify deterministic evaluation mode.
-- [ ] Record default configurations as a baseline reference.
-- [ ] Add algorithm smoke tests.
+- [x] Instantiate DQN using the selected SB3 version. (Verified in `tests/test_algorithms.py::test_algorithm_instantiation_and_space_compatibility[DQN]` with `stable-baselines3 2.9.2`.)
+- [x] Instantiate PPO using the selected SB3 version. (Verified in `tests/test_algorithms.py::test_algorithm_instantiation_and_space_compatibility[PPO]` with `stable-baselines3 2.9.2`.)
+- [x] Verify observation/action compatibility. (Verified `(5, 5) float32` Box and `Discrete(5)` spaces plus discrete action prediction in `tests/test_algorithms.py`.)
+- [x] Verify both can collect transitions and update. (Verified `model_n_updates > 0` in `test_dqn_smoke_train_updates_and_logs` and `test_ppo_smoke_train_updates_and_logs`.)
+- [x] Verify training logs and episode boundaries. (Verified `train_episodes.csv`, `eval_episodes.csv`, `eval_summary.csv`, mutually exclusive outcome rates, and separated PBRS logging in `tests/test_algorithms.py`.)
+- [x] Verify save/load behavior. (Verified exact weight and optimizer state equality via `CheckpointManager.load_checkpoint` and `load_algorithm` in `test_save_load_and_deterministic_eval_cli`.)
+- [x] Verify deterministic evaluation mode. (Verified bit-for-bit identical `evaluate_policy_unshaped(..., deterministic=True)` before/after reload and via `src.evaluate` CLI.)
+- [x] Record default configurations as a baseline reference. (`configs/algorithms/dqn_sb3_default.yaml`, `ppo_sb3_default.yaml`, and `EXPERIMENT.md` §4 verified against `get_sb3_default_hyperparameters()` in `test_sb3_default_configs_match_installed_sb3`.)
+- [x] Add algorithm smoke tests. (`tests/test_algorithms.py`: 9/9 passing on 2026-11-30.)
 
 ### Stage 3.5 — PBRS wrapper verification
 
-- [ ] Implement wrapper without modifying the environment's original reward implementation.
-- [ ] Calculate potential from the approved state/observation information.
-- [ ] Calculate shaping term using the approved discount factor.
-- [ ] Handle terminal and truncated transitions according to the approved episodic formulation.
-- [ ] Expose original reward, potential values, shaping term, and shaped reward in logs/info as appropriate.
-- [ ] Unit-test the shaping equation on known transitions.
-- [ ] Test zero-potential or disabled-shaping behavior against original reward.
-- [ ] Test terminal transitions.
-- [ ] Test numerical stability and finite values.
-- [ ] Verify wrapper does not alter observations, actions, or environment dynamics.
-- [ ] Verify Original condition truly uses the unmodified reward path.
+- [x] Implement wrapper without modifying the environment's original reward implementation. (`src/rewards/pbrs.py`: `PBRSRewardWrapper` verified against unmodified `HighwayEnv._reward` and `_rewards`.)
+- [x] Calculate potential from the approved state/observation information. (`compute_speed_headway_exp_potential` verified analytically on `lanes_count=3` and `4` in `test_potential_closed_form_and_shaping_equation` and `test_clear_lane_and_lane_filtering`.)
+- [x] Calculate shaping term using the approved discount factor. (Verified `gamma_shaping == gamma_algo` enforcement and missing/mismatch rejection in `test_gamma_parity_and_missing_gamma_rejection`.)
+- [x] Handle terminal and truncated transitions according to the approved episodic formulation. (Verified `terminated -> Phi=0`, `truncated -> Phi(s_T)`, and telescoping identities on mock and live `highway-fast-v0` in `test_terminal_vs_truncated_and_telescoping_sums`.)
+- [x] Expose original reward, potential values, shaping term, and shaped reward in logs/info as appropriate. (Verified `info["pbrs"]` and `info["pbrs_episode"]` keys in `tests/test_pbrs.py` and `train_episodes.csv` in `tests/test_algorithms.py`.)
+- [x] Unit-test the shaping equation on known transitions. (`tests/test_pbrs.py::test_potential_closed_form_and_shaping_equation`.)
+- [x] Test zero-potential or disabled-shaping behavior against original reward. (`tests/test_pbrs.py::test_disabled_and_zero_potential_equal_original_reward`.)
+- [x] Test terminal transitions. (`tests/test_pbrs.py::test_terminal_vs_truncated_and_telescoping_sums`.)
+- [x] Test numerical stability and finite values. (`tests/test_pbrs.py::test_numerical_stability_bounds_and_nonfinite_rejection`.)
+- [x] Verify wrapper does not alter observations, actions, or environment dynamics. (`tests/test_pbrs.py::test_wrapper_preserves_obs_actions_dynamics_and_original_reward`.)
+- [x] Verify Original condition truly uses the unmodified reward path. (`tests/test_pbrs.py::test_original_condition_unwrapped_and_pbrs_info_schema`.)
 
 ### Stage 3.6 — Reproducibility and run management
 
-- [ ] Define permanent experiment IDs E01–E08.
-- [ ] Define seed list and seed propagation.
-- [ ] Define configuration serialization.
-- [ ] Define run metadata schema.
-- [ ] Define logging fields and filenames.
-- [ ] Define checkpoint interval after pilot runtime measurements.
-- [ ] Verify what state is required for resumable training.
-- [ ] Verify interrupted-run behavior.
-- [ ] Define run status (planned/running/completed/failed/interrupted).
-- [ ] Define raw result retention.
-- [ ] Define how duplicate/restarted runs are identified.
-- [ ] Add a reproducibility test that reruns a short configuration.
+- [x] Define permanent experiment IDs E01–E08. (`configs/experiments/experiment_matrix.yaml`, `EXPECTED_MAIN_EXPERIMENT_IDS`, and `load_experiment_matrix()` verified in `tests/test_reproducibility.py`.)
+- [x] Define seed list and seed propagation. (`src/utils/seeding.py` `SEED_PARTITIONS`, `set_global_seed`, `derive_env_seeds`, and disjointness check verified in `tests/test_reproducibility.py`.)
+- [x] Define configuration serialization. (`resolved_config.yaml` and `config_sha256` verified in `test_planned_to_completed_metadata_and_config_serialization`.)
+- [x] Define run metadata schema. (`RunManifest`, `run_id`, `attempt_index`, `config_sha256`, `system`, `packages`, `git` verified in `tests/test_reproducibility.py`.)
+- [x] Define logging fields and filenames. (`src/utils/logging_schema.py` filename and CSV column constants verified in `tests/test_reproducibility.py`.)
+- [-] Define checkpoint interval after pilot runtime measurements. (Configurable `checkpoint_freq` implemented and tested; exact numeric freeze deferred until Pilot P5/P6 runtime measurements per `EXPERIMENT.md` §6.1 and D13.)
+- [x] Verify what state is required for resumable training. (Verified DQN `model.zip` + `replay_buffer.pkl` and PPO `model.zip` save/load, plus factual `env_and_rng_state_saved=False` disclosure in `test_sb3_resumable_state_inventory_dqn_and_ppo`.)
+- [x] Verify interrupted-run behavior. (Verified emergency `checkpoints/interrupted/` save, `run_status="interrupted"`, and non-doubled `--resume-from` continuation in `test_interrupted_run_and_resume_continuation`.)
+- [x] Define run status (planned/running/completed/failed/interrupted). (`VALID_RUN_STATUSES` lifecycle verified across `planned`, `completed`, `interrupted`, and `failed_nan` in `tests/test_reproducibility.py`.)
+- [x] Define raw result retention. (`RAW_RUN_ARTIFACTS` contract and `FileExistsError` silent-overwrite refusal verified in `test_failed_nan_and_duplicate_restart_protection`.)
+- [x] Define how duplicate/restarted runs are identified. (`run_id`, `attempt_index`, `attempt_history`, `resumed_from`, `restarted_from`, `--allow-restart` `seed_<SEED>_attempt_<NN>` dirs, and `aggregate_experiment_runs` tracking verified in `tests/test_reproducibility.py`.)
+- [x] Add a reproducibility test that reruns a short configuration. (`tests/test_reproducibility.py::test_short_configuration_reproducibility` passing for both DQN and PPO on 2026-11-30.)
 
-- [-] **Exit gate:** Stages 3.1 to 3.3 implemented and verified locally (`pyproject.toml`, `requirements-lock.txt`, `configs/`, `src/`, `tests/test_environment.py`); Stages 3.4 to 3.6 and Phase 3 Exit Gate remain open for completion on laptop.
+- [x] **Exit gate:** Approved by Axel on 2026-11-30 (Stages 3.1 to 3.6 implemented and verified across PC and laptop, `38/38` pytest tests passing; pilot-dependent numeric `checkpoint_freq` freeze remains deferred to Phase 4 Pilots P5/P6 on the home PC per D13).
 
 ---
 
@@ -552,26 +554,26 @@ For every run:
 
 ### Stage 6.1 — Chapter I
 
-- [ ] Finalize background.
-- [ ] Finalize problem identification/formulation.
-- [ ] Finalize research questions.
-- [ ] Finalize objectives.
-- [ ] Finalize significance/contribution.
-- [ ] Finalize scope and limitations.
-- [ ] Check alignment with final approved research design.
+- [x] Finalize background. (Simplified plain-word 4-step funnel drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §1.1 with `2 X 2 X 2` notation and zero formulas/internal IDs.)
+- [x] Finalize problem identification/formulation. (Drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §1.2 with `Kondisi Reward X Strategi Hyperparameter` `X` notation.)
+- [x] Finalize research questions. (Overarching question plus 4 numbered Rumusan Masalah `1.`-`4.` drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §1.2.)
+- [x] Finalize objectives. (4 numbered Tujuan Penelitian `1.`-`4.` aligned 1-to-1 with `1.2` drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §1.3.)
+- [x] Finalize significance/contribution. (Empirical and methodological contributions drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §1.5.)
+- [-] Finalize scope and limitations. (Drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §1.4 with `[TBD]` placeholder for final `highway-v0` vs `highway-fast-v0` choice, zero symbols, and zero internal IDs.)
+- [-] Check alignment with final approved research design. (Aligned with Phase 1-3 specs; final check awaits Pilot P5 freeze and thesis-advisor confirmation on title and Bab III/IV layout.)
 
 ### Stage 6.2 — Chapter II
 
-- [ ] Finalize RL theoretical foundation.
-- [ ] Finalize deep RL foundation.
-- [ ] Finalize DQN section.
-- [ ] Finalize PPO section.
-- [ ] Finalize reward engineering section.
-- [ ] Finalize PBRS section.
-- [ ] Finalize HPO section.
-- [ ] Finalize highway environment section.
-- [ ] Finalize related-work synthesis and research gap.
-- [ ] Verify APA 7th citations and reference list.
+- [x] Finalize RL theoretical foundation. (Plain-word conceptual coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §§2.1-2.2.2 using `Sutton & Barto, 2016` and `Kwiatkowski et al., 2025`, zero equations or notation table.)
+- [x] Finalize deep RL foundation. (High-level plain-word coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.3.)
+- [x] Finalize DQN section. (High-level plain-word coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.4 verified against `stable-baselines3 2.9.2`, zero equations.)
+- [x] Finalize PPO section. (High-level plain-word coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.5 with plain-word GAE, normalized advantage, clipped objective, and `Huang et al., 2022` qualification, zero equations.)
+- [x] Finalize reward engineering section. (High-level plain-word coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.6.)
+- [x] Finalize PBRS section. (Drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.7 with only `F(s, s') = \gamma \Phi(s') - \Phi(s)` and `R'(s, a, s') = R(s, a, s') + F(s, s')` plus plain-word terminal zero potential and `Ng et al., 1999`, `Grześ, 2017`, `Wiewiora, 2003`, `Müller & Kudenko, 2025`, `Gupta et al., 2023`.)
+- [x] Finalize HPO section. (High-level plain-word coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.8 covering Optuna and seed separation.)
+- [x] Finalize highway environment section. (High-level plain-word coverage drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.9 verified against `highway-env 1.12.1`, zero formulas.)
+- [x] Finalize related-work synthesis and research gap. (Prose synthesis without comparison table, 2-mechanism gap, and 4 two-sided hypotheses using `X` notation drafted in `docs/DRAFT_REPORT.{md,docx,pdf}` §2.2.11; `2.3` covers software tools.)
+- [x] Verify APA 7th citations and reference list. (65/65 exact 1-to-1 bijection verified against `docs/LITERATURE.md` §2.1 & §2.4 with zero unverified/absent draft citations; `[VERIFY]` publisher fields remain tracked in `LITERATURE.md` prior to final submission.)
 
 ### Stage 6.3 — Chapter III
 
@@ -670,21 +672,20 @@ At every phase boundary:
 
 ## Current handoff
 
-**Date / Time:** 2026-11-30 03:20 +07:00  
-**Current phase:** Phase 3 (Stages 3.1-3.3 implemented and verified locally; pushed to `origin/main` for laptop handoff into Stages 3.4-3.6)  
+**Date / Time:** 2026-11-30 20:44 +07:00  
+**Current phase:** Phase 3 Exit Gate approved; Phase 6 Stages 6.1-6.2 manuscript (`docs/DRAFT_REPORT.{md,docx,pdf}`) complete; all changes verified, committed, and pushed to `origin/main` for PC handoff to **Phase 4**  
 **What has been done:**
-- Phases 0-2 Exit Gates (`RESEARCH.md` §10, `EXPERIMENT.md` §10, and Pilot-to-Main freeze criteria) formally approved by Axel on `2026-11-30` (all 98 PDFs in `papers/` retained untouched).
-- Stage 3.1: Recorded complete OS/kernel/CPU/RAM/GPU/CUDA/package inventory (`EXPERIMENT.md` §2.1), created `pyproject.toml`, `requirements.txt`, and 67-package `requirements-lock.txt`, and verified clean Python `3.12.16` installation via `python3.12 -m venv /tmp/thesis-clean-venv-test` + `pip check`.
-- Stage 3.2: Created explicit YAML configs (`configs/environments/highway_v0.yaml`, `highway_fast_v0.yaml`, `configs/algorithms/dqn_sb3_default.yaml`, `ppo_sb3_default.yaml`, `configs/experiments/pbrs_speed_headway_exp.yaml`, `experiment_matrix.yaml`, `pilot_template.yaml`), modular `src/` package (`utils/`, `rewards/`, `environments/`, `algorithms/`, `evaluation/`, `train.py`, `evaluate.py`, `analyze.py`), and updated `README.md` run instructions.
-- Stage 3.3: Implemented `src/environments/verify.py` and `tests/test_environment.py`, verified registration (`max_episode_steps=None`), `(5, 5) float32` kinematics, `Discrete(5)` mapping, 24-shared/5-diff config structure, `terminated` vs `truncated` flags, headless stepping (`DISPLAY=""`, `SDL_VIDEODRIVER="dummy"`), fixed-seed determinism, and `src.train --dry-run` (`12/12` pytest PASS in both `.venv` and clean venv).
+- Phases 0 to 3 Exit Gates (`RESEARCH.md` §10, `EXPERIMENT.md` §§1-10, and Phase 3 Stages 3.1 to 3.6) formally approved by Axel on `2026-11-30` (all 98 PDFs in `papers/` retained untouched).
+- Documented laptop host specifications (`Debian GNU/Linux 13 (trixie)`, `12th Gen Intel(R) Core(TM) i5-1235U`, `15 GiB` RAM, CPU-only) beside home PC workstation specifications in `docs/EXPERIMENT.md` §2.1.
+- Completed Phase 6 Stages 6.1-6.2 simplified Indonesian manuscript (`docs/DRAFT_REPORT.{md,docx,pdf}`, `44` A4 pages, `0` tables in body, PBRS-only equations in §2.2.7, `4`-to-`4` Rumusan Masalah / Tujuan alignment, `65/65` 1-to-1 verified APA 7th references) and synced `docs/RESEARCH.md` §8, `README.md`, `docs/MILESTONES.md`, and `docs/CHANGELOG.md`.
+- Ran full pre-push verification on laptop (`.venv/bin/pip check`, `src.environments.verify`, `src.train --dry-run`, and `pytest` `38 passed in 56.57s`), committed all changes, and pushed `main` to `origin/main`.
 
 **What has not been done:**
-- Laptop clone/pull and `.venv` recreation check (`Stage 0.1` & `Stage 3.1` `[-]`).
-- Phase 3 Stages 3.4 (algorithm verification & smoke tests), 3.5 (PBRS unit test suite), and 3.6 (resumability & reproducibility rerun tests), plus Phase 3 Exit Gate (`[-]`).
-- Phase 4 Pilots P1-P6 (including Stage 2.3 empirical Pilot P5 selection between `highway-v0` and `highway-fast-v0`), Phase 5 main `E01`-`E08` experiments & statistical analysis, and Phase 6 thesis manuscript.
+- Phase 4 Pilots P1 to P6 on the RTX 3050 home PC (including Pilot P5 `highway-v0` vs `highway-fast-v0` lock, Fixed HP freeze, Optuna budget freeze, `N`, `T_train`, numeric `checkpoint_freq`, and `tau_R`/`tau_c`).
+- Phase 5 main `E01`-`E08` experiments & statistical tests, and Phase 6 Stages 6.3-6.5 (Chapters III, IV, V, Abstrak, Kata Pengantar, Daftar Isi/Gambar/Tabel/Simbol/Lampiran) plus thesis-advisor confirmation on title, Bab III/IV headings, and `[VERIFY]` bibliographic publisher fields in `LITERATURE.md`.
 
-**Expected next phase:** Laptop pull (`git pull origin main`), `.venv` recreation (`python3.12 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt`), then **Phase 3 Stages 3.4-3.6 (algorithm verification, PBRS unit tests, and reproducibility/resumability tests)**.  
-**Do not start:** Phase 4 training runs or Phase 5 main runs (`E01`-`E08`) until Stages 3.4-3.6 tests and Phase 3 Exit Gate pass.
+**Expected next phase:** Pull `origin/main` on the RTX 3050 home PC, verify `.venv`, and run **Phase 4 Pilot P1 (Stage 4.1)**.  
+**Do not start:** Phase 5 main runs (`E01`-`E08`) or final Chapter III/IV/V protocol/results prose until Phase 4 Pilots P1 to P6 and the Main Experiment Freeze Gate pass.
 
 ## Phase 0 execution run log (2026-11-30, WIB +07:00)
 
@@ -718,3 +719,19 @@ At every phase boundary:
    - `/tmp/thesis-clean-venv-test/bin/pytest -v tests/test_environment.py`: `12 passed in 14.21s`.
    - `/tmp/thesis-clean-venv-test/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run`: exit 0 valid JSON (`dry_run=true`, `highway-fast-v0`), then removed `/tmp/thesis-clean-venv-test`.
 5. **~03:18-03:20 WIB | Documentation Sync, Automated Gate, Signed Commit & Push:** Updated `docs/RESEARCH.md`, `docs/EXPERIMENT.md`, `README.md`, `docs/MILESTONES.md`, and `docs/CHANGELOG.md`, verified preservation and antislop checks, signed commit on `main`, and pushed `origin main`.
+
+## Phase 3 (Stages 3.3-3.6) execution run log (2026-11-30, WIB +07:00)
+
+1. **~11:01-11:03 WIB | Laptop Host, Git, Venv & SB3 State Inspection:** Verified `Debian GNU/Linux 13 (trixie)`, `12th Gen Intel(R) Core(TM) i5-1235U` (12 threads), `15 GiB` RAM, CPU-only `torch 2.15.0+cu132` (`cuda=False`), `Python 3.12.16` `.venv`, `.venv/bin/pip check` (`No broken requirements found`), `git status` (`main...origin/main` at `92b2844`), SB3 `DQN`/`PPO` `_excluded_save_params`/`_setup_learn`, and Stage 3.3 `pytest -v tests/test_environment.py` (`12 passed in 15.08s`).
+2. **~11:10-11:11 WIB | Initial Stages 3.3-3.6 Verification Run (`task-89`):** Ran `.venv/bin/pip check`, `.venv/bin/python -m src.environments.verify`, and `.venv/bin/pytest -v` across all 4 test files (`34 passed, 4 failed in 83.50s`). Diagnosed 3 defects: test bug passing `learning_starts` to PPO in `test_algorithms.py`, wrong JSON key `completed["git"]` instead of `completed["system"]["git"]` in `test_reproducibility.py`, and alphabetical tie-break on identical-timestep `step_0000020` vs `interrupted` in `CheckpointManager.latest_checkpoint`.
+3. **~11:12-11:14 WIB | Post-Fix Full Verification Suite (`task-100`):** Fixed `CheckpointManager.latest_checkpoint` tie-break (`(timesteps, saved_at, name)`) and the two test assertions, then ran `.venv/bin/pip check` (`No broken requirements found`), `.venv/bin/python -m src.environments.verify` (`[PASS] highway-v0`, `[PASS] highway-fast-v0`, `24 shared keys, 5 differing keys`), `.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py` (`38 passed in 100.82s`), `.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run` (exit 0 JSON), and verified no `experiments/`, `results/`, or `reports/` directory exists at repo root.
+4. **~11:15 WIB | Documentation Sync & Final Check:** Updated `docs/EXPERIMENT.md`, `README.md`, `docs/MILESTONES.md`, and `docs/CHANGELOG.md` with laptop hardware inventory, Stage 3.4-3.6 evidence, and run logs, preserving `MILESTONES.md` lines 10-17 and avoiding em dashes or AI-slop phrasing in new prose.
+
+## Phase 6 (Stages 6.1-6.2 draft) execution run log (2026-11-30, WIB +07:00)
+
+1. **~11:37-11:39 WIB | Original DOCX/PDF Structure Inspection & Reference Extraction:** Inspected `docs/DRAFT_REPORT_ORIGINAL.docx` XML styles, `sectPr`, `numbering.xml`, embedded `word/media/image1.png`, and 40-page `DRAFT_REPORT_ORIGINAL.pdf`, and extracted verified APA 7th entries from `docs/LITERATURE.md` §2.1 & §2.4.
+2. **~11:45-11:49 WIB | Manuscript Authoring & Initial Export Diagnostics (`export_draft.py`):** Wrote `docs/DRAFT_REPORT.md` and `src/utils/export_draft.py`. Initial export hit `re.error` on `\u0302` in `re.sub` and LibreOffice rejecting `<ns0:Types>` / `<ns0:Relationships>` prefixes from stdlib ElementTree; patched `export_draft.py` to use a lambda replacement and preserve default OOXML namespaces cleanly.
+3. **~11:49 WIB | First Generated Build + Citation Bijection Check:** Built 45-page `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` (`503,059` bytes), verified `4.00 cm` left / `3.00 cm` top-right-bottom A4 margins, `image1.png` + `footer1.xml` present, `64/64` citation bijection against `LITERATURE.md`, and rendered 6 PDF pages to `/tmp/draft_verify/` for visual review (`di mana` conjunction + `\{`/`\}` + `\theta^-` + `\widetilde` visual defects detected).
+4. **~11:50-11:51 WIB | Typography Polish Build, Visual Re-check & Test Gate (`task-225`):** Fixed `di mana` -> `dengan` in `docs/DRAFT_REPORT.md` and `\{`/`\}`, `\theta^-`, and `\widetilde` handling in `src/utils/export_draft.py`, rebuilt `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` (`45` pages, `0` raw LaTeX/Markdown/em-dash/`dimana`), visually confirmed `page-19.png` (`Tabel 2.1`) and `page-25.png`, and ran `.venv/bin/pytest -v tests/test_environment.py` (`12 passed in 16.13s`).
+5. **~16:25-16:32 WIB | Manuscript Simplification, Nested-Span Fix & Doc Sync:** Simplified `docs/DRAFT_REPORT.md` to plain high-level Indonesian prose keeping only the two canonical PBRS equations in Section 2.2.7 (`F(s, s') = \gamma \Phi(s') - \Phi(s)` and `R'(s, a, s') = R(s, a, s') + F(s, s')`), removed both tables and all internal IDs/symbols, switched `×` to alphabet `X`, aligned 4 Rumusan Masalah 1-to-1 with 4 Tujuan Penelitian, fixed 4 nested bold-italic spans caught during PDF visual inspection, rebuilt `docs/DRAFT_REPORT.{docx,pdf}` (`44` A4 pages, `0` stray body formatting tokens, `65/65` 1-to-1 verified citations), and synced `docs/RESEARCH.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`, and `README.md`.
+6. **~20:42-20:44 WIB | Pre-Push Full Verification, Sync, Commit & Push (`task-9`):** Ran `.venv/bin/pip check` (`No broken requirements found`), `.venv/bin/python -m src.environments.verify` (`[PASS] highway-v0`, `[PASS] highway-fast-v0`), `.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run` (exit `0` JSON), and `.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py` (`38 passed in 56.57s`), updated `docs/CHANGELOG.md` and `docs/MILESTONES.md`, committed all Phase 3 (Stages 3.3-3.6) and Phase 6 (Stages 6.1-6.2) changes, and pushed `main` to `origin/main` for PC Phase 4 handoff.

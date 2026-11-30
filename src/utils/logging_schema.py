@@ -6,6 +6,22 @@ import csv
 from pathlib import Path
 from typing import Any, Sequence
 
+RESOLVED_CONFIG_FILENAME = "resolved_config.yaml"
+RUN_METADATA_FILENAME = "run_metadata.json"
+TRAIN_EPISODES_FILENAME = "train_episodes.csv"
+EVAL_EPISODES_FILENAME = "eval_episodes.csv"
+EVAL_SUMMARY_FILENAME = "eval_summary.csv"
+RAW_RUN_ARTIFACTS: tuple[str, ...] = (
+    RESOLVED_CONFIG_FILENAME,
+    RUN_METADATA_FILENAME,
+    TRAIN_EPISODES_FILENAME,
+    EVAL_EPISODES_FILENAME,
+    EVAL_SUMMARY_FILENAME,
+    "checkpoints",
+    "monitor",
+    "tb",
+)
+
 TRAIN_EPISODE_COLUMNS: tuple[str, ...] = (
     "step",
     "episode",

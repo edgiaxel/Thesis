@@ -22,6 +22,8 @@ def compute_speed_headway_exp_potential(
         raise ValueError(
             f"Expected 2D Kinematics observation with >=5 columns, got shape {obs_arr.shape}"
         )
+    if not np.all(np.isfinite(obs_arr)):
+        raise ValueError("Observation contains non-finite values")
 
     vx_ego = config.speed_scale_mps * float(obs_arr[0, 3])
     vy_ego = config.speed_scale_mps * float(obs_arr[0, 4])
@@ -66,9 +68,17 @@ class PBRSRewardWrapper(gym.Wrapper):
             self.lanes_count = int(lanes_count)
         else:
             self.lanes_count = int(getattr(env.unwrapped, "config", {}).get("lanes_count", 4))
-        self.gamma_shaping = float(
-            config.gamma_shaping if config.gamma_shaping is not None else 0.99
-        )
+        if config.enabled and config.gamma_shaping is None:
+            raise ValueError(
+                "PBRSConfig.gamma_shaping must be set to match algorithm gamma when enabled=True"
+            )
+        if config.enabled:
+            self.gamma_shaping = float(config.gamma_shaping)
+        else:
+            self.gamma_shaping = (
+                0.0 if config.gamma_shaping is None else float(config.gamma_shaping)
+            )
+        self._has_reset: bool = False
         self._phi_prev: float = 0.0
         self._ep_r_env: float = 0.0
         self._ep_f_shaping: float = 0.0
@@ -91,6 +101,7 @@ class PBRSRewardWrapper(gym.Wrapper):
         options: dict[str, Any] | None = None,
     ) -> tuple[np.ndarray, dict[str, Any]]:
         obs, info = self.env.reset(seed=seed, options=options)
+        self._has_reset = True
         self._ep_r_env = 0.0
         self._ep_f_shaping = 0.0
         self._ep_r_train = 0.0
@@ -104,6 +115,8 @@ class PBRSRewardWrapper(gym.Wrapper):
     def step(
         self, action: Any
     ) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
+        if not self._has_reset:
+            raise RuntimeError("PBRSRewardWrapper.reset() must be called before step()")
         obs_next, r_env, terminated, truncated, info = self.env.step(action)
         r_env_float = float(r_env)
 

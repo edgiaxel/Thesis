@@ -10,6 +10,8 @@ from typing import Callable, Sequence
 import numpy as np
 import pandas as pd
 
+from src.utils.logging_schema import EVAL_SUMMARY_FILENAME, RUN_METADATA_FILENAME
+
 
 def compute_iqm(values: Sequence[float]) -> float:
     """Compute exact interquartile mean across sorted observations."""
@@ -207,13 +209,18 @@ def aggregate_experiment_runs(
     exp_root = Path(experiments_dir)
     seed_rows: list[dict[str, object]] = []
 
-    for meta_path in sorted(exp_root.rglob("run_metadata.json")):
+    for meta_path in sorted(exp_root.rglob(RUN_METADATA_FILENAME)):
         run_dir = meta_path.parent
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         row: dict[str, object] = {
             "experiment_id": meta.get("experiment_id", run_dir.parent.name),
             "seed": meta.get("seed"),
+            "run_id": meta.get("run_id", ""),
+            "attempt_index": meta.get("attempt_index", 1),
             "run_status": meta.get("run_status", "unknown"),
+            "resumed_from": meta.get("resumed_from"),
+            "restarted_from": meta.get("restarted_from"),
+            "run_dir": str(run_dir),
             "wall_clock_sec": meta.get("wall_clock_sec"),
             "gamma_algo": meta.get("gamma_algo"),
             "gamma_shaping": meta.get("gamma_shaping"),
@@ -225,7 +232,7 @@ def aggregate_experiment_runs(
             "mean_episode_length": math.nan,
             "auc_return": math.nan,
         }
-        eval_summary_path = run_dir / "eval_summary.csv"
+        eval_summary_path = run_dir / EVAL_SUMMARY_FILENAME
         if eval_summary_path.exists():
             df_eval = pd.read_csv(eval_summary_path)
             if not df_eval.empty:

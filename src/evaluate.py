@@ -12,7 +12,9 @@ from src.utils.checkpoints import CheckpointManager
 from src.utils.config import load_experiment_config
 from src.utils.logging_schema import (
     EVAL_EPISODE_COLUMNS,
+    EVAL_EPISODES_FILENAME,
     EVAL_SUMMARY_COLUMNS,
+    EVAL_SUMMARY_FILENAME,
     CSVMetricLogger,
 )
 
@@ -48,8 +50,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.out_dir is not None:
         args.out_dir.mkdir(parents=True, exist_ok=True)
-        CSVMetricLogger(args.out_dir / "eval_episodes.csv", EVAL_EPISODE_COLUMNS).log_rows(episode_rows)
-        CSVMetricLogger(args.out_dir / "eval_summary.csv", EVAL_SUMMARY_COLUMNS).log_row(summary)
+        CSVMetricLogger(args.out_dir / EVAL_EPISODES_FILENAME, EVAL_EPISODE_COLUMNS).log_rows(
+            episode_rows
+        )
+        CSVMetricLogger(args.out_dir / EVAL_SUMMARY_FILENAME, EVAL_SUMMARY_COLUMNS).log_row(summary)
 
     print(json.dumps(summary, indent=2))
     return 0

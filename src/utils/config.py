@@ -8,8 +8,20 @@ from typing import Any
 
 import yaml
 
+from src.utils.seeding import SEED_PARTITIONS
+
 SUPPORTED_ENV_IDS = ("highway-v0", "highway-fast-v0")
 SUPPORTED_ALGORITHMS = ("DQN", "PPO")
+EXPECTED_MAIN_EXPERIMENT_IDS: tuple[str, ...] = (
+    "E01_DQN_Original_Fixed",
+    "E02_DQN_PBRS_Fixed",
+    "E03_DQN_Original_Optuna",
+    "E04_DQN_PBRS_Optuna",
+    "E05_PPO_Original_Fixed",
+    "E06_PPO_PBRS_Fixed",
+    "E07_PPO_Original_Optuna",
+    "E08_PPO_PBRS_Optuna",
+)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -311,3 +323,65 @@ def save_resolved_config(cfg: ExperimentConfig | dict[str, Any], out_path: str |
     with target.open("w", encoding="utf-8") as handle:
         yaml.safe_dump(payload, handle, sort_keys=False)
     return target
+
+
+def load_experiment_matrix(path: str | Path | None = None) -> dict[str, Any]:
+    """Load and validate permanent E01-E08 experiment IDs and disjoint seed partitions."""
+    matrix_path = (
+        Path(path)
+        if path is not None
+        else REPO_ROOT / "configs" / "experiments" / "experiment_matrix.yaml"
+    )
+    raw = load_yaml(matrix_path)
+
+    conditions = list(raw.get("conditions") or [])
+    observed_ids = tuple(str(item["experiment_id"]) for item in conditions)
+    if observed_ids != EXPECTED_MAIN_EXPERIMENT_IDS:
+        raise ValueError(
+            f"Expected experiment_matrix conditions {EXPECTED_MAIN_EXPERIMENT_IDS}, got {observed_ids}"
+        )
+
+    observed_cells = {
+        (str(item["algorithm"]), str(item["reward_condition"]), str(item["hpo_strategy"]))
+        for item in conditions
+    }
+    expected_cells = {
+        (algo, reward, hpo)
+        for algo in ("DQN", "PPO")
+        for reward in ("Original", "PBRS")
+        for hpo in ("Fixed", "Optuna")
+    }
+    if observed_cells != expected_cells:
+        raise ValueError(f"Factorial matrix incomplete: {observed_cells} != {expected_cells}")
+
+    yaml_partitions = dict(raw.get("seed_partitions") or {})
+    for name, expected_seeds in SEED_PARTITIONS.items():
+        if name not in yaml_partitions:
+            raise ValueError(f"Missing seed partition '{name}' in {matrix_path}")
+        actual = tuple(int(s) for s in yaml_partitions[name])
+        if actual != expected_seeds:
+            raise ValueError(f"Seed partition '{name}' mismatch: {actual} != {expected_seeds}")
+
+    disjoint_groups = (
+        "pilot",
+        "optuna_train",
+        "optuna_eval",
+        "pilot_eval",
+        "main_test_target_n10",
+        "main_eval",
+    )
+    seen: dict[int, str] = {}
+    for group_name in disjoint_groups:
+        for seed in SEED_PARTITIONS[group_name]:
+            if seed in seen:
+                raise ValueError(
+                    f"Seed {seed} overlaps between '{seen[seed]}' and '{group_name}'"
+                )
+            seen[seed] = group_name
+
+    if not set(SEED_PARTITIONS["main_test_min_n5"]).issubset(
+        set(SEED_PARTITIONS["main_test_target_n10"])
+    ):
+        raise ValueError("main_test_min_n5 must be a subset of main_test_target_n10")
+
+    return raw

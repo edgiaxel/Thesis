@@ -376,28 +376,31 @@ To align the active experimental design with `docs/THESIS_GUIDE_2025.md` and `do
 
 ### Planned Chapter I outline (`BAB I PENDAHULUAN`)
 
-1. **1.1 Latar Belakang:** Four-step funnel per `AUTHOR_WRITING_STYLE.md` §3.2.B: (1) direct opening on tactical highway decision-making and RL (`Sutton & Barto, 2016`; `Leurent, 2018`), (2) `Namun,` pivot to multi-objective driving reward trade-offs, PBRS theoretical invariance vs finite-budget uncertainty, DQN vs PPO differences, and hyperparameter confounding, (3) concrete empirical/theoretical citations (`Ng et al., 1999`; `Grześ, 2017`; `Müller & Kudenko, 2025`; `Ghasemi, 2025`; `Liu, 2026`; `Ito et al., 2026`; `Eimer et al., 2023`; `Özkaya & Gauger, 2026`), (4) exact `2 x 2 x 2` comparative focus (`DQN/PPO x Original/PBRS x Fixed/Optuna`) and explicit non-claim boundaries (A2C excluded per scope + `Huang et al., 2022`).
-2. **1.2 Rumusan Masalah:** Direct Indonesian equivalents aligned 1-to-1 with `RQ0` and `RQ1`-`RQ4` (§4.1-4.2).
-3. **1.3 Maksud dan Tujuan:** Direct Indonesian equivalents aligned 1-to-1 with `RO1`-`RO6` (§4.3).
-4. **1.4 Batasan Masalah:** Numbered lead-in format per `AUTHOR_WRITING_STYLE.md` §3.2.C: (1) Algoritma (`SB3 2.9.2` DQN dan PPO; eksklusi A2C), (2) Lingkungan simulasi (`highway-env 1.12.1` varian tunggal terpilih setelah studi pilot), (3) Kondisi *reward* (`Original` vs `PBRS` dengan $\Phi(s_{\text{terminal}})=0$), (4) Strategi *hyperparameter* (`Fixed` vs `Optuna`), (5) Protokol evaluasi & sekuens replikasi (metrik unshaped, multi-seed), (6) Batasan generalisasi non-dunia nyata.
-5. **1.5 Kegunaan Hasil:** Empiris (interaksi PBRS x algoritma x HPO pada lingkungan berkendara) dan metodologis (pipeline reprodusibel + protokol HPO terpisah seed).
-6. **1.6 Sistematika Penulisan:** Summary of Bab I-V (explicitly flagging advisor confirmation for Bab III/IV empirical ML adaptation).
+1. **1.1 Latar Belakang:** Four-step plain-word funnel per `AUTHOR_WRITING_STYLE.md` §3.2.B (zero formulas, symbols, or internal IDs in manuscript prose): (1) direct opening on tactical highway decision-making and RL (`Sutton & Barto, 2016`; `Bécsi et al., 2018`; `Leurent, 2018`; `Berta et al., 2024`; `Liu, 2026`), (2) `Namun,` pivot to DQN vs PPO update differences, multi-objective driving reward trade-offs, PBRS theoretical invariance vs finite-budget uncertainty, and hyperparameter sensitivity, (3) empirical/theoretical citations (`Mnih et al., 2013, 2015`; `Schulman et al., 2017`; `Ghasemi, 2025`; `Setiawan et al., 2024`; `Yildiz et al., 2026`; `Ng et al., 1999`; `Grześ, 2017`; `Müller & Kudenko, 2025`; `Gupta et al., 2023`; `Park et al., 2025`; `Ito et al., 2026`; `Becktepe et al., 2026`; `Eimer et al., 2023`; `Özkaya & Gauger, 2026`), (4) exact `2 X 2 X 2` comparative focus (`DQN/PPO X Original/PBRS X Fixed/Optuna`) and explicit scope exclusion of A2C (`Huang et al., 2022`).
+2. **1.2 Rumusan Masalah:** One overarching paragraph (`RQ0`) followed by **4 numbered questions** (`1.`-`4.`) in plain Indonesian without internal IDs or symbols, using alphabet `X` (`Kondisi Reward X Strategi Hyperparameter`).
+3. **1.3 Maksud dan Tujuan:** One overarching intent statement followed by **4 numbered objectives** (`1.`-`4.`) paired **1-to-1** with the 4 research questions in `1.2` (`Algoritma X Kondisi Reward X Strategi Hyperparameter` with `X` notation).
+4. **1.4 Batasan Masalah:** Six numbered items with plain-text lead-in labels (`Algoritma yang diuji`, `Lingkungan simulasi`, `Kondisi imbalan`, `Strategi penalaan parameter`, `Evaluasi dan replikasi`, `Batasan generalisasi`) without symbols, tables, or internal IDs (`[TBD]` placeholder for final `highway-v0` vs `highway-fast-v0` choice).
+5. **1.5 Kegunaan Hasil:** Empiris dan metodologis (pipeline reprodusibel + pemisahan *seed* penalaan dan pengujian).
+6. **1.6 Sistematika Penulisan:** Summary of Bab I-V (using `2 X 2 X 2` and avoiding internal IDs while flagging advisor confirmation for Bab III/IV layout).
 
 ### Planned Chapter II outline (`BAB II LANDASAN TEORI`)
 
-*(Note on `THESIS_GUIDE_2025.md` §§2.1-2.5 & §3.3 compatibility: Guide lists `2.1 Rekayasa Perangkat Lunak`, `2.2 Metodologi Penelitian`, `2.3 Model Pengembangan`, `2.4 Teori Khusus Topik Tugas Akhir`, and `2.5 Perangkat Lunak yang Digunakan`, while Lampiran 5 citation examples mix Harvard/APA wording. Confirm exact Bab II subbab adaptation for Form 4 empirical ML comparison and APA 7th consistency with the thesis advisor before drafting Indonesian prose.)*
+*(Note on `THESIS_GUIDE_2025.md` §§2.1-2.5 & §3.3 compatibility: Draft Chapter II uses accessible high-level Indonesian prose without mathematical tables or symbol dumps; confirm exact Bab II subbab numbering for Form 4 empirical ML comparison and APA 7th consistency with the thesis advisor before final submission.)*
 
-1. **2.1 Kerangka Metodologi Penelitian Eksperimental Komparatif:** Quantitative comparative factorial design (`2 x 2 x 2`), seed independence vs nested episodes, reproducibility & statistical validity principles (`Henderson et al., 2018`; `Colas et al., 2018`; `Pineau et al., 2020`; `Bouthillier et al., 2021`; `Agarwal et al., 2021`; `Patterson et al., 2024`; `Mathieu et al., 2024`). *(Paired with brief RPL/experimental workflow bridge if required by advisor.)*
-2. **2.2 Teori Khusus: Pembelajaran Penguatan (*Reinforcement Learning*) dan DRL:**
-   - 2.2.1 MDP, *return*, $\gamma$, fungsi nilai, Bellman, *exploration-exploitation*, *terminated* vs *truncated* (§7.2-7.3).
-   - 2.2.2 Deep RL dan stabilitas aproksimasi fungsi (§7.4).
-   - 2.2.3 Deep Q-Network (`DQN`: *replay buffer*, *target network*, $\epsilon$-*greedy*, Huber loss) (§7.5).
-   - 2.2.4 Proximal Policy Optimization (`PPO`: *actor-critic*, $\mathrm{GAE}(\lambda)$, *clipped surrogate*, perbedaan kualifikasi dari A2C) (§7.6).
-   - 2.2.5 *Reward Engineering* dan *Potential-Based Reward Shaping* (`Ng et al., 1999`, `Grześ, 2017`, `Wiewiora, 2003`, `Müller & Kudenko, 2025`, `Gupta et al., 2023`) (§7.7-7.8).
-   - 2.2.6 *Hyperparameter Optimization* dan Kerangka Optuna (`Akiba et al., 2019`; `Eimer et al., 2023`; `Ito et al., 2026`; `Becktepe et al., 2026`) (§7.9-7.10).
-   - 2.2.7 Lingkungan Simulasi *Highway Driving* (`highway-env 1.12.1`, IDM/MOBIL, observasi, aksi, fungsi *reward*) (§7.11).
-3. **2.3 Penelitian Terkait dan Kesenjangan Penelitian (*Research Gap*):** Structured synthesis from Stage 1.3 (§6.1-6.4) plus directional/two-sided *Hipotesis Kerja* aligned to §4.4.
-4. **2.4 Perangkat Lunak dan Ekosistem Eksperimen:** Python `3.12.16`, Gymnasium `1.4.0` (`Kwiatkowski et al., 2025`), `highway-env 1.12.1` (`Leurent, 2018`), `stable-baselines3 2.9.2` (`Raffin et al., 2021`), dan `Optuna 5.1.0` (`Akiba et al., 2019`). *(Include `RL Baselines3 Zoo` only if separately approved in Phase 2/3.)*
+1. **2.1 Metodologi Penelitian (`2.1.1` Eksperimental Komparatif & `2.1.2` Reprodusibilitas dan Validitas Statistik):** Factorial `2 X 2 X 2` design, tuning/test seed separation, seed-level independent unit vs nested episodes, IQM/IQR/bootstrap uncertainty (`Henderson et al., 2018`; `Colas et al., 2018`; `Pineau et al., 2020`; `Bouthillier et al., 2021`; `Agarwal et al., 2021`; `Patterson et al., 2024`; `Mathieu et al., 2024`).
+2. **2.2 Teori Khusus Tugas Akhir:** *(Plain-word high-level conceptual coverage; no notation table, no related-work table, and ONLY the two canonical PBRS equations allowed in `2.2.7`)*:
+   - `2.2.1` RL & MDP in plain words (`terminated` vs `truncated` per `Kwiatkowski et al., 2025`; `Grześ, 2017`).
+   - `2.2.2` Fungsi Nilai dan Pendekatan Pembaruan (*state-value*, *action-value*, *advantage*, recursive Bellman idea, *off-policy* vs *on-policy* in plain words).
+   - `2.2.3` Deep Reinforcement Learning (`Mnih et al., 2013, 2015`; `Raffin et al., 2021`).
+   - `2.2.4` Deep Q-Network (`DQN`: *replay buffer*, *target network*, *epsilon-greedy*, Huber loss in plain words).
+   - `2.2.5` Proximal Policy Optimization (`PPO`: *actor-critic*, GAE, normalized advantage, *clipped surrogate objective*, entropy bonus, `Huang et al., 2022` qualification in plain words).
+   - `2.2.6` Rekayasa *Reward* dan Tantangan Spesifikasi.
+   - `2.2.7` *Potential-Based Reward Shaping* (`Ng et al., 1999`, `Grześ, 2017`, `Wiewiora, 2003`, `Müller & Kudenko, 2025`, `Gupta et al., 2023`), containing **only** `F(s, s') = \gamma \Phi(s') - \Phi(s)` and `R'(s, a, s') = R(s, a, s') + F(s, s')` plus plain-word explanation of terminal potential = 0.
+   - `2.2.8` *Hyperparameter Optimization* dan Kerangka Optuna (`Akiba et al., 2019`; `Eimer et al., 2023`; `Ito et al., 2026`; `Becktepe et al., 2026`; `Özkaya & Gauger, 2026`).
+   - `2.2.9` Lingkungan Simulasi Berkendara Jalan Tol (`highway-env 1.12.1`, 24 shared vs 5 distinct config keys in prose).
+   - `2.2.10` Evaluasi Kinerja, Efisiensi Sampel, Stabilitas, dan Inferensi Statistik (plain-word description without `T_thresh`, `G_raw`, or `N` symbols).
+   - `2.2.11` Penelitian Terkait (prose synthesis without comparison table), Kesenjangan Penelitian, dan 4 Hipotesis Kerja dua arah (using `X` notation).
+3. **2.3 Perangkat Lunak yang Digunakan:** Python `3.12.16`, Gymnasium `1.4.0` (`Kwiatkowski et al., 2025`), `highway-env 1.12.1` (`Leurent, 2018`), `stable-baselines3 2.9.2` (`Raffin et al., 2021`), dan `Optuna 5.1.0` (`Akiba et al., 2019`).
 
 ---
 

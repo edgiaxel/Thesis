@@ -1,6 +1,6 @@
 # Experimental Methodology and Technical Specification
 
-**Status:** Phase 2 Stages 2.1 to 2.5 methodology and Pilot-to-Main freeze criteria approved by Axel on 2026-11-30; empirical pilot-dependent locks (`highway-v0` vs `highway-fast-v0`, Fixed hyperparameters, Optuna budgets, seed count, timestep budget, performance thresholds, and statistical tier) remain open until Phase 4 Pilots P1 to P6 complete. Phase 3 Stages 3.1 to 3.3 software inventory, architecture, and environment verification completed on 2026-11-30.
+**Status:** Phase 2 Stages 2.1 to 2.5 methodology, Pilot-to-Main freeze criteria, and Phase 3 Exit Gate (Stages 3.1 to 3.6) approved by Axel on 2026-11-30; empirical pilot-dependent locks (`highway-v0` vs `highway-fast-v0`, Fixed hyperparameters, Optuna budgets, seed count, timestep budget, performance thresholds, numeric `checkpoint_freq`, and statistical tier) remain open until Phase 4 Pilots P1 to P6 complete on the home PC.
 
 ---
 
@@ -55,15 +55,16 @@ Expanding the design with both `highway-v0` and `highway-fast-v0` would double t
 
 Inspected directly inside the active repository `.venv` and verified in a clean Python `3.12.16` virtual environment built from [`requirements.txt`](../requirements.txt) (pinned in [`pyproject.toml`](../pyproject.toml) and [`requirements-lock.txt`](../requirements-lock.txt)):
 
-| Component | Verified Value / Version | Inspection Evidence |
-|---|---|---|
-| Operating System & Kernel | `Ubuntu 26.04.1 LTS` (`Linux 7.0.0-44-generic x86_64`) | `/etc/os-release`, `platform.platform()` |
-| Python | `3.12.16` | `.venv/bin/python` and clean venv test |
-| CPU & System RAM | `AMD Ryzen 3 3100 4-Core Processor` (`8` logical threads), `31.26 GiB` RAM | `/proc/cpuinfo`, `/proc/meminfo`, `psutil` |
-| GPU & CUDA Stack | `NVIDIA GeForce RTX 3050` (`6144 MiB` VRAM, driver `595.99.02`), CUDA `13.2`, cuDNN `9.26.0.51` | `nvidia-smi`, `torch.cuda` (`cuda_available=True`) |
-| Core RL & Env Libraries | `torch 2.15.0+cu132`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `highway-env 1.12.1`, `optuna 5.1.0` | `.venv` and `requirements-lock.txt` |
-| Data, Stats & Plotting | `numpy 2.5.4`, `pandas 3.1.1`, `scipy 1.18.1`, `matplotlib 3.11.2`, `tensorboard 2.21.0` | `.venv` runtime (`seaborn`, `statsmodels`, `scikit-learn` not installed) |
-| Config, Testing & Runtime Utils | `PyYAML 6.0.4`, `pytest 9.2.0`, `pygame-ce 2.5.8`, `tqdm 4.70.1`, `psutil 7.2.2` | `.venv` and `requirements-lock.txt` |
+| Component | PC Training Workstation (Primary Compute) | Laptop Host (Verification & Writing) | Inspection Evidence |
+|---|---|---|---|
+| Operating System & Kernel | `Ubuntu 26.04.1 LTS` (`Linux 7.0.0-44-generic x86_64`) | `Debian GNU/Linux 13 (trixie)` (`Linux 6.12.107+deb13-amd64 x86_64`) | `/etc/os-release`, `uname -a`, `platform.platform()` |
+| Python | `3.12.16` | `3.12.16` | `.venv/bin/python` and clean venv test |
+| CPU & System RAM | `AMD Ryzen 3 3100 4-Core Processor` (`8` logical threads), `31.26 GiB` RAM | `12th Gen Intel(R) Core(TM) i5-1235U` (`12` logical threads), `15 GiB` RAM | `/proc/cpuinfo`, `lscpu`, `free -h`, `psutil` |
+| GPU & CUDA Stack | `NVIDIA GeForce RTX 3050` (`6144 MiB` VRAM, driver `595.99.02`), CUDA `13.2`, cuDNN `9.26.0.51` (`cuda_available=True`) | None (`NO_NVIDIA_GPU`, CPU-only, `cuda_available=False`) | `nvidia-smi`, `torch.cuda.is_available()` |
+| Core RL & Env Libraries | `torch 2.15.0+cu132`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `highway-env 1.12.1`, `optuna 5.1.0` | Identical pinned versions via `requirements-lock.txt` | `.venv` and `requirements-lock.txt` |
+| Data, Stats & Plotting | `numpy 2.5.4`, `pandas 3.1.1`, `scipy 1.18.1`, `matplotlib 3.11.2`, `tensorboard 2.21.0` | Identical pinned versions via `requirements-lock.txt` | `.venv` runtime (`seaborn`, `statsmodels`, `scikit-learn` not installed) |
+| Config, Testing & Runtime Utils | `PyYAML 6.0.4`, `pytest 9.2.0`, `pygame-ce 2.5.8`, `tqdm 4.70.1`, `psutil 7.2.2` | Identical pinned versions via `requirements-lock.txt` | `.venv` and `requirements-lock.txt` |
+| Verification Status | Stage 3.1 clean venv + Stage 3.3 (`12/12` pytest pass) | Stage 3.1 lock install (`pip check` clean) + Stages 3.3 to 3.6 (`38/38` pytest pass on 2026-11-30) | `tests/` execution logs |
 
 ### 2.2 Registration behavior and verified 29-key configuration comparison
 
@@ -231,12 +232,12 @@ To eliminate tuning-seed leakage (`Eimer et al., 2023`; `Patterson et al., 2024`
 | **Main Held-Out Training Seeds (`S_test`)** | Final `E01`-`E08` independent replicates trained from scratch | `N = 5` minimum baseline `{1000..1004}`; **`N = 10` target `{1000..1009}`** if Pilot P5 (`highway-fast-v0`) compute allows | Final `N` frozen post-P5/P6 (`Colas et al., 2018`; `Mathieu et al., 2024`) |
 | **Held-Out Evaluation Episodes (`S_eval`)** | Deterministic episode rollouts per checkpoint & final evaluation | `10` episodes pilot `{4000..4009}`; **`20`-`30` episodes main `{5000..5029}`** | Held identical across every condition & checkpoint (`D14`) |
 
-Initial candidate main training budget starts at **`200,000` environment timesteps per trained run** (`D12`), subject to downward or upward adjustment once Pilot P1/P5 establishes actual `steps/s` and learning saturation curves. Fixed evaluation checkpoints and model snapshots occur at fixed step multiples (e.g., every `10,000` or `20,000` timesteps so 10-20 curve points are captured evenly across DQN and PPO). **Resumability caveat:** Per `AGENTS.md` §5, standard SB3 `model.save()` preserves network weights and optimizer state only, **omitting DQN's replay buffer**; exact DQN pause/resume requires explicitly invoking `model.save_replay_buffer()` and `load_replay_buffer()` and verifying environment RNG state (`Phase 3` Stage 3.6).
+Initial candidate main training budget starts at **`200,000` environment timesteps per trained run** (`D12`), subject to downward or upward adjustment once Pilot P1/P5 establishes actual `steps/s` and learning saturation curves. Fixed evaluation checkpoints and model snapshots occur at fixed step multiples (e.g., every `10,000` or `20,000` timesteps so 10-20 curve points are captured evenly across DQN and PPO; exact interval locked after Pilot P5/P6 runtime measurements). **Resumability verified in Stage 3.6:** Per `AGENTS.md` §5, standard SB3 `model.save()` preserves network weights and optimizer state only, **omitting DQN's replay buffer**; `CheckpointManager` therefore invokes `model.save_replay_buffer()` and `load_replay_buffer()` for DQN, records factual `checkpoint_meta.json` state (`weights_and_optimizer_saved`, `replay_buffer_saved`, `env_and_rng_state_saved: false`, and `resumability_level`), saves an emergency `checkpoints/interrupted/` snapshot on `KeyboardInterrupt`, and caps `--resume-from` continuation steps at `total_timesteps - model.num_timesteps` with `reset_num_timesteps=False` (environment and RNG state are not preserved across process restarts, so resumed runs are continuations rather than bit-identical replays).
 
 ### 6.2 Mandatory per-run logging schema
 
-Every run directory writes a machine-readable manifest (`run_metadata.json`), training step telemetry (`train_metrics.csv` / JSONL), and evaluation logs (`eval_episodes.csv`) recording:
-- `experiment_id` (`E01`-`E08` or pilot ID), `seed`, `run_status` (`planned`, `running`, `completed`, `failed_infra`, `failed_nan`, `interrupted`).
+Every run directory writes a resolved configuration copy (`resolved_config.yaml`), a machine-readable manifest (`run_metadata.json`), training step telemetry (`train_episodes.csv`), and evaluation logs (`eval_episodes.csv`, `eval_summary.csv`) recording:
+- `experiment_id` (`E01`-`E08` or pilot ID), `seed`, `run_id` (timestamp + short UUID), `attempt_index`, `config_sha256`, `run_status` (`planned`, `running`, `completed`, `failed_infra`, `failed_nan`, `interrupted`), `resumed_from`, `restarted_from`, `attempt_history`, and `raw_artifacts`.
 - Exact library versions (`Python`, `gymnasium`, `highway-env`, `stable-baselines3`, `optuna`, `torch`, `numpy`), OS, CPU/GPU model, CUDA version, and Git commit SHA.
 - Complete resolved `env_config` dict, `algo_params`, `pbrs_config`, `gamma_algo`, `gamma_shaping`, `hpo_study_id` / `best_trial_id` (if applicable).
 - Separated reward trajectories (`r_env`, `f_shaping`, `r_train`, `phi_prev`, `phi_next`), evaluation metrics per episode (`ep_return_raw`, `ep_length`, `ep_mean_speed_mps`, `terminated`, `truncated`, `crashed`, `on_road_final`, `outcome_label`), checkpoint paths, start/end ISO timestamps, and `wall_clock_sec`.
@@ -297,7 +298,7 @@ Pre-specified rules prevent selective seed replacement or survivorship bias (`Pa
 
 ## 9. Run identifiers and directory convention
 
-Permanent run IDs follow the 8-cell convention (`E01_DQN_Original_Fixed` through `E08_PPO_PBRS_Optuna`) organized cleanly under `experiments/pilot/` and `experiments/main/<EXP_ID>/seed_<SEED>/`, with processed aggregate tables, bootstrap CIs, and plots traced back to raw per-seed files under `results/` (directories created only when Phase 3 code implementation begins; `README.md` prohibits premature empty placeholders).
+Permanent run IDs follow the 8-cell convention (`E01_DQN_Original_Fixed` through `E08_PPO_PBRS_Optuna`) organized cleanly under `experiments/pilot/` and `experiments/main/<EXP_ID>/seed_<SEED>/`, with processed aggregate tables, bootstrap CIs, and plots traced back to raw per-seed files under `results/` (directories created only when Phase 4 runs begin; `README.md` prohibits premature empty placeholders). Completed, failed, or interrupted run directories refuse silent overwrites (`FileExistsError`); explicit restarts require `--allow-restart`, which allocates `seed_<SEED>_attempt_<NN>/` while preserving prior raw artifacts and recording `restarted_from` and distinct `run_id` values.
 
 ---
 
