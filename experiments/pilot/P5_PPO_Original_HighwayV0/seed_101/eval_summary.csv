@@ -1,0 +1,4 @@
+experiment_id,seed,eval_step,n_episodes,mean_return_raw,std_return_raw,collision_rate,offroad_rate,success_rate,step_weighted_mean_speed_mps,episode_mean_speed_mps,mean_episode_length
+P5_PPO_Original_HighwayV0,101,5000,10,28.38303689028236,1.218062506138927,0.0,0.0,1.0,20.02576375130636,20.025763751306357,40.0
+P5_PPO_Original_HighwayV0,101,10000,10,28.38303689028236,1.218062506138927,0.0,0.0,1.0,20.02576375130636,20.025763751306357,40.0
+P5_PPO_Original_HighwayV0,101,10240,10,28.38303689028236,1.218062506138927,0.0,0.0,1.0,20.02576375130636,20.025763751306357,40.0

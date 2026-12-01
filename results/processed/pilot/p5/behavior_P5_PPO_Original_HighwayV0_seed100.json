@@ -1,0 +1,37 @@
+{
+  "env_id": "highway-v0",
+  "n_episodes": 10,
+  "total_steps": 400,
+  "random_policy": false,
+  "mean_return_raw": 28.38303689028236,
+  "std_return_raw": 1.218062506138927,
+  "collision_rate": 0.0,
+  "offroad_rate": 0.0,
+  "success_rate": 1.0,
+  "mean_episode_length": 40.0,
+  "step_weighted_mean_speed_mps": 20.025763751306364,
+  "episode_mean_speed_mps": 20.025763751306357,
+  "min_speed_mps": 20.000000000000014,
+  "max_speed_mps": 20.8544411731307,
+  "action_counts": {
+    "LANE_LEFT": 0,
+    "IDLE": 0,
+    "LANE_RIGHT": 0,
+    "FASTER": 0,
+    "SLOWER": 400
+  },
+  "action_fractions": {
+    "LANE_LEFT": 0.0,
+    "IDLE": 0.0,
+    "LANE_RIGHT": 0.0,
+    "FASTER": 0.0,
+    "SLOWER": 1.0
+  },
+  "lane_change_action_rate": 0.0,
+  "actual_lane_changes_per_ep": 0.0,
+  "mean_d_front_m": 60.536566502967126,
+  "p10_d_front_m": 28.742115199565887,
+  "min_d_front_m": 14.699149131774902,
+  "close_following_fraction": 0.0675,
+  "clear_lane_fraction": 0.41
+}

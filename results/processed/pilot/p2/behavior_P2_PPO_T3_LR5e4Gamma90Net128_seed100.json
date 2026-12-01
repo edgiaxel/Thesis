@@ -1,0 +1,37 @@
+{
+  "env_id": "highway-fast-v0",
+  "n_episodes": 10,
+  "total_steps": 278,
+  "random_policy": false,
+  "mean_return_raw": 20.184768598854742,
+  "std_return_raw": 5.0127173644365275,
+  "collision_rate": 0.1,
+  "offroad_rate": 0.0,
+  "success_rate": 0.9,
+  "mean_episode_length": 27.8,
+  "step_weighted_mean_speed_mps": 20.299289288947985,
+  "episode_mean_speed_mps": 20.519137704054764,
+  "min_speed_mps": 11.377777777777778,
+  "max_speed_mps": 25.0,
+  "action_counts": {
+    "LANE_LEFT": 28,
+    "IDLE": 0,
+    "LANE_RIGHT": 182,
+    "FASTER": 0,
+    "SLOWER": 68
+  },
+  "action_fractions": {
+    "LANE_LEFT": 0.10071942446043165,
+    "IDLE": 0.0,
+    "LANE_RIGHT": 0.6546762589928058,
+    "FASTER": 0.0,
+    "SLOWER": 0.2446043165467626
+  },
+  "lane_change_action_rate": 0.7553956834532374,
+  "actual_lane_changes_per_ep": 0.5,
+  "mean_d_front_m": 57.388547587801106,
+  "p10_d_front_m": 33.220232129096985,
+  "min_d_front_m": 6.579568982124329,
+  "close_following_fraction": 0.0539568345323741,
+  "clear_lane_fraction": 0.050359712230215826
+}

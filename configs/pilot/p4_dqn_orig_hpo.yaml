@@ -1,0 +1,44 @@
+study_id: "P4_DQN_Original_HPO"
+experiment_id: "E03_DQN_Original_Optuna"
+stage: "pilot_p4"
+environment_config_path: "configs/environments/highway_fast_v0.yaml"
+algorithm: "DQN"
+policy: "MlpPolicy"
+pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
+reward_overrides:
+  enabled: false
+output_root: "experiments/pilot/hpo"
+hpo:
+  n_trials: 5
+  sampler_seed: 42
+  pruner_n_startup_trials: 3
+  pruner_warmup_fraction: 0.40
+  objective_mode: "option_a_raw_return"
+  crash_penalty_beta: 0.0
+  trial_timesteps: 12000
+  eval_freq: 4000
+  n_envs: 4
+  use_subproc: true
+  device: "cpu"
+  train_seeds: [200]
+  val_eval_seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309]
+search_space:
+  learning_rate:
+    low: 5.0e-5
+    high: 1.0e-3
+    log: true
+  gamma: [0.90, 0.92, 0.95, 0.97, 0.99, 0.995]
+  buffer_size: [50000, 100000, 200000]
+  learning_starts: [1000, 5000]
+  batch_size: [32, 64, 128, 256]
+  train_freq: [1, 4, 8]
+  target_update_interval: [500, 1000, 5000, 10000]
+  exploration_fraction:
+    low: 0.10
+    high: 0.50
+    log: false
+  exploration_final_eps:
+    low: 0.01
+    high: 0.10
+    log: false
+  net_arch: ["64x64", "128x128", "256x256"]

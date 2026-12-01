@@ -165,7 +165,12 @@ class ThesisTrainingCallback(BaseCallback):
                 self._worker_speed_sum[idx] = 0.0
                 self._worker_steps[idx] = 0
 
-        if self.cfg.training.eval_freq > 0 and self.num_timesteps >= self.next_eval_step:
+        is_final_step = int(self.num_timesteps) >= int(self.cfg.training.total_timesteps)
+        if (
+            self.cfg.training.eval_freq > 0
+            and self.num_timesteps >= self.next_eval_step
+            and not is_final_step
+        ):
             self._assert_finite_parameters()
             summary, ep_rows = evaluate_policy_unshaped(
                 model=self.model,
@@ -182,7 +187,11 @@ class ThesisTrainingCallback(BaseCallback):
             while self.next_eval_step <= int(self.num_timesteps):
                 self.next_eval_step += int(self.cfg.training.eval_freq)
 
-        if self.cfg.training.checkpoint_freq > 0 and self.num_timesteps >= self.next_ckpt_step:
+        if (
+            self.cfg.training.checkpoint_freq > 0
+            and self.num_timesteps >= self.next_ckpt_step
+            and not is_final_step
+        ):
             ckpt_meta = self.ckpt_manager.save_checkpoint(
                 model=self.model,
                 timesteps=int(self.num_timesteps),
@@ -280,6 +289,8 @@ def create_planned_manifest(
         pbrs_config=json_sanitize(cfg.reward),
         gamma_algo=algo_gamma,
         gamma_shaping=cfg.reward.gamma_shaping,
+        hpo_study_id=cfg.hpo_study_id,
+        best_trial_id=cfg.best_trial_id,
         system=collect_system_metadata(),
         run_id=generate_run_id(cfg.experiment_id, int(seed), int(attempt_index)),
         attempt_index=int(attempt_index),
@@ -414,6 +425,8 @@ def run_single_seed(
         pbrs_config=json_sanitize(cfg.reward),
         gamma_algo=algo_gamma,
         gamma_shaping=cfg.reward.gamma_shaping,
+        hpo_study_id=cfg.hpo_study_id,
+        best_trial_id=cfg.best_trial_id,
         checkpoint_paths=list(prior_checkpoints),
         system=collect_system_metadata(),
         run_id=generate_run_id(cfg.experiment_id, int(seed), effective_attempt_index),
@@ -483,6 +496,8 @@ def run_single_seed(
                 callback=callback,
                 reset_num_timesteps=reset_num_timesteps,
             )
+            # Check weights after the final gradient step before saving checkpoints/final.
+            callback._assert_finite_parameters()
         final_ckpt = ckpt_manager.save_checkpoint(
             model=model,
             timesteps=int(model.num_timesteps),

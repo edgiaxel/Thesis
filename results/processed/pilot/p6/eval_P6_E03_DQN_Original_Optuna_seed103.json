@@ -1,0 +1,14 @@
+{
+  "experiment_id": "P6_E03_DQN_Original_Optuna",
+  "seed": 103,
+  "eval_step": 4000,
+  "n_episodes": 10,
+  "mean_return_raw": 8.566500406939513,
+  "std_return_raw": 6.427828620677276,
+  "collision_rate": 0.9,
+  "offroad_rate": 0.0,
+  "success_rate": 0.1,
+  "step_weighted_mean_speed_mps": 25.962173849781426,
+  "episode_mean_speed_mps": 26.89212321429967,
+  "mean_episode_length": 10.3
+}

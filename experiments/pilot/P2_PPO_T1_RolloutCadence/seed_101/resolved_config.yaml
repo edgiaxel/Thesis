@@ -1,0 +1,92 @@
+experiment_id: P2_PPO_T1_RolloutCadence
+stage: pilot_p2
+environment:
+  env_id: highway-fast-v0
+  variant_status: candidate_pending_pilot_p5
+  render_mode: null
+  config_overrides: {}
+  expected_properties:
+    lanes_count: 3
+    vehicles_count: 20
+    duration: 30
+    simulation_frequency: 5
+    policy_frequency: 1
+    ego_spacing: 1.5
+    offscreen_rendering: true
+    offroad_terminal: false
+    normalize_reward: true
+    observation_shape:
+    - 5
+    - 5
+    action_count: 5
+    y_range:
+    - -12
+    - 12
+algorithm:
+  algorithm: PPO
+  policy: MlpPolicy
+  device: cpu
+  role: pilot_p2_ppo_t1_rollout_cadence
+  hyperparameters:
+    learning_rate: 0.0003
+    n_steps: 256
+    batch_size: 64
+    n_epochs: 10
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_range: 0.2
+    normalize_advantage: true
+    ent_coef: 0.0
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+    policy_kwargs:
+      net_arch:
+      - 64
+      - 64
+reward:
+  enabled: false
+  potential_name: speed_headway_exp
+  w_speed: 0.5
+  w_headway: 0.5
+  alpha: 0.5
+  v_target_mps: 30.0
+  sigma_v_mps: 5.0
+  d0_m: 30.0
+  bias: 0.0
+  lane_width_m: 4.0
+  perception_distance_m: 200.0
+  max_speed_mps: 40.0
+  speed_scale_mps: 80.0
+  gamma_shaping: null
+training:
+  seeds:
+  - 100
+  - 101
+  total_timesteps: 20000
+  n_envs: 4
+  use_subproc: true
+  eval_freq: 5000
+  checkpoint_freq: 20000
+  save_replay_buffer: false
+evaluation:
+  eval_seeds:
+  - 4000
+  - 4001
+  - 4002
+  - 4003
+  - 4004
+  - 4005
+  - 4006
+  - 4007
+  - 4008
+  - 4009
+  deterministic: true
+  use_unshaped_reward: true
+output_root: experiments/pilot
+source_paths:
+  experiment: /home/axel/Development/Thesis/configs/pilot/p2_ppo_t1.yaml
+  environment: /home/axel/Development/Thesis/configs/environments/highway_fast_v0.yaml
+  algorithm: /home/axel/Development/Thesis/configs/pilot/p2_ppo_t1_algo.yaml
+  pbrs: /home/axel/Development/Thesis/configs/experiments/pbrs_speed_headway_exp.yaml
+hpo_study_id: null
+best_trial_id: null

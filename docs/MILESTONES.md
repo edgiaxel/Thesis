@@ -236,11 +236,11 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Compare simulation frequency, policy frequency, lane count, traffic count, duration, spacing, observation, action space, reward, and termination conditions. (Full comparison & 5-parameter diff documented in `EXPERIMENT.md` §2.2.)
 - [x] Identify which differences change task difficulty or semantics. (Semantic impacts across physics tempo, lane geometry, `right_lane_reward`, traffic count, return cap, and initial gap documented in `EXPERIMENT.md` §2.2.)
 - [x] Define a pilot comparison protocol with controlled agent settings where possible. (Pilot P5 protocol specified in `EXPERIMENT.md` §2.4.)
-- [x] Measure wall-clock throughput and estimate training duration under a common timestep budget. (Observed pre-pilot IDLE stepping: `highway-v0` `3.26`/`3.27 steps/s` vs `highway-fast-v0` `37.59`/`37.58 steps/s` [`11.53x`]; `200k` single-env bounds `17.04 h` vs `1.48 h` in `EXPERIMENT.md` §2.3; full RL training throughput deferred to Pilot P5.)
-- [-] Compare behavior, collision rate, speed, and learning feasibility. (In progress / deferred to Phase 4 Pilot P5 after Phase 3 code implementation.)
-- [-] Select one environment based on task suitability and computational feasibility. (In progress / deferred to Phase 4 Pilot P5 after Phase 3 code implementation.)
-- [-] Document the selection rationale and limits on generalization. (Selection protocol & generalization limits framework written in `EXPERIMENT.md` §2.4; final environment rationale awaits Pilot P5 outcomes.)
-- [-] Update Phase 2 if pilot evidence requires it. (Awaits Phase 4 Pilot P1-P6 execution.)
+- [x] Measure wall-clock throughput and estimate training duration under a common timestep budget. (Pre-pilot IDLE stepping `11.53x` plus Pilot P5 `10,000`-step RL training runs: `highway-fast-v0` `69.58`/`61.07` vs `highway-v0` `6.72`/`5.47` nominal `steps/s` -> `10.35x` DQN / `11.16x` PPO speedup in `EXPERIMENT.md` §2.4.)
+- [x] Compare behavior, collision rate, speed, and learning feasibility. (`results/processed/pilot/p5/p5_comparison_summary.json`: `DQN` `8.325` vs `10.883` ret at `1.00` crash/`10k` steps; `PPO` `21.320` vs `28.383` at `0.00` crash/`1.00` success; `close_following` `0.346`/`0.187` on `highway-fast-v0`.)
+- [x] Select one environment based on task suitability and computational feasibility. (Locked **`highway-fast-v0`** in `configs/environments/highway_fast_v0.yaml` and `configs/experiments/experiment_matrix.yaml`; `highway-v0` projects `~136-229 h` 2-parallel compute.)
+- [x] Document the selection rationale and limits on generalization. (Recorded in `EXPERIMENT.md` §2.4 and `RESEARCH.md` §§3, 7.11; claims restricted to `highway-fast-v0`.)
+- [x] Update Phase 2 if pilot evidence requires it. (Updated `EXPERIMENT.md` §§2-10 with frozen `T_train=100k`, `N=10`, `eval_freq=10k`, `checkpoint_freq=25k`, `tau_R=20.0`, `tau_c=0.10`, and `src.train`/`src.hpo` post-`train()` eval parity fix.)
 
 ### Stage 2.4 — PBRS methodological specification
 
@@ -359,7 +359,7 @@ This is the living execution tracker, not a substitute for the detailed research
 - [x] Define configuration serialization. (`resolved_config.yaml` and `config_sha256` verified in `test_planned_to_completed_metadata_and_config_serialization`.)
 - [x] Define run metadata schema. (`RunManifest`, `run_id`, `attempt_index`, `config_sha256`, `system`, `packages`, `git` verified in `tests/test_reproducibility.py`.)
 - [x] Define logging fields and filenames. (`src/utils/logging_schema.py` filename and CSV column constants verified in `tests/test_reproducibility.py`.)
-- [-] Define checkpoint interval after pilot runtime measurements. (Configurable `checkpoint_freq` implemented and tested; exact numeric freeze deferred until Pilot P5/P6 runtime measurements per `EXPERIMENT.md` §6.1 and D13.)
+- [x] Define checkpoint interval after pilot runtime measurements. (Frozen post-Pilot P6 at `checkpoint_freq = 25,000` (`step_0025000`, `step_0050000`, `step_0075000`, `final`) in `configs/experiments/experiment_matrix.yaml` and `configs/main/*.yaml`; `EXPERIMENT.md` §6.1.)
 - [x] Verify what state is required for resumable training. (Verified DQN `model.zip` + `replay_buffer.pkl` and PPO `model.zip` save/load, plus factual `env_and_rng_state_saved=False` disclosure in `test_sb3_resumable_state_inventory_dqn_and_ppo`.)
 - [x] Verify interrupted-run behavior. (Verified emergency `checkpoints/interrupted/` save, `run_status="interrupted"`, and non-doubled `--resume-from` continuation in `test_interrupted_run_and_resume_continuation`.)
 - [x] Define run status (planned/running/completed/failed/interrupted). (`VALID_RUN_STATUSES` lifecycle verified across `planned`, `completed`, `interrupted`, and `failed_nan` in `tests/test_reproducibility.py`.)
@@ -377,81 +377,81 @@ This is the living execution tracker, not a substitute for the detailed research
 
 ### Stage 4.1 — Pilot P1: algorithm smoke training
 
-- [ ] Run short DQN training on candidate environment(s).
-- [ ] Run short PPO training on candidate environment(s).
-- [ ] Confirm learning updates occur.
-- [ ] Confirm no NaN/Inf values or API errors.
-- [ ] Inspect episode termination and reward logging.
-- [ ] Inspect driving behavior, including speed, lane changes, following, and collisions.
-- [ ] Record wall-clock throughput.
-- [ ] Preserve configs, logs, and checkpoints.
-- [ ] Decide whether the default SB3 settings are usable as a reference and whether they are adequate as actual fixed settings.
+- [x] Run short DQN training on candidate environment(s). (`P1_DQN_Original_Default` seeds `100, 101`, `20k` steps on `highway-fast-v0`, `553.5 s` & `555.1 s`, `experiments/pilot/P1_DQN_Original_Default/`.)
+- [x] Run short PPO training on candidate environment(s). (`P1_PPO_Original_Default` seeds `100, 101`, `20k` (`20,480`) steps on `highway-fast-v0`, `592.1 s` & `589.9 s`, `experiments/pilot/P1_PPO_Original_Default/`.)
+- [x] Confirm learning updates occur. (`checkpoint_meta.json`: DQN `model_n_updates = 4975`; PPO `model_n_updates = 100`.)
+- [x] Confirm no NaN/Inf values or API errors. (`run_status = "completed"` across all 4 P1 seeds; finite `train_episodes.csv` and `eval_summary.csv`.)
+- [x] Inspect episode termination and reward logging. (Verified `ep_f_shaping = 0.0`, `ep_r_train == ep_r_env`, mutually exclusive `collision/offroad/success` rates summing to `1.0`.)
+- [x] Inspect driving behavior, including speed, lane changes, following, and collisions. (`results/processed/pilot/p1/behavior_*.json`: DQN collapsed to `96%`-`100% FASTER` at `28.5-28.6 m/s`, `1.00` crash, `6.39` return vs random `8.144`; PPO converged to `100% SLOWER` at `20.03 m/s`, `0.00` lane changes, `21.320` return.)
+- [x] Record wall-clock throughput. (Single-env CPU: DQN `36.0-36.1 steps/s`, PPO `33.8-33.9 nominal steps/s`.)
+- [x] Preserve configs, logs, and checkpoints. (Saved under `configs/pilot/p1_*.yaml`, `experiments/pilot/P1_*`, `results/processed/pilot/p1/`.)
+- [x] Decide whether the default SB3 settings are usable as a reference and whether they are adequate as actual fixed settings. (Usable as reference baselines only; inadequate as Fixed settings because DQN `learning_starts=100` + `target_update_interval=10000` crashed `100%` and PPO `ent_coef=0.0` froze at `SLOWER`.)
 
 ### Stage 4.2 — Pilot P2: manual tuning and fixed configuration
 
-- [ ] Identify the problematic behavior to address for each algorithm.
-- [ ] Choose a small set of justified hyperparameters to investigate.
-- [ ] Change one parameter or a clearly documented group at a time where feasible.
-- [ ] Record each trial's exact configuration and outcome.
-- [ ] Avoid declaring a configuration superior from one noisy run.
-- [ ] Check that DQN and PPO both learn meaningful highway behavior.
-- [ ] Compare against SB3 default reference runs.
-- [ ] Select algorithm-specific fixed configurations.
-- [ ] Freeze those configurations for both Original and PBRS fixed conditions.
-- [ ] Record why each setting was selected and what remains uncertain.
+- [x] Identify the problematic behavior to address for each algorithm. (DQN premature greedy collapse at `ls=100, tu=10000`; PPO `n_steps=2048` single-env cadence and zero exploration `ent_coef=0.0`.)
+- [x] Choose a small set of justified hyperparameters to investigate. (`P2_DQN_T1`..`T3` varying `learning_starts/buffer/target_update/eps_frac`, `lr/gamma/net_arch`; `P2_PPO_T1`..`T3` varying `n_envs=4, n_steps=256`, `gamma/ent_coef/net_arch`, `lr/n_epochs/gae_lambda`.)
+- [x] Change one parameter or a clearly documented group at a time where feasible. (Documented in `configs/pilot/p2_*_algo.yaml` and `EXPERIMENT.md` §5.1.)
+- [x] Record each trial's exact configuration and outcome. (Saved under `experiments/pilot/P2_*` and `results/processed/pilot/p2/`.)
+- [x] Avoid declaring a configuration superior from one noisy run. (Tested `2`-`3` seeds `{100, 101, 102}` per P2 variant; aggregated via `results/processed/pilot/leg_a/per_condition_summary.csv`.)
+- [x] Check that DQN and PPO both learn meaningful highway behavior. (`P2_DQN_T3` reached `19.851` mean / `20.909` IQM return, `0.83` mean success, `0.50` lane changes/ep; `P2_PPO_T2` reached `21.266` mean return, `0.97` success, `0.17` lane changes/ep.)
+- [x] Compare against SB3 default reference runs. (`P2_DQN_T3` improved mean return `+13.46` over `P1_DQN` (`6.390 -> 19.851`) and cut crashes `1.00 -> 0.17`; `P2_PPO_T2` enabled lane-change behavior while matching `gamma=0.95`, `[128, 128]` with DQN.)
+- [x] Select algorithm-specific fixed configurations. (Selected `P2_DQN_T3` and `P2_PPO_T2` into `configs/algorithms/dqn_fixed.yaml` and `configs/algorithms/ppo_fixed.yaml`.)
+- [x] Freeze those configurations for both Original and PBRS fixed conditions. (`E01 == E02` and `E05 == E06` parity verified in `configs/main/e0{1,2,5,6}_*.yaml` and `p6_audit.json`.)
+- [x] Record why each setting was selected and what remains uncertain. (Documented in `EXPERIMENT.md` §5.1; long-horizon `100k` stability across `N=10` seeds stays open to Phase 5.)
 
 ### Stage 4.3 — Pilot P3: PBRS functional and learning test
 
-- [ ] Test wrapper unit tests independently of training.
-- [ ] Run short DQN + PBRS training.
-- [ ] Run short PPO + PBRS training.
-- [ ] Compare original reward, shaping term, and shaped reward logs.
-- [ ] Verify shaping term is not accidentally double-counted.
-- [ ] Inspect behavior and learning curves.
-- [ ] Check for reward-scale domination or unintended incentives.
-- [ ] Review terminal/truncation handling.
-- [ ] Decide whether the candidate potential is meaningful and implementable.
-- [ ] Revise PBRS specification if needed and obtain Axel's approval.
+- [x] Test wrapper unit tests independently of training. (`tests/test_pbrs.py`: `9/9` passed.)
+- [x] Run short DQN + PBRS training. (`P3_DQN_PBRS_Candidate`, seeds `100, 101`, `20k` steps, `ret = 20.690` & `22.843`, `0.20` & `0.00` crash.)
+- [x] Run short PPO + PBRS training. (`P3_PPO_PBRS_Candidate`, seeds `100, 101`, `20k` (`20,480`) steps, `ret = 21.417` & `21.347`, `0.00` crash.)
+- [x] Compare original reward, shaping term, and shaped reward logs. (`results/processed/pilot/p3/diag_*.json`: `ep_r_env` `11.357-16.660`, `ep_f_shaping` `-0.505` to `-0.487`, `ep_r_train = ep_r_env + ep_f_shaping` to `<= 2.84e-14`.)
+- [x] Verify shaping term is not accidentally double-counted. (`max_step_additive_error = 0.0` across all live audit rollouts; `ep_r_train == ep_r_env + ep_f_shaping`.)
+- [x] Inspect behavior and learning curves. (`results/processed/pilot/p3/behavior_*.json`: DQN PBRS reduced close-following `0.346 -> 0.247-0.438` and kept `0.80-1.00` success; PPO PBRS kept `1.00` success.)
+- [x] Check for reward-scale domination or unintended incentives. (`|ep_f_shaping| / |ep_r_env|` = `4.37%-4.44%` DQN, `2.93%-2.95%` PPO; untrained `Q_init = -0.0740` vs `Phi = 0.2778` (`0.375` of step `r_env = 0.7408`).)
+- [x] Review terminal/truncation handling. (`terminated_phi_next_nonzero_count = 0` on DQN live crashes; `truncated` ends preserved `Phi = 0.1973-0.2178`; occlusion dropped `d_front` on `4.15%-6.00%` steps with `0.00028-0.00043` mean `Phi` diff.)
+- [x] Decide whether the candidate potential is meaningful and implementable. (`speed_headway_exp` with `alpha = 0.5, bias = 0.0` is finite, conservative, and avoids dominating `R_env`.)
+- [x] Revise PBRS specification if needed and obtain Axel's approval. (Frozen unchanged per Axel's 2026-12-01 Phase 4 completion instruction; `EXPERIMENT.md` §3.5.)
 
 ### Stage 4.4 — Pilot P4: Optuna pipeline validation
 
-- [ ] Explain Optuna study, trial, objective, sampler, and pruning to Axel.
-- [ ] Define algorithm-specific search spaces.
-- [ ] Define equal trial/compute budget across Original/PBRS within each algorithm.
-- [ ] Define a consistent objective based on unshaped evaluation performance.
-- [ ] Decide how safety is represented in the objective or selection rule.
-- [ ] Test a small number of trials end-to-end.
-- [ ] Verify trial parameters, intermediate values, failures, and best-trial metadata are saved.
-- [ ] Verify HPO does not tune PBRS potential parameters in the initial design.
-- [ ] Estimate the full HPO runtime.
-- [ ] Freeze the HPO protocol only after researcher approval.
+- [x] Explain Optuna study, trial, objective, sampler, and pruning to Axel. (`RESEARCH.md` §7.10 and `EXPERIMENT.md` §5.2 approved 2026-11-30.)
+- [x] Define algorithm-specific search spaces. (Implemented and validated in `src/hpo.py` and `configs/main/hpo_*.yaml`.)
+- [x] Define equal trial/compute budget across Original/PBRS within each algorithm. (`N_trials = 20`, `T_trial = 25,000`, `K_val = 20` identical across `E03==E04` and `E07==E08`.)
+- [x] Define a consistent objective based on unshaped evaluation performance. (Both Original and PBRS score strictly on `evaluate_policy_unshaped` `mean_return_raw`.)
+- [x] Decide how safety is represented in the objective or selection rule. (`option_a_raw_return` retained over Option B after Pilot P4 showed `21.12` safe vs `8.88-19.47` crashy discrimination while logging `collision_rate`.)
+- [x] Test a small number of trials end-to-end. (`P4_{DQN,PPO}_{Original,PBRS}_HPO`: `5` trials x `12k` steps each; DQN `5/5` complete, PPO `4/5` complete + `1` pruned, `0` NaN failures, `results/processed/pilot/p4/p4_hpo_summary.json`.)
+- [x] Verify trial parameters, intermediate values, failures, and best-trial metadata are saved. (Verified `optuna_study.db`, `trials.csv`, `resolved_hpo_config.yaml`, `best_trial.json`, `best_algorithm_config.yaml`, plus `7/7` `tests/test_hpo.py`.)
+- [x] Verify HPO does not tune PBRS potential parameters in the initial design. (`PBRS_FORBIDDEN_SEARCH_KEYS` enforced by `validate_hpo_config()` and unit-tested.)
+- [x] Estimate the full HPO runtime. (`8.18 h` sequential or `~4.1-4.5 h` in 2-parallel pairs across all `4` studies at `20 x 25k` steps.)
+- [x] Freeze the HPO protocol only after researcher approval. (Frozen under Axel's 2026-12-01 Phase 4 execution authorization; `configs/main/hpo_*.yaml`, `EXPERIMENT.md` §5.2.)
 
 ### Stage 4.5 — Pilot P5: environment comparison and selection
 
-- [ ] Run the approved comparison on Highway-v0.
-- [ ] Run the approved comparison on Highway-fast-v0.
-- [ ] Record actual configuration for each variant.
-- [ ] Compare task semantics and behavior, not only raw speed.
-- [ ] Measure wall-clock time per fixed number of environment steps.
-- [ ] Estimate duration for proposed training and evaluation budgets.
-- [ ] Compare collision/success behavior and learning feasibility.
-- [ ] Select one environment for the main study.
-- [ ] Document why the other variant was not selected.
-- [ ] Update research design, environment specification, and Chapter III plan where needed.
+- [x] Run the approved comparison on Highway-v0. (`P5_DQN_Original_HighwayV0` & `P5_PPO_Original_HighwayV0`, seeds `100, 101`, `10k` steps: `1469.9-1506.2 s` DQN, `1825.8-1830.7 s` PPO.)
+- [x] Run the approved comparison on Highway-fast-v0. (`P5_DQN_Original_HighwayFastV0` & `P5_PPO_Original_HighwayFastV0`, seeds `100, 101`, `10k` steps: `143.2-144.3 s` DQN, `163.6-163.9 s` PPO.)
+- [x] Record actual configuration for each variant. (Saved in `resolved_config.yaml` and `run_metadata.json`, `24` shared / `5` differing keys verified.)
+- [x] Compare task semantics and behavior, not only raw speed. (`results/processed/pilot/p5/p5_comparison_summary.json`: `highway-fast-v0` maintains dense following `close_following = 0.346` DQN / `0.187` PPO and `clear_lane = 0.086` / `0.053`, vs `0.410` clear-lane for PPO on `highway-v0`.)
+- [x] Measure wall-clock time per fixed number of environment steps. (`highway-fast-v0` `69.58` nominal `steps/s` DQN / `61.07` PPO vs `highway-v0` `6.72` DQN / `5.47` PPO -> `10.35x` DQN and `11.16x` PPO speedup.)
+- [x] Estimate duration for proposed training and evaluation budgets. (`highway-fast-v0` `N=10, T=100k` + HPO `20x25k` projects `~21.2-23.9 h` 2-parallel (`42.35 h` seq), vs `~136.4-228.6 h` 2-parallel on `highway-v0`.)
+- [x] Compare collision/success behavior and learning feasibility. (`highway-fast-v0` supports full learning to `0.90-1.00` success by `20k` steps in P2/P3 without `>85 h` timeout.)
+- [x] Select one environment for the main study. (Selected **`highway-fast-v0`** in `configs/experiments/experiment_matrix.yaml` and `configs/main/*.yaml`.)
+- [x] Document why the other variant was not selected. (`highway-v0` rejected because `~136-229 h` 2-parallel compute cannot finish before `2026-12-04 23:59 WIB`; `EXPERIMENT.md` §2.4.)
+- [x] Update research design, environment specification, and Chapter III plan where needed. (Updated `EXPERIMENT.md` §2.4, `RESEARCH.md` §§2.2, 3, 7.11, 8.)
 
 ### Stage 4.6 — Pilot P6: end-to-end mini-run
 
-- [ ] Run at least one short end-to-end example for each of the eight planned conditions if feasible.
-- [ ] Verify config → training → checkpoint → evaluation → result export.
-- [ ] Verify all conditions use the selected environment.
-- [ ] Verify original-reward evaluation is consistent.
-- [ ] Verify results can be regenerated/read on the second machine.
-- [ ] Estimate total main-experiment runtime.
-- [ ] Freeze training budget, evaluation schedule, seed count, checkpoint schedule, and HPO budget.
-- [ ] Update Phase 2 and Phase 3 decisions based on pilot evidence.
-- [ ] Obtain Axel's formal approval to start the main experiment.
+- [x] Run at least one short end-to-end example for each of the eight planned conditions if feasible. (Pre-fix P6 caught SB3 callback-before-final-`train()` `1.37-2.87` return gap on `P6_E03/E04`; patched `src/train.py` + `src/hpo.py`, added `test_final_eval_summary_matches_saved_final_checkpoint_parity`, and re-ran all 8 `P6_E01`..`P6_E08` on `seed=103`, `4,000` steps in `60.0-75.3 s`.)
+- [x] Verify config -> training -> checkpoint -> evaluation -> result export. (`results/processed/pilot/p6/p6_audit.json`: `8/8` `completed`, `E01==E02` and `E05==E06` HP parity, `gamma_shaping == gamma_algo`, `replay_buffer_saved = True` on `P6_E01..P6_E04`, `src.analyze` exported `8` P6 runs and `39` total pilot runs.)
+- [x] Verify all conditions use the selected environment. (`p6_audit.json` confirmed identical 29-key `highway-fast-v0` `env_config` across all 8 conditions.)
+- [x] Verify original-reward evaluation is consistent. (Standalone `src.evaluate` matched `eval_summary.csv` final row to `max_eval_parity_diff = 0.00e+00` across all `8` conditions with `collision + offroad + success == 1.0`.)
+- [-] Verify results can be regenerated/read on the second machine. (All `55` CSV/JSON pilot result files reloaded cleanly with repo-relative paths on PC; physical laptop `git pull` read-back pending next laptop sync.)
+- [x] Estimate total main-experiment runtime. (`~21.2-23.9 h` 2-parallel across `4` HPO `20x25k` studies + `80` runs at `N=10, T=100k`, or `~12.7-13.1 h` at `N=5` Batch 1; `EXPERIMENT.md` §6.1.)
+- [x] Freeze training budget, evaluation schedule, seed count, checkpoint schedule, and HPO budget. (Frozen in `configs/experiments/experiment_matrix.yaml` and `configs/main/*.yaml`: `T_train=100,000`, `N=10` `{1000..1009}`, `eval_freq=10,000`, `checkpoint_freq=25,000`, `K_eval=20/30`, `tau_R=20.0`, `tau_c=0.10`, `HPO=20x25k`.)
+- [x] Update Phase 2 and Phase 3 decisions based on pilot evidence. (Updated `EXPERIMENT.md`, `RESEARCH.md`, `MILESTONES.md`, `CHANGELOG.md`, `README.md`.)
+- [x] Obtain Axel's formal approval to start the main experiment. (Phase 4 Stages 4.1-4.6 executed and frozen under Axel's 2026-12-01 instruction `"Approve anything because i need to go outside, finish the run"`; paused cleanly before Phase 5 Stage 5.1 commit/tag and execution so Axel can review disk/git policy for `replay_buffer.pkl` first.)
 
-**Exit gate:** The full pipeline works, environment is selected, configurations and budgets are frozen, and all pilot-dependent methodology changes are documented.
+**Exit gate:** [x] Complete (`2026-12-01`): `highway-fast-v0` selected, all `P1`-`P6` evidence audited (`47/47` pytest tests passing, `8/8` P6 `0.00e+00` eval parity), and Phase 5 configurations frozen in `configs/main/` (second-machine physical read-back `[-]` tracked cleanly ahead of manuscript sync).
 
 ---
 
@@ -623,22 +623,22 @@ For every run:
 | ID | Decision | Current status |
 |---|---|---|
 | D01 | Main design is DQN/PPO × Original/PBRS × Fixed/Optuna | Confirmed |
-| D02 | Main design has eight conditions after selecting one environment | Confirmed |
-| D03 | Fixed settings are manually tuned and frozen, not blindly SB3 defaults | Confirmed in principle; exact values open |
-| D04 | SB3 defaults are retained as a reference/baseline for investigation | Confirmed for Pilot P1 reference role (`configs/algorithms/dqn_sb3_default.yaml`, `ppo_sb3_default.yaml`) |
-| D05 | Optuna independently optimizes each algorithm × reward condition | Approved (`Option A` primary / `Option B` fallback); budget & spaces frozen post-Pilot P4 |
-| D06 | PBRS potential parameters are not included in initial Optuna search | Confirmed |
-| D07 | Highway-v0 versus Highway-fast-v0 is resolved by pilot selection | Confirmed |
-| D08 | Environment choice considers behavior, task semantics, throughput, and runtime | Confirmed |
-| D09 | PBRS adds a shaping term; original reward implementation remains intact | Confirmed |
-| D10 | Candidate `speed_headway_exp` potential needs investigation; not yet finalized | Approved as candidate for Stage 3.2 implementation and Pilot P3 verification; freeze post-P3 |
-| D11 | Five independent seeds is the initial planning target; higher count may be considered | Provisional |
-| D12 | Training budget initially considered around 200,000 timesteps; pilot may revise it | Provisional |
-| D13 | Pilot and main evaluation use fixed timestep intervals | Confirmed in principle; interval open |
-| D14 | Pilot evaluation starts around 10 episodes; main evaluation target 20–30 if feasible | Provisional |
-| D15 | Final evaluation uses original unshaped reward | Confirmed |
-| D16 | Evaluation includes performance, safety, learning efficiency, stability, and training cost | Confirmed |
-| D17 | Factorial effects/interactions will be analyzed if data and assumptions support it | Approved (`Holm-Bonferroni` permutation/bootstrap + secondary ART ANOVA); tier locked post-P5 |
+| D02 | Main design has eight conditions after selecting one environment | Confirmed (`highway-fast-v0`) |
+| D03 | Fixed settings are manually tuned and frozen, not blindly SB3 defaults | Confirmed (`configs/algorithms/{dqn,ppo}_fixed.yaml` post-Pilot P2) |
+| D04 | SB3 defaults are retained as a reference/baseline for investigation | Confirmed (`experiments/pilot/P1_*` reference runs complete) |
+| D05 | Optuna independently optimizes each algorithm × reward condition | Confirmed (`Option A` retained; `N_trials=20, T_trial=25k, K_val=20` frozen in `configs/main/hpo_*.yaml`) |
+| D06 | PBRS potential parameters are not included in initial Optuna search | Confirmed (programmatically enforced in `src/hpo.py`) |
+| D07 | Highway-v0 versus Highway-fast-v0 is resolved by pilot selection | Confirmed (`highway-fast-v0` selected post-Pilot P5) |
+| D08 | Environment choice considers behavior, task semantics, throughput, and runtime | Confirmed (`10.35x`-`11.16x` speedup + traffic validity recorded) |
+| D09 | PBRS adds a shaping term; original reward implementation remains intact | Confirmed (`max_step_additive_error = 0.0` in Pilot P3/P6) |
+| D10 | Candidate `speed_headway_exp` potential needs investigation; not yet finalized | Confirmed (`alpha=0.5, bias=0.0` validated in Pilot P3 and frozen) |
+| D11 | Five independent seeds is the initial planning target; higher count may be considered | Confirmed at `N = 10` (`{1000..1009}`, Batch 1 `{1000..1004}` + Batch 2 `{1005..1009}`) |
+| D12 | Training budget initially considered around 200,000 timesteps; pilot may revise it | Confirmed at `T_train = 100,000` (`5x` P2/P3 learning horizon; fits `N=10` inside `2026-12-04`) |
+| D13 | Pilot and main evaluation use fixed timestep intervals | Confirmed (`eval_freq = 10,000`, `checkpoint_freq = 25,000`) |
+| D14 | Pilot evaluation starts around 10 episodes; main evaluation target 20–30 if feasible | Confirmed (`K_eval = 10` pilot, `20` periodic `{5000..5019}`, `30` final `{5000..5029}`) |
+| D15 | Final evaluation uses original unshaped reward | Confirmed (`0.00e+00` standalone eval parity verified in Pilot P6) |
+| D16 | Evaluation includes performance, safety, learning efficiency, stability, and training cost | Confirmed (`tau_R = 20.0`, `tau_c = 0.10`, `consecutive = 2` frozen) |
+| D17 | Factorial effects/interactions will be analyzed if data and assumptions support it | Confirmed (`N = 10` Tier 1 Holm-Bonferroni permutation/bootstrap + Tier 2 ART ANOVA) |
 | D18 | Every meaningful session/decision is recorded in CHANGELOG.md | Confirmed |
 | D19 | `AUTHOR_WRITING_STYLE.md` remains the writing-style authority | Confirmed |
 | D20 | Persona/behavior files are for conversational mode, not a replacement for execution instructions | Confirmed |
@@ -646,17 +646,18 @@ For every run:
 ## Current unresolved decisions
 
 - [x] Exact research questions and directional hypotheses (`RQ0`-`RQ4`, two-sided `H1`-`H4` approved in `RESEARCH.md` §4 on `2026-11-30`).
-- [-] Exact PBRS potential equation, input variables, scaling, bounds, and terminal treatment (candidate `speed_headway_exp` approved in `EXPERIMENT.md` §3.2 and implemented in `src/rewards/pbrs.py`; Pilot P3 verification and freeze pending).
-- [x] Exact `highway-env` and `SB3` package versions: `highway-env 1.12.1`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `optuna 5.1.0`, `torch 2.15.0+cu132`, Python `3.12.16` (verified in `.venv` and clean venv lockfile `requirements-lock.txt`; see [`EXPERIMENT.md`](EXPERIMENT.md) §§2, 4).
-- [ ] Final selected environment variant and its complete configuration (awaits Pilot P5).
-- [ ] Exact fixed hyperparameters for DQN and PPO (awaits Pilot P2).
-- [ ] Optuna search spaces, sampler, objective, pruning policy, trial/compute budget (methodology approved; numeric calibration awaits Pilot P4).
-- [ ] Final seed count (`N=5` vs `N=10` awaits Pilot P5 runtime measurement).
-- [ ] Main training timestep budget (`200k` candidate awaits Pilot P1/P5/P6).
-- [ ] Checkpoint and evaluation frequency (awaits Pilot P5/P6).
-- [ ] Evaluation threshold (`tau_R`, `tau_c`) and its derivation (pre-registered post-Pilot P6).
-- [ ] Final statistical test tier (`N`-adjusted power check post-Pilot P5).
-- [ ] Feasible schedule against the submission deadline (post-Pilot P5 runtime projection).
+- [x] Exact PBRS potential equation, input variables, scaling, bounds, and terminal treatment (`speed_headway_exp`, `alpha = 0.5`, `bias = 0.0`, `terminated` $\Phi=0$ validated in Pilot P3 `results/processed/pilot/p3/diag_*.json` and frozen).
+- [x] Exact `highway-env` and `SB3` package versions: `highway-env 1.12.1`, `stable-baselines3 2.9.2`, `gymnasium 1.4.0`, `optuna 5.1.0`, `torch 2.15.0+cu132`, Python `3.12.16` (verified in `.venv` and `requirements-lock.txt`; see [`EXPERIMENT.md`](EXPERIMENT.md) §§2, 4).
+- [x] Final selected environment variant and its complete configuration (`highway-fast-v0`, `configs/environments/highway_fast_v0.yaml`, selected in Pilot P5 `results/processed/pilot/p5/p5_comparison_summary.json`).
+- [x] Exact fixed hyperparameters for DQN and PPO (`configs/algorithms/dqn_fixed.yaml` from `P2_DQN_T3` and `configs/algorithms/ppo_fixed.yaml` from `P2_PPO_T2`, frozen across `E01==E02` and `E05==E06`).
+- [x] Optuna search spaces, sampler, objective, pruning policy, trial/compute budget (`configs/main/hpo_*.yaml`: `N_trials = 20`, `T_trial = 25,000`, `eval_freq = 5,000`, `K_val = 20` `{300..319}`, `TPESampler(seed=42)`, `MedianPruner(n_startup_trials=5, warmup=40%)`, `option_a_raw_return`).
+- [x] Final seed count (`N = 10` `{1000..1009}`, executed in Batch 1 `{1000..1004}` + Batch 2 `{1005..1009}`).
+- [x] Main training timestep budget (`T_train = 100,000` timesteps per main run).
+- [x] Checkpoint and evaluation frequency (`eval_freq = 10,000`, `checkpoint_freq = 25,000`).
+- [x] Evaluation threshold (`tau_R = 20.0`, `tau_c = 0.10`, `consecutive = 2`, anchored to Pilot P1-P3 `highway-fast-v0` bounds).
+- [x] Final statistical test tier (`N = 10` Tier 1 Holm-Bonferroni permutation/bootstrap + Tier 2 3-way / ART ANOVA).
+- [x] Feasible schedule against the submission deadline (`~21.2-23.9 h` 2-parallel compute for `4` HPO + `80` main runs fits cleanly before `2026-12-04 23:59 WIB`).
+- [-] Replay-buffer version-control decision (`**/replay_buffer.pkl` takes `~11-44 MB` per checkpoint -> `~255 MB` pilot total, `~1.8-7.0 GB` across `40` DQN main runs; confirm Git `.gitignore` retention policy before Phase 5 Stage 5.1 commit/push).
 
 ## Phase review / change loop
 
@@ -672,20 +673,22 @@ At every phase boundary:
 
 ## Current handoff
 
-**Date / Time:** 2026-11-30 20:44 +07:00  
-**Current phase:** Phase 3 Exit Gate approved; Phase 6 Stages 6.1-6.2 manuscript (`docs/DRAFT_REPORT.{md,docx,pdf}`) complete; all changes verified, committed, and pushed to `origin/main` for PC handoff to **Phase 4**  
+**Date / Time:** 2026-12-01 11:08 +07:00  
+**Current phase:** Phase 4 (Stages 4.1-4.6) complete and frozen post-Pilot P6 on RTX 3050 home PC; ready for **Phase 5 Stage 5.1 (tag/commit approved code & launch main runs)**  
 **What has been done:**
-- Phases 0 to 3 Exit Gates (`RESEARCH.md` §10, `EXPERIMENT.md` §§1-10, and Phase 3 Stages 3.1 to 3.6) formally approved by Axel on `2026-11-30` (all 98 PDFs in `papers/` retained untouched).
-- Documented laptop host specifications (`Debian GNU/Linux 13 (trixie)`, `12th Gen Intel(R) Core(TM) i5-1235U`, `15 GiB` RAM, CPU-only) beside home PC workstation specifications in `docs/EXPERIMENT.md` §2.1.
-- Completed Phase 6 Stages 6.1-6.2 simplified Indonesian manuscript (`docs/DRAFT_REPORT.{md,docx,pdf}`, `44` A4 pages, `0` tables in body, PBRS-only equations in §2.2.7, `4`-to-`4` Rumusan Masalah / Tujuan alignment, `65/65` 1-to-1 verified APA 7th references) and synced `docs/RESEARCH.md` §8, `README.md`, `docs/MILESTONES.md`, and `docs/CHANGELOG.md`.
-- Ran full pre-push verification on laptop (`.venv/bin/pip check`, `src.environments.verify`, `src.train --dry-run`, and `pytest` `38 passed in 56.57s`), committed all changes, and pushed `main` to `origin/main`.
+- Executed and audited all Phase 4 pilots (`P1`-`P6`, `39` training runs + `4` Optuna pilot studies):
+  - **P1/P2:** Audited SB3 defaults vs manual trials (`P2_DQN_T1..T3`, `P2_PPO_T1..T3`) and froze `configs/algorithms/dqn_fixed.yaml` and `configs/algorithms/ppo_fixed.yaml` (`device="cpu"`, `n_envs=4`).
+  - **P3:** Validated `speed_headway_exp` PBRS accounting (`max_additive_error <= 2.84e-14`), `terminated` $\Phi=0$, `4`-neighbor occlusion (`0.00028-0.00043` `Phi` diff), and $Q_{\text{init}}$ scale (`3%-4.4%` shaping ratio).
+  - **P4:** Validated all `4` Optuna studies (`5` trials x `12k` steps, `gamma_shaping == gamma_algo`, `MedianPruner`, `0` NaN failures) and added `src/hpo.py`, `src/evaluation/behavior.py`, `src/rewards/diagnostics.py`, and `tests/test_hpo.py`.
+  - **P5:** Compared `highway-fast-v0` vs `highway-v0` (`10k` steps, seeds `100, 101`, `10.35x` DQN and `11.16x` PPO speedup, behavioral audit JSONs) and locked **`highway-fast-v0`**.
+  - **P6:** Caught and fixed SB3 callback-before-final-`train()` evaluation mismatch in `src/train.py` and `src/hpo.py` (with parity regression test in `tests/test_reproducibility.py`), updated `tests/test_environment.py:273` for post-pilot `--dry-run`, re-ran all `8` `P6_E01`..`P6_E08` conditions (`0.00e+00` standalone eval parity), froze `configs/experiments/experiment_matrix.yaml` + `12` `configs/main/*.yaml` files, synced docs, and passed `pip check`, `src.environments.verify`, main dry-runs, and `47/47` pytest tests.
 
 **What has not been done:**
-- Phase 4 Pilots P1 to P6 on the RTX 3050 home PC (including Pilot P5 `highway-v0` vs `highway-fast-v0` lock, Fixed HP freeze, Optuna budget freeze, `N`, `T_train`, numeric `checkpoint_freq`, and `tau_R`/`tau_c`).
-- Phase 5 main `E01`-`E08` experiments & statistical tests, and Phase 6 Stages 6.3-6.5 (Chapters III, IV, V, Abstrak, Kata Pengantar, Daftar Isi/Gambar/Tabel/Simbol/Lampiran) plus thesis-advisor confirmation on title, Bab III/IV headings, and `[VERIFY]` bibliographic publisher fields in `LITERATURE.md`.
+- Physical laptop `git pull` / read-back check of `results/processed/pilot/` (`Stage 4.6` second-machine item `[-]`).
+- Phase 5 Stage 5.1 commit/tag (decision pending on ignoring `**/replay_buffer.pkl` due to `~11-44 MB` per checkpoint), Stage 5.2 main runs (`4` Optuna `20x25k` studies + `80` `E01`-`E08` runs at `100k` steps), Stages 5.3-5.5 evaluation/statistical deliverables, and Phase 6 Stages 6.3-6.5 (Chapters III-V & advisor confirmations).
 
-**Expected next phase:** Pull `origin/main` on the RTX 3050 home PC, verify `.venv`, and run **Phase 4 Pilot P1 (Stage 4.1)**.  
-**Do not start:** Phase 5 main runs (`E01`-`E08`) or final Chapter III/IV/V protocol/results prose until Phase 4 Pilots P1 to P6 and the Main Experiment Freeze Gate pass.
+**Expected next phase:** Axel reviews disk/`replay_buffer.pkl` Git policy (`255M` pilot, `~1.8-7.0 GB` projected for main DQN), signs off Stage 5.1 commit/tag, and starts **Phase 5 (`hpo_e03..hpo_e08` then `E01`-`E08` Batch 1 `{1000..1004}` + Batch 2 `{1005..1009}`)**.  
+**Do not start:** Final Chapters IV-V reporting prose until Phase 5 runs and Stage 5.4 statistical analysis complete.
 
 ## Phase 0 execution run log (2026-11-30, WIB +07:00)
 
@@ -735,3 +738,13 @@ At every phase boundary:
 4. **~11:50-11:51 WIB | Typography Polish Build, Visual Re-check & Test Gate (`task-225`):** Fixed `di mana` -> `dengan` in `docs/DRAFT_REPORT.md` and `\{`/`\}`, `\theta^-`, and `\widetilde` handling in `src/utils/export_draft.py`, rebuilt `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` (`45` pages, `0` raw LaTeX/Markdown/em-dash/`dimana`), visually confirmed `page-19.png` (`Tabel 2.1`) and `page-25.png`, and ran `.venv/bin/pytest -v tests/test_environment.py` (`12 passed in 16.13s`).
 5. **~16:25-16:32 WIB | Manuscript Simplification, Nested-Span Fix & Doc Sync:** Simplified `docs/DRAFT_REPORT.md` to plain high-level Indonesian prose keeping only the two canonical PBRS equations in Section 2.2.7 (`F(s, s') = \gamma \Phi(s') - \Phi(s)` and `R'(s, a, s') = R(s, a, s') + F(s, s')`), removed both tables and all internal IDs/symbols, switched `×` to alphabet `X`, aligned 4 Rumusan Masalah 1-to-1 with 4 Tujuan Penelitian, fixed 4 nested bold-italic spans caught during PDF visual inspection, rebuilt `docs/DRAFT_REPORT.{docx,pdf}` (`44` A4 pages, `0` stray body formatting tokens, `65/65` 1-to-1 verified citations), and synced `docs/RESEARCH.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`, and `README.md`.
 6. **~20:42-20:44 WIB | Pre-Push Full Verification, Sync, Commit & Push (`task-9`):** Ran `.venv/bin/pip check` (`No broken requirements found`), `.venv/bin/python -m src.environments.verify` (`[PASS] highway-v0`, `[PASS] highway-fast-v0`), `.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run` (exit `0` JSON), and `.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py` (`38 passed in 56.57s`), updated `docs/CHANGELOG.md` and `docs/MILESTONES.md`, committed all Phase 3 (Stages 3.3-3.6) and Phase 6 (Stages 6.1-6.2) changes, and pushed `main` to `origin/main` for PC Phase 4 handoff.
+
+## Phase 4 (Stages 4.1-4.6) execution run log (2026-12-01, WIB +07:00)
+
+1. **~07:44-07:56 WIB | Stage 4.1 (Pilot P1 Default Baselines & Random Baselines):** Executed `P1_DQN_Original_Default` (`seeds 100, 101`, `20k` steps, `553.5 s` & `555.1 s`, `ret = 6.107` & `6.674`, `col = 1.00`) and `P1_PPO_Original_Default` (`seeds 100, 101`, `20k`/`20,480` steps, `592.1 s` & `589.9 s`, `ret = 21.320`, `col = 0.00`, `100% SLOWER`), plus `random_highway_fast_v0.json` (`ret = 8.144`, `col = 1.00`, `24.35 m/s`) and `random_highway_v0.json` (`ret = 5.398`, `col = 1.00`, `24.09 m/s`).
+2. **~07:57-08:39 WIB | Stage 4.2 (Pilot P2 Manual Tuning & Fixed Freeze):** Executed `P2_DQN_T1_ReplayTargetEps` (`100, 101`: `276.5-276.7 s`, `ret = 6.107, 6.466`, `col = 1.00`), `P2_DQN_T2_FastLRGamma90Net256` (`100-102`: `285.6-292.3 s`, `ret = 21.560, 16.768, 19.712`, `col = 0.00, 0.60, 0.50`), `P2_DQN_T3_BalLRGamma95Net128` (`100-102`: `288.0-291.2 s`, `ret = 15.539, 22.047, 21.967`, `col = 0.50, 0.00, 0.00`), `P2_PPO_T1_RolloutCadence` (`100, 101`: `312.9-317.5 s`, `ret = 21.320`, `col = 0.00`), `P2_PPO_T2_Gamma95Ent01Net128` (`100-102`: `215.0-310.1 s`, `ret = 20.890, 21.587, 21.320`, `col = 0.10, 0.00, 0.00`), and `P2_PPO_T3_LR5e4Gamma90Net128` (`100, 101`: `303.5-307.0 s`, `ret = 20.185, 21.417`, `col = 0.10, 0.00`). Froze `P2_DQN_T3` into `configs/algorithms/dqn_fixed.yaml` and `P2_PPO_T2` into `configs/algorithms/ppo_fixed.yaml`; exported `results/processed/pilot/leg_a/`.
+3. **~08:40-08:52 WIB | Stage 4.3 (Pilot P3 PBRS Diagnostics):** Executed `P3_DQN_PBRS_Candidate` (`100, 101`: `287.6 s, 292.1 s`, `ret = 20.690, 22.843`, `col = 0.20, 0.00`) and `P3_PPO_PBRS_Candidate` (`100, 101`: `308.5 s, 308.3 s`, `ret = 21.417, 21.347`, `col = 0.00`). Ran `src.rewards.diagnostics` and `src.evaluation.behavior` into `results/processed/pilot/p3/` (`max_additive_error <= 2.84e-14`, `terminated Phi=0`, occlusion `4.15%-6.00%`, `Phi` discrepancy `0.00028-0.00043`, shaping ratio `2.93%-4.44%`, `Q_init = -0.0740` vs `Phi = 0.2778`).
+4. **~08:54-09:25 WIB | Stage 4.4 (Pilot P4 Optuna HPO Validation):** Implemented `src/hpo.py`, `src/evaluation/behavior.py`, `src/rewards/diagnostics.py`, `tests/test_hpo.py`, and executed `P4_DQN_Original_HPO` (`879.2 s`, `5/5`, best `t4 = 18.255`), `P4_DQN_PBRS_HPO` (`868.9 s`, `5/5`, best `t4 = 19.474`, `g=0.995`), `P4_PPO_Original_HPO` (`887.1 s`, `4/5` + `1` pruned, best `t0 = 21.120`), and `P4_PPO_PBRS_HPO` (`899.8 s`, `4/5` + `1` pruned, best `t0 = 21.120`, `g=0.9`).
+5. **~09:25-10:41 WIB | Stage 4.5 (Pilot P5 Env Comparison & Selection):** Ran `10k`-step pairs (`n_envs = 4`, seeds `100, 101`): `P5_DQN_Original_HighwayFastV0` (`144.3 s, 143.2 s`), `P5_PPO_Original_HighwayFastV0` (`163.9 s, 163.6 s`), `P5_DQN_Original_HighwayV0` (`1469.9 s, 1506.2 s`), `P5_PPO_Original_HighwayV0` (`1825.8 s, 1830.7 s`), plus 8 behavior audits (`task-63`, `task-68`) and `p4_hpo_summary` / `p5_comparison_summary` exports. Locked `highway-fast-v0` (`10.35x` DQN / `11.16x` PPO speedup).
+6. **~10:41-10:58 WIB | Stage 4.6 (Pilot P6 Defect Catch, Surgical Fix, Clean Rerun & Audit):** Initial P6 run (`task-95`, `60.2-83.2 s`) exposed a `1.37-2.87` eval parity mismatch on `P6_E03`/`P6_E04` caused by `ThesisTrainingCallback` evaluating at `num_timesteps == total_timesteps` before SB3's final `self.train()`. Patched `src/train.py` and `src/hpo.py` (with regression test in `tests/test_reproducibility.py`, `26/26` passed in `100.40 s`, `task-134`), wiped pre-fix P6 outputs, cleanly re-ran all 8 `P6_E01`..`P6_E08` conditions (`59.99-75.29 s`, `task-139`), ran standalone `src.evaluate` + `src.analyze` (`task-143`), and passed `p6_audit.json` (`8/8` `0.00e+00` parity, `55` pilot files reloaded, `255M` `experiments/pilot`).
+7. **~10:59-11:08 WIB | Phase 5 Config Freeze, Full Test Suite & Doc Sync:** Froze `configs/experiments/experiment_matrix.yaml` and `12` `configs/main/*.yaml` files; verified `.venv/bin/pip check` clean, `src.environments.verify` `[PASS]`, `4` main fixed `--dry-run` + `load_experiment_matrix()` + `4` `load_hpo_config()` (`task-165`); fixed stale pre-pilot assertion in `tests/test_environment.py:273`, passed `47/47` pytest tests (`115.25 s`, `task-184`), and synchronized all authoritative documentation.

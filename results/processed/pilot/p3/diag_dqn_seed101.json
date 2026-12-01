@@ -1,0 +1,88 @@
+{
+  "experiment_id": "P3_DQN_PBRS_Candidate",
+  "run_dir": "experiments/pilot/P3_DQN_PBRS_Candidate/seed_101",
+  "gamma_algo": 0.95,
+  "gamma_shaping": 0.95,
+  "train_csv_audit": {
+    "n_episodes": 1345,
+    "terminated_count": 1027,
+    "truncated_count": 320,
+    "crashed_count": 1027,
+    "max_additive_error": 2.842170943040401e-14,
+    "ep_r_env": {
+      "mean": 11.556361004805693,
+      "std": 7.703159347312577,
+      "min": 0.9824417009602194,
+      "max": 27.318616194009234
+    },
+    "ep_f_shaping": {
+      "mean": -0.5046343175292811,
+      "std": 0.11718722775721077,
+      "min": -0.9086425048436396,
+      "max": -0.17821374666887357
+    },
+    "ep_r_train": {
+      "mean": 11.051726687276409,
+      "std": 7.6537206737949965,
+      "min": 0.6861050943202007,
+      "max": 26.554488983347927
+    },
+    "abs_shaping_to_env_ratio": 0.04366723377016604
+  },
+  "live_rollout_audit": {
+    "n_episodes": 10,
+    "total_steps": 300,
+    "max_step_additive_error": 0.0,
+    "r_env": {
+      "mean": 0.7600949408545777,
+      "std": 0.051501932005488714,
+      "min": 0.6842249657064472,
+      "max": 0.9824417009602194
+    },
+    "f_shaping": {
+      "mean": -0.01663302893493125,
+      "std": 0.025401942487357342,
+      "min": -0.13893817871088265,
+      "max": 0.12802618860770026
+    },
+    "r_train": {
+      "mean": 0.7434619119196464,
+      "std": 0.05607522689130861,
+      "min": 0.5556892159985345,
+      "max": 1.0467247185443613
+    },
+    "phi_prev": {
+      "mean": 0.2533008539669494,
+      "std": 0.07146578683477116,
+      "min": 0.1311959001876098,
+      "max": 0.4594520692080015
+    },
+    "phi_next": {
+      "mean": 0.24912402634949282,
+      "std": 0.06984521502710948,
+      "min": 0.1311959001876098,
+      "max": 0.4594520692080015
+    },
+    "terminated_steps_count": 0,
+    "terminated_phi_next_nonzero_count": 0,
+    "truncated_steps_count": 10,
+    "truncated_phi_next_mean": 0.21596226138739089,
+    "gt_front_present_steps": 300,
+    "occlusion_drop_steps": 18,
+    "occlusion_drop_rate": 0.06,
+    "both_present_mae_m": 1.0458158863042924e-06,
+    "phi_discrepancy_mean": 0.00042714563064334134
+  },
+  "untrained_dqn_q_init_audit": {
+    "seed": 100,
+    "n_episodes": 10,
+    "n_steps": 105,
+    "q_init_mean": -0.07404283183138995,
+    "q_init_std": 0.08945210279764855,
+    "q_init_min": -0.23853203654289246,
+    "q_init_max": 0.05976735055446625,
+    "phi_mean": 0.2777551495782654,
+    "r_env_step_mean": 0.7408313111251028,
+    "phi_to_r_env_step_ratio": 0.37492361001378005
+  }
+}

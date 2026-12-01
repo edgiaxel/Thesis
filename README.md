@@ -2,7 +2,7 @@
 
 Research project investigating the effect of Potential-Based Reward Shaping (PBRS) on DQN and PPO in a highway-driving reinforcement-learning environment, including the contribution of hyperparameter optimization.
 
-> **Project status:** Phases 0 to 3 approved by Axel (`2026-11-30`, `38/38` pytest tests passing across PC and laptop); Phase 6 Chapters I-II drafted (`docs/DRAFT_REPORT.{md,docx,pdf}`); Phase 4 pilots scheduled on home PC
+> **Project status:** Phases 0 to 4 completed on RTX 3050 home PC (`2026-12-01`, `47/47` pytest tests passing); `highway-fast-v0`, Fixed DQN/PPO configs, `speed_headway_exp` PBRS, Optuna `20 x 25k` budget, and `N = 10` / `T_train = 100k` Phase 5 configs frozen post-Pilot P6; Phase 6 Chapters I-II drafted (`docs/DRAFT_REPORT.{md,docx,pdf}`). Ready for Phase 5 Stage 5.1 commit/tag and main runs `E01`-`E08`.
 > **Researcher:** Axel  
 > **Submission deadline currently stated:** 4 December 2026, 23:59 WIB  
 > **Important:** The deadline is a project constraint, not evidence that all experiments can be completed by then.
@@ -61,33 +61,43 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 ├── papers/                               # 98 verified PDF files
 ├── configs/
 │   ├── environments/
-│   │   ├── highway_v0.yaml               # Candidate highway-v0 spec (pending Pilot P5)
-│   │   └── highway_fast_v0.yaml          # Candidate highway-fast-v0 spec (pending Pilot P5)
+│   │   ├── highway_v0.yaml               # Rejected candidate highway-v0 spec (Pilot P5)
+│   │   └── highway_fast_v0.yaml          # Locked highway-fast-v0 spec (selected post-Pilot P5)
 │   ├── algorithms/
 │   │   ├── dqn_sb3_default.yaml          # SB3 2.9.2 DQN Pilot P1 baseline
-│   │   └── ppo_sb3_default.yaml          # SB3 2.9.2 PPO Pilot P1 baseline
+│   │   ├── dqn_fixed.yaml                # Frozen DQN Fixed config (P2_DQN_T3) for E01 & E02
+│   │   ├── ppo_sb3_default.yaml          # SB3 2.9.2 PPO Pilot P1 baseline
+│   │   └── ppo_fixed.yaml                # Frozen PPO Fixed config (P2_PPO_T2) for E05 & E06
+│   ├── pilot/                            # Pilot P1-P6 experiment and HPO YAML specifications
+│   ├── main/                             # Frozen Phase 5 HPO (hpo_e03..hpo_e08) & E01-E08 configs
 │   └── experiments/
-│       ├── pbrs_speed_headway_exp.yaml   # Approved candidate PBRS configuration
-│       ├── experiment_matrix.yaml        # E01-E08 registry & disjoint seed partitions
+│       ├── pbrs_speed_headway_exp.yaml   # Frozen PBRS configuration (validated Pilot P3)
+│       ├── experiment_matrix.yaml        # Frozen E01-E08 protocol, registry & seed partitions
 │       └── pilot_template.yaml           # Runnable pilot experiment template
 ├── src/
 │   ├── __init__.py
 │   ├── environments/                     # Factory and Stage 3.3 verification CLI
 │   ├── algorithms/                       # SB3 DQN and PPO factory
-│   ├── rewards/                          # Stationary episodic PBRS wrapper
-│   ├── evaluation/                       # Strict unshaped evaluator and statistical helpers
+│   ├── rewards/                          # Stationary episodic PBRS wrapper and P3 diagnostics CLI
+│   ├── evaluation/                       # Unshaped evaluator, driving behavior inspector, and stats helpers
 │   ├── utils/                            # Config, seeding, metadata, CSV schemas, checkpoints, draft export
+│   ├── hpo.py                            # Optuna study runner and pruning CLI
 │   ├── train.py                          # Training and dry-run CLI entry point
 │   ├── evaluate.py                       # Standalone unshaped evaluation CLI entry point
 │   └── analyze.py                        # Run aggregation and summary CLI entry point
+├── experiments/
+│   └── pilot/                            # Completed Phase 4 P1-P6 runs & P4 HPO studies
+├── results/
+│   └── processed/pilot/                  # Pilot P1-P6 CSV/JSON audit summaries & leg_a/all tables
 └── tests/
     ├── test_environment.py               # Stage 3.3 environment and CLI smoke tests
     ├── test_algorithms.py                # Stage 3.4 DQN/PPO instantiation, smoke, and eval tests
     ├── test_pbrs.py                      # Stage 3.5 PBRS potential, terminal, and safety tests
-    └── test_reproducibility.py           # Stage 3.6 run manifest, resume, and seed rerun tests
+    ├── test_reproducibility.py           # Stage 3.6 run manifest, resume, parity, and rerun tests
+    └── test_hpo.py                       # Phase 4 multi-env seeding, behavior, diagnostics, and HPO tests
 ```
 
-`experiments/`, `results/`, and `reports/` are created only when their phase runs begin so no empty placeholders sit in the repository.
+All `experiments/pilot/` and `results/processed/pilot/` outputs are now populated; `experiments/main/` and `results/processed/main/` are created when Phase 5 starts.
 
 ## Environment setup (PC and laptop)
 
@@ -101,19 +111,19 @@ python3.12 -m venv .venv
 
 For clean high-level installs without host-specific lock pins, `.venv/bin/pip install -r requirements.txt` installs the exact 14 direct package versions validated in Stage 3.1.
 
-## Run commands (Phase 3 verified)
+## Run commands (Phase 4 verified)
 
-Verify candidate environments (`highway-v0` and `highway-fast-v0`) and run the full Phase 3 verification suite:
+Verify candidate environments (`highway-v0` and `highway-fast-v0`) and run the full 47-test verification suite:
 
 ```bash
 .venv/bin/python -m src.environments.verify
-.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py
+.venv/bin/pytest -v tests/test_environment.py tests/test_algorithms.py tests/test_pbrs.py tests/test_reproducibility.py tests/test_hpo.py
 ```
 
-Validate a pilot or experiment YAML configuration without starting training:
+Validate a pilot or frozen main YAML configuration without starting training:
 
 ```bash
-.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --dry-run
+.venv/bin/python -m src.train --config configs/main/e01_dqn_orig_fixed.yaml --dry-run
 ```
 
 Regenerate `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` from `docs/DRAFT_REPORT.md`:
@@ -122,14 +132,15 @@ Regenerate `docs/DRAFT_REPORT.docx` and `docs/DRAFT_REPORT.pdf` from `docs/DRAFT
 .venv/bin/python -m src.utils.export_draft --input docs/DRAFT_REPORT.md --template docs/DRAFT_REPORT_ORIGINAL.docx --docx docs/DRAFT_REPORT.docx --pdf
 ```
 
-Run training, resume an interrupted run, restart into a numbered attempt directory, evaluate unshaped checkpoints, or aggregate run summaries (once Phase 4 pilots begin):
+Run Phase 5 HPO studies, fixed/retrained runs, behavior/PBRS audits, standalone unshaped evaluation, or summary aggregation:
 
 ```bash
-.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml
-.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --seed 100 --resume-from experiments/pilot/P1_DQN_Original_Pilot/seed_100/checkpoints/interrupted
-.venv/bin/python -m src.train --config configs/experiments/pilot_template.yaml --seed 100 --allow-restart
-.venv/bin/python -m src.evaluate --config configs/experiments/pilot_template.yaml --checkpoint experiments/pilot/P1_DQN_Original_Pilot/seed_100/checkpoints/final
-.venv/bin/python -m src.analyze --experiments-dir experiments/pilot --out-dir results/processed/pilot
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m src.hpo --config configs/main/hpo_e03_dqn_orig.yaml
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m src.train --config configs/main/e01_dqn_orig_fixed.yaml --seed 1000
+.venv/bin/python -m src.evaluation.behavior --config configs/pilot/p5_dqn_highway_fast_v0.yaml --checkpoint experiments/pilot/P5_DQN_Original_HighwayFastV0/seed_100/checkpoints/final
+.venv/bin/python -m src.rewards.diagnostics --config configs/pilot/p3_dqn_pbrs.yaml --run-dir experiments/pilot/P3_DQN_PBRS_Candidate/seed_100
+.venv/bin/python -m src.evaluate --config configs/pilot/p6_e01_dqn_orig_fixed.yaml --checkpoint experiments/pilot/p6/P6_E01_DQN_Original_Fixed/seed_103/checkpoints/final --train-seed 103
+.venv/bin/python -m src.analyze --experiments-dir experiments/pilot/p6 --out-dir results/processed/pilot/p6
 ```
 
 ## Evidence and version-control policy

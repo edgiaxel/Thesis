@@ -1,0 +1,14 @@
+{
+  "timesteps": 10000,
+  "tag": "step_0010000",
+  "saved_at": "2026-12-01T00:51:00.580391+00:00",
+  "model_path": "/home/axel/Development/Thesis/experiments/pilot/P1_PPO_Original_Default/seed_100/checkpoints/step_0010000/model.zip",
+  "weights_and_optimizer_saved": true,
+  "replay_buffer_saved": false,
+  "replay_buffer_path": null,
+  "env_and_rng_state_saved": false,
+  "resumability_level": "continuation_weights_optimizer_only",
+  "model_num_timesteps": 10000,
+  "model_n_updates": 40,
+  "extra": {}
+}

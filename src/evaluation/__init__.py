@@ -12,6 +12,7 @@ from src.evaluation.analysis import (
     permutation_test_two_sided,
     summarize_condition_seeds,
 )
+from src.evaluation.behavior import evaluate_driving_behavior
 from src.evaluation.evaluator import evaluate_policy_unshaped
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "compute_auc_return",
     "compute_iqm",
     "compute_timesteps_to_threshold",
+    "evaluate_driving_behavior",
     "evaluate_policy_unshaped",
     "hedges_g",
     "holm_bonferroni",

@@ -1,0 +1,384 @@
+{
+  "all_checks_passed": true,
+  "n_conditions_verified": 8,
+  "env_id": "highway-fast-v0",
+  "env_config_keys_count": 29,
+  "fixed_dqn_parity_e01_e02": true,
+  "fixed_ppo_parity_e05_e06": true,
+  "reloaded_result_files_count": 55,
+  "disk_usage": "255M\texperiments/pilot\n252K\tresults",
+  "conditions": {
+    "P6_E01_DQN_Original_Fixed": {
+      "algorithm": "DQN",
+      "pbrs_enabled": false,
+      "hpo_study_id": null,
+      "best_trial_id": null,
+      "gamma_algo": 0.95,
+      "gamma_shaping": null,
+      "wall_clock_sec": 60.703,
+      "actual_timesteps": 4000,
+      "model_n_updates": 750,
+      "n_train_episodes": 418,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4000,
+        "mean_return_raw": 6.107153153592166,
+        "collision_rate": 1.0,
+        "offroad_rate": 0.0,
+        "success_rate": 0.0,
+        "step_weighted_mean_speed_mps": 28.636336711814636
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": true,
+      "resumability_level": "continuation_with_replay_buffer",
+      "final_replay_buffer_bytes": 11001864,
+      "step2k_replay_buffer_bytes": 11001864,
+      "hyperparameters": {
+        "learning_rate": 0.0003,
+        "buffer_size": 50000,
+        "learning_starts": 1000,
+        "batch_size": 64,
+        "tau": 1.0,
+        "gamma": 0.95,
+        "train_freq": 1,
+        "gradient_steps": 1,
+        "n_steps": 1,
+        "target_update_interval": 1000,
+        "exploration_fraction": 0.35,
+        "exploration_initial_eps": 1.0,
+        "exploration_final_eps": 0.05,
+        "max_grad_norm": 10.0,
+        "policy_kwargs": {
+          "net_arch": [
+            128,
+            128
+          ]
+        }
+      }
+    },
+    "P6_E02_DQN_PBRS_Fixed": {
+      "algorithm": "DQN",
+      "pbrs_enabled": true,
+      "hpo_study_id": null,
+      "best_trial_id": null,
+      "gamma_algo": 0.95,
+      "gamma_shaping": 0.95,
+      "wall_clock_sec": 59.994,
+      "actual_timesteps": 4000,
+      "model_n_updates": 750,
+      "n_train_episodes": 431,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4000,
+        "mean_return_raw": 6.107153153592166,
+        "collision_rate": 1.0,
+        "offroad_rate": 0.0,
+        "success_rate": 0.0,
+        "step_weighted_mean_speed_mps": 28.636336711814636
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": true,
+      "resumability_level": "continuation_with_replay_buffer",
+      "final_replay_buffer_bytes": 11001864,
+      "step2k_replay_buffer_bytes": 11001864,
+      "hyperparameters": {
+        "learning_rate": 0.0003,
+        "buffer_size": 50000,
+        "learning_starts": 1000,
+        "batch_size": 64,
+        "tau": 1.0,
+        "gamma": 0.95,
+        "train_freq": 1,
+        "gradient_steps": 1,
+        "n_steps": 1,
+        "target_update_interval": 1000,
+        "exploration_fraction": 0.35,
+        "exploration_initial_eps": 1.0,
+        "exploration_final_eps": 0.05,
+        "max_grad_norm": 10.0,
+        "policy_kwargs": {
+          "net_arch": [
+            128,
+            128
+          ]
+        }
+      }
+    },
+    "P6_E03_DQN_Original_Optuna": {
+      "algorithm": "DQN",
+      "pbrs_enabled": false,
+      "hpo_study_id": "P4_DQN_Original_HPO",
+      "best_trial_id": 4,
+      "gamma_algo": 0.995,
+      "gamma_shaping": null,
+      "wall_clock_sec": 62.464,
+      "actual_timesteps": 4000,
+      "model_n_updates": 752,
+      "n_train_episodes": 417,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4000,
+        "mean_return_raw": 8.566500406939513,
+        "collision_rate": 0.9,
+        "offroad_rate": 0.0,
+        "success_rate": 0.1,
+        "step_weighted_mean_speed_mps": 25.962173849781426
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": true,
+      "resumability_level": "continuation_with_replay_buffer",
+      "final_replay_buffer_bytes": 44001865,
+      "step2k_replay_buffer_bytes": 44001865,
+      "hyperparameters": {
+        "learning_rate": 0.0008100923610860493,
+        "gamma": 0.995,
+        "buffer_size": 200000,
+        "learning_starts": 1000,
+        "batch_size": 256,
+        "tau": 1.0,
+        "train_freq": 4,
+        "gradient_steps": 4,
+        "n_steps": 1,
+        "target_update_interval": 10000,
+        "exploration_fraction": 0.2292811728083021,
+        "exploration_initial_eps": 1.0,
+        "exploration_final_eps": 0.05669115595690296,
+        "max_grad_norm": 10.0,
+        "policy_kwargs": {
+          "net_arch": [
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "P6_E04_DQN_PBRS_Optuna": {
+      "algorithm": "DQN",
+      "pbrs_enabled": true,
+      "hpo_study_id": "P4_DQN_PBRS_HPO",
+      "best_trial_id": 4,
+      "gamma_algo": 0.995,
+      "gamma_shaping": 0.995,
+      "wall_clock_sec": 62.144,
+      "actual_timesteps": 4000,
+      "model_n_updates": 752,
+      "n_train_episodes": 428,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4000,
+        "mean_return_raw": 7.682783580935549,
+        "collision_rate": 1.0,
+        "offroad_rate": 0.0,
+        "success_rate": 0.0,
+        "step_weighted_mean_speed_mps": 28.709405967836528
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": true,
+      "resumability_level": "continuation_with_replay_buffer",
+      "final_replay_buffer_bytes": 44001865,
+      "step2k_replay_buffer_bytes": 44001865,
+      "hyperparameters": {
+        "learning_rate": 0.0008100923610860493,
+        "gamma": 0.995,
+        "buffer_size": 200000,
+        "learning_starts": 1000,
+        "batch_size": 256,
+        "tau": 1.0,
+        "train_freq": 4,
+        "gradient_steps": 4,
+        "n_steps": 1,
+        "target_update_interval": 10000,
+        "exploration_fraction": 0.2292811728083021,
+        "exploration_initial_eps": 1.0,
+        "exploration_final_eps": 0.05669115595690296,
+        "max_grad_norm": 10.0,
+        "policy_kwargs": {
+          "net_arch": [
+            256,
+            256
+          ]
+        }
+      }
+    },
+    "P6_E05_PPO_Original_Fixed": {
+      "algorithm": "PPO",
+      "pbrs_enabled": false,
+      "hpo_study_id": null,
+      "best_trial_id": null,
+      "gamma_algo": 0.95,
+      "gamma_shaping": null,
+      "wall_clock_sec": 75.229,
+      "actual_timesteps": 4096,
+      "model_n_updates": 40,
+      "n_train_episodes": 292,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4096,
+        "mean_return_raw": 21.320221169036344,
+        "collision_rate": 0.0,
+        "offroad_rate": 0.0,
+        "success_rate": 1.0,
+        "step_weighted_mean_speed_mps": 20.02527646129542
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": false,
+      "resumability_level": "continuation_weights_optimizer_only",
+      "final_replay_buffer_bytes": 0,
+      "step2k_replay_buffer_bytes": 0,
+      "hyperparameters": {
+        "learning_rate": 0.0003,
+        "n_steps": 256,
+        "batch_size": 64,
+        "n_epochs": 10,
+        "gamma": 0.95,
+        "gae_lambda": 0.95,
+        "clip_range": 0.2,
+        "normalize_advantage": true,
+        "ent_coef": 0.01,
+        "vf_coef": 0.5,
+        "max_grad_norm": 0.5,
+        "policy_kwargs": {
+          "net_arch": [
+            128,
+            128
+          ]
+        }
+      }
+    },
+    "P6_E06_PPO_PBRS_Fixed": {
+      "algorithm": "PPO",
+      "pbrs_enabled": true,
+      "hpo_study_id": null,
+      "best_trial_id": null,
+      "gamma_algo": 0.95,
+      "gamma_shaping": 0.95,
+      "wall_clock_sec": 75.292,
+      "actual_timesteps": 4096,
+      "model_n_updates": 40,
+      "n_train_episodes": 295,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4096,
+        "mean_return_raw": 21.320221169036344,
+        "collision_rate": 0.0,
+        "offroad_rate": 0.0,
+        "success_rate": 1.0,
+        "step_weighted_mean_speed_mps": 20.02527646129542
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": false,
+      "resumability_level": "continuation_weights_optimizer_only",
+      "final_replay_buffer_bytes": 0,
+      "step2k_replay_buffer_bytes": 0,
+      "hyperparameters": {
+        "learning_rate": 0.0003,
+        "n_steps": 256,
+        "batch_size": 64,
+        "n_epochs": 10,
+        "gamma": 0.95,
+        "gae_lambda": 0.95,
+        "clip_range": 0.2,
+        "normalize_advantage": true,
+        "ent_coef": 0.01,
+        "vf_coef": 0.5,
+        "max_grad_norm": 0.5,
+        "policy_kwargs": {
+          "net_arch": [
+            128,
+            128
+          ]
+        }
+      }
+    },
+    "P6_E07_PPO_Original_Optuna": {
+      "algorithm": "PPO",
+      "pbrs_enabled": false,
+      "hpo_study_id": "P4_PPO_Original_HPO",
+      "best_trial_id": 0,
+      "gamma_algo": 0.9,
+      "gamma_shaping": null,
+      "wall_clock_sec": 73.544,
+      "actual_timesteps": 4096,
+      "model_n_updates": 80,
+      "n_train_episodes": 242,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4096,
+        "mean_return_raw": 21.320221169036344,
+        "collision_rate": 0.0,
+        "offroad_rate": 0.0,
+        "success_rate": 1.0,
+        "step_weighted_mean_speed_mps": 20.02527646129542
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": false,
+      "resumability_level": "continuation_weights_optimizer_only",
+      "final_replay_buffer_bytes": 0,
+      "step2k_replay_buffer_bytes": 0,
+      "hyperparameters": {
+        "learning_rate": 0.0001535528683888687,
+        "gamma": 0.9,
+        "n_steps": 128,
+        "batch_size": 32,
+        "n_epochs": 10,
+        "gae_lambda": 0.8907720796277259,
+        "clip_range": 0.22237057894447587,
+        "normalize_advantage": true,
+        "ent_coef": 3.280829084730047e-05,
+        "vf_coef": 0.4691084864014136,
+        "max_grad_norm": 1.0,
+        "policy_kwargs": {
+          "net_arch": [
+            64,
+            64
+          ]
+        }
+      }
+    },
+    "P6_E08_PPO_PBRS_Optuna": {
+      "algorithm": "PPO",
+      "pbrs_enabled": true,
+      "hpo_study_id": "P4_PPO_PBRS_HPO",
+      "best_trial_id": 0,
+      "gamma_algo": 0.9,
+      "gamma_shaping": 0.9,
+      "wall_clock_sec": 74.847,
+      "actual_timesteps": 4096,
+      "model_n_updates": 80,
+      "n_train_episodes": 233,
+      "n_eval_rows": 2,
+      "standalone_eval": {
+        "eval_step": 4096,
+        "mean_return_raw": 21.320221169036344,
+        "collision_rate": 0.0,
+        "offroad_rate": 0.0,
+        "success_rate": 1.0,
+        "step_weighted_mean_speed_mps": 20.02527646129542
+      },
+      "max_eval_parity_diff": 0.0,
+      "replay_buffer_saved": false,
+      "resumability_level": "continuation_weights_optimizer_only",
+      "final_replay_buffer_bytes": 0,
+      "step2k_replay_buffer_bytes": 0,
+      "hyperparameters": {
+        "learning_rate": 0.0001535528683888687,
+        "gamma": 0.9,
+        "n_steps": 128,
+        "batch_size": 32,
+        "n_epochs": 10,
+        "gae_lambda": 0.8907720796277259,
+        "clip_range": 0.22237057894447587,
+        "normalize_advantage": true,
+        "ent_coef": 3.280829084730047e-05,
+        "vf_coef": 0.4691084864014136,
+        "max_grad_norm": 1.0,
+        "policy_kwargs": {
+          "net_arch": [
+            64,
+            64
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+experiment_id: "E07_PPO_Original_Optuna"
+stage: "main"
+environment_config_path: "configs/environments/highway_fast_v0.yaml"
+algorithm_config_path: "experiments/main/hpo/E07_PPO_Original_HPO/best_algorithm_config.yaml"
+algorithm_device: "cpu"
+pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
+hpo_study_id: "E07_PPO_Original_HPO"
+best_trial_id: null
+reward_overrides:
+  enabled: false
+training:
+  seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+  total_timesteps: 100000
+  n_envs: 4
+  use_subproc: true
+  eval_freq: 10000
+  checkpoint_freq: 25000
+  save_replay_buffer: false
+evaluation:
+  eval_seeds: [5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5019]
+  deterministic: true
+  use_unshaped_reward: true
+output_root: "experiments/main"

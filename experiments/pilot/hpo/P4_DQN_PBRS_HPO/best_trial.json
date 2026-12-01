@@ -1,0 +1,140 @@
+{
+  "study_id": "P4_DQN_PBRS_HPO",
+  "experiment_id": "E04_DQN_PBRS_Optuna",
+  "best_trial_id": 4,
+  "best_value": 19.473739622114042,
+  "best_params": {
+    "learning_rate": 0.0008100923610860493,
+    "gamma": 0.995,
+    "buffer_size": 200000,
+    "learning_starts": 1000,
+    "batch_size": 256,
+    "train_freq": 4,
+    "target_update_interval": 10000,
+    "exploration_fraction": 0.2292811728083021,
+    "exploration_final_eps": 0.05669115595690296,
+    "net_arch": "256x256"
+  },
+  "best_hyperparameters": {
+    "learning_rate": 0.0008100923610860493,
+    "gamma": 0.995,
+    "buffer_size": 200000,
+    "learning_starts": 1000,
+    "batch_size": 256,
+    "tau": 1.0,
+    "train_freq": 4,
+    "gradient_steps": 4,
+    "n_steps": 1,
+    "target_update_interval": 10000,
+    "exploration_fraction": 0.2292811728083021,
+    "exploration_initial_eps": 1.0,
+    "exploration_final_eps": 0.05669115595690296,
+    "max_grad_norm": 10.0,
+    "policy_kwargs": {
+      "net_arch": [
+        256,
+        256
+      ]
+    }
+  },
+  "best_user_attrs": {
+    "collision_rate": 0.6,
+    "failure_reason": "",
+    "gamma_algo": 0.995,
+    "gamma_shaping": 0.995,
+    "intermediate_history": [
+      {
+        "step": 4000,
+        "objective": 10.713262736608554,
+        "mean_return_raw": 10.713262736608554,
+        "collision_rate": 1.0,
+        "success_rate": 0.0
+      },
+      {
+        "step": 8000,
+        "objective": 10.523832157645726,
+        "mean_return_raw": 10.523832157645726,
+        "collision_rate": 0.9,
+        "success_rate": 0.1
+      },
+      {
+        "step": 12000,
+        "objective": 19.473739622114042,
+        "mean_return_raw": 19.473739622114042,
+        "collision_rate": 0.6,
+        "success_rate": 0.4
+      }
+    ],
+    "mean_return_raw": 19.473739622114042,
+    "resolved_hyperparameters": {
+      "learning_rate": 0.0008100923610860493,
+      "gamma": 0.995,
+      "buffer_size": 200000,
+      "learning_starts": 1000,
+      "batch_size": 256,
+      "tau": 1.0,
+      "train_freq": 4,
+      "gradient_steps": 4,
+      "n_steps": 1,
+      "target_update_interval": 10000,
+      "exploration_fraction": 0.2292811728083021,
+      "exploration_initial_eps": 1.0,
+      "exploration_final_eps": 0.05669115595690296,
+      "max_grad_norm": 10.0,
+      "policy_kwargs": {
+        "net_arch": [
+          256,
+          256
+        ]
+      }
+    },
+    "step_weighted_mean_speed_mps": 26.708456104855234,
+    "success_rate": 0.4,
+    "wall_clock_sec": 177.575
+  },
+  "n_trials_total": 5,
+  "n_trials_complete": 5,
+  "n_trials_pruned": 0,
+  "n_trials_failed_nan": 0,
+  "hpo_wall_clock_sec": 868.935,
+  "system": {
+    "os_pretty_name": "Ubuntu 26.04.1 LTS",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "python_version": "3.12.16",
+    "cpu_model": "AMD Ryzen 3 3100 4-Core Processor",
+    "cpu_logical_cores": 8,
+    "ram_total_gib": 31.26,
+    "cuda_available": true,
+    "torch_cuda_version": "13.2",
+    "cudnn_version": 92600,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050",
+        "total_memory_gib": 5.67,
+        "compute_capability": "8.6"
+      }
+    ],
+    "packages": {
+      "torch": "2.15.0",
+      "stable-baselines3": "2.9.2",
+      "gymnasium": "1.4.0",
+      "highway-env": "1.12.1",
+      "optuna": "5.1.0",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.4",
+      "tensorboard": "2.21.0",
+      "tqdm": "4.70.1",
+      "psutil": "7.2.2",
+      "pytest": "9.2.0"
+    },
+    "git": {
+      "commit_sha": "dd4a64b6287dd739efa1f0c30d5c800fba518c25",
+      "dirty": true
+    }
+  }
+}

@@ -1,0 +1,21 @@
+algorithm: "DQN"
+policy: "MlpPolicy"
+device: "cpu"
+role: "pilot_p2_dqn_t2_fast_lr_gamma90_net256"
+hyperparameters:
+  learning_rate: 0.0005
+  buffer_size: 50000
+  learning_starts: 1000
+  batch_size: 64
+  tau: 1.0
+  gamma: 0.90
+  train_freq: 1
+  gradient_steps: 1
+  n_steps: 1
+  target_update_interval: 500
+  exploration_fraction: 0.30
+  exploration_initial_eps: 1.0
+  exploration_final_eps: 0.05
+  max_grad_norm: 10.0
+  policy_kwargs:
+    net_arch: [256, 256]

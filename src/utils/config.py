@@ -102,6 +102,8 @@ class ExperimentConfig:
     evaluation: EvaluationConfig
     output_root: str = "experiments/pilot"
     source_paths: dict[str, str] = field(default_factory=dict)
+    hpo_study_id: str | None = None
+    best_trial_id: int | None = None
 
 
 def load_yaml(path: str | Path) -> dict[str, Any]:
@@ -266,6 +268,8 @@ def load_experiment_config(path: str | Path) -> ExperimentConfig:
         env_cfg.config_overrides.update(dict(raw["environment_overrides"]))
 
     algo_cfg = load_algorithm_config(algo_path)
+    if raw.get("algorithm_device") is not None:
+        algo_cfg.device = str(raw["algorithm_device"])
     if raw.get("algorithm_overrides"):
         algo_cfg.hyperparameters.update(dict(raw["algorithm_overrides"]))
     algo_gamma = float(algo_cfg.hyperparameters.get("gamma", 0.99))
@@ -311,6 +315,8 @@ def load_experiment_config(path: str | Path) -> ExperimentConfig:
             "algorithm": str(algo_path),
             "pbrs": str(pbrs_path) if pbrs_path is not None else "",
         },
+        hpo_study_id=None if raw.get("hpo_study_id") is None else str(raw["hpo_study_id"]),
+        best_trial_id=None if raw.get("best_trial_id") is None else int(raw["best_trial_id"]),
     )
     return validate_experiment_config(cfg)
 

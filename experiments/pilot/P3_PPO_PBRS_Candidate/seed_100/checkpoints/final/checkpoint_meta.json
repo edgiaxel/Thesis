@@ -1,0 +1,14 @@
+{
+  "timesteps": 20480,
+  "tag": "final",
+  "saved_at": "2026-12-01T01:50:23.832228+00:00",
+  "model_path": "/home/axel/Development/Thesis/experiments/pilot/P3_PPO_PBRS_Candidate/seed_100/checkpoints/final/model.zip",
+  "weights_and_optimizer_saved": true,
+  "replay_buffer_saved": false,
+  "replay_buffer_path": null,
+  "env_and_rng_state_saved": false,
+  "resumability_level": "continuation_weights_optimizer_only",
+  "model_num_timesteps": 20480,
+  "model_n_updates": 200,
+  "extra": {}
+}

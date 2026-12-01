@@ -1,0 +1,77 @@
+{
+  "experiment_id": "P3_PPO_PBRS_Candidate",
+  "run_dir": "experiments/pilot/P3_PPO_PBRS_Candidate/seed_101",
+  "gamma_algo": 0.95,
+  "gamma_shaping": 0.95,
+  "train_csv_audit": {
+    "n_episodes": 876,
+    "terminated_count": 346,
+    "truncated_count": 537,
+    "crashed_count": 346,
+    "max_additive_error": 2.1316282072803006e-14,
+    "ep_r_env": {
+      "mean": 16.660443427344013,
+      "std": 6.8934547884867605,
+      "min": 1.180129496971442,
+      "max": 25.692299138670823
+    },
+    "ep_f_shaping": {
+      "mean": -0.4907654888304147,
+      "std": 0.0949144556659436,
+      "min": -0.839248937271932,
+      "max": -0.2698029291331741
+    },
+    "ep_r_train": {
+      "mean": 16.169677938513598,
+      "std": 6.876604617011013,
+      "min": 0.8531426144406387,
+      "max": 25.137954679841183
+    },
+    "abs_shaping_to_env_ratio": 0.029456928380726295
+  },
+  "live_rollout_audit": {
+    "n_episodes": 10,
+    "total_steps": 300,
+    "max_step_additive_error": 0.0,
+    "r_env": {
+      "mean": 0.7115629278567668,
+      "std": 0.03273510394049378,
+      "min": 0.6666666666666669,
+      "max": 0.8666666666666667
+    },
+    "f_shaping": {
+      "mean": -0.015435580274626068,
+      "std": 0.019482216836405063,
+      "min": -0.12581596899997646,
+      "max": 0.02251669518218305
+    },
+    "r_train": {
+      "mean": 0.6961273475821407,
+      "std": 0.03652945439731481,
+      "min": 0.5617861420089183,
+      "max": 0.8419365907435856
+    },
+    "phi_prev": {
+      "mean": 0.22809336732066138,
+      "std": 0.04708897044989108,
+      "min": 0.11179266342345709,
+      "max": 0.40163266492815836
+    },
+    "phi_next": {
+      "mean": 0.2238503021537214,
+      "std": 0.04273246999388014,
+      "min": 0.1090430933530907,
+      "max": 0.3327580927063891
+    },
+    "terminated_steps_count": 0,
+    "terminated_phi_next_nonzero_count": 0,
+    "truncated_steps_count": 10,
+    "truncated_phi_next_mean": 0.21397513490288925,
+    "gt_front_present_steps": 300,
+    "occlusion_drop_steps": 15,
+    "occlusion_drop_rate": 0.05,
+    "both_present_mae_m": 1.0673217720100262e-06,
+    "phi_discrepancy_mean": 0.0002820386740524567
+  },
+  "untrained_dqn_q_init_audit": null
+}

@@ -1,0 +1,14 @@
+{
+  "experiment_id": "P6_E07_PPO_Original_Optuna",
+  "seed": 103,
+  "eval_step": 4096,
+  "n_episodes": 10,
+  "mean_return_raw": 21.320221169036344,
+  "std_return_raw": 0.9486832980505179,
+  "collision_rate": 0.0,
+  "offroad_rate": 0.0,
+  "success_rate": 1.0,
+  "step_weighted_mean_speed_mps": 20.02527646129542,
+  "episode_mean_speed_mps": 20.025276461295423,
+  "mean_episode_length": 30.0
+}

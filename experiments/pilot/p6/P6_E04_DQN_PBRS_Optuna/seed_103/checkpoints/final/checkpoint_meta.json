@@ -1,0 +1,14 @@
+{
+  "timesteps": 4000,
+  "tag": "final",
+  "saved_at": "2026-12-01T03:54:55.245331+00:00",
+  "model_path": "/home/axel/Development/Thesis/experiments/pilot/p6/P6_E04_DQN_PBRS_Optuna/seed_103/checkpoints/final/model.zip",
+  "weights_and_optimizer_saved": true,
+  "replay_buffer_saved": true,
+  "replay_buffer_path": "/home/axel/Development/Thesis/experiments/pilot/p6/P6_E04_DQN_PBRS_Optuna/seed_103/checkpoints/final/replay_buffer.pkl",
+  "env_and_rng_state_saved": false,
+  "resumability_level": "continuation_with_replay_buffer",
+  "model_num_timesteps": 4000,
+  "model_n_updates": 752,
+  "extra": {}
+}

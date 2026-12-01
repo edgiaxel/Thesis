@@ -1,0 +1,18 @@
+algorithm: "PPO"
+policy: "MlpPolicy"
+device: "cpu"
+role: "pilot_p2_ppo_t3_lr5e4_gamma90_net128"
+hyperparameters:
+  learning_rate: 0.0005
+  n_steps: 256
+  batch_size: 64
+  n_epochs: 8
+  gamma: 0.90
+  gae_lambda: 0.92
+  clip_range: 0.2
+  normalize_advantage: true
+  ent_coef: 0.005
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy_kwargs:
+    net_arch: [128, 128]

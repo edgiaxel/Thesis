@@ -15,6 +15,49 @@ For each meaningful session, record:
 
 ---
 
+## 2026-12-01 11:08 +07:00: Phase 4 (Stages 4.1-4.6) pilot execution, `highway-fast-v0` lock, P6 eval-parity fix, and Phase 5 freeze
+
+### 1. What changed
+- **Completed Phase 4 Pilots P1 to P6 on RTX 3050 home PC:**
+  - Executed Pilot P1 default baselines (`P1_DQN_Original_Default`, `P1_PPO_Original_Default`) and random baselines (`results/processed/pilot/p1/`).
+  - Executed Pilot P2 manual trials (`P2_DQN_T1..T3`, `P2_PPO_T1..T3`) and froze `configs/algorithms/dqn_fixed.yaml` (`P2_DQN_T3`) and `configs/algorithms/ppo_fixed.yaml` (`P2_PPO_T2`), maintaining `E01 == E02` and `E05 == E06` parity.
+  - Executed Pilot P3 PBRS diagnostics (`P3_DQN_PBRS_Candidate`, `P3_PPO_PBRS_Candidate`) using `src/rewards/diagnostics.py` and `src/evaluation/behavior.py`, confirming `r_train == r_env + f_shaping` (`<= 2.84e-14`), `terminated` $\Phi=0$, low `4`-neighbor occlusion error (`0.00028-0.00043`), and non-dominating shaping scale (`2.93%-4.44%`), freezing `speed_headway_exp` (`alpha=0.5, bias=0.0`).
+  - Implemented and validated Pilot P4 Optuna HPO (`src/hpo.py`, `tests/test_hpo.py`, `4` studies x `5` trials x `12k` steps, `0` NaN failures) and retained `option_a_raw_return`.
+  - Executed Pilot P5 environment comparison (`10k` steps, `n_envs=4`, seeds `100, 101` on `highway-fast-v0` vs `highway-v0`), measuring `10.35x` (DQN) and `11.16x` (PPO) speedup and freezing **`highway-fast-v0`**.
+  - Executed Pilot P6 8-condition end-to-end mini-run (`P6_E01..P6_E08`, `seed=103`, `4,000` steps), diagnosed and fixed an SB3 callback-before-final-`train()` evaluation mismatch in `src/train.py` and `src/hpo.py`, added a parity regression test in `tests/test_reproducibility.py`, updated stale pre-pilot dry-run assertion in `tests/test_environment.py:273`, and cleanly re-ran P6 to `0.00e+00` standalone evaluation parity across all 8 conditions.
+- **Frozen Phase 5 protocol:** Locked `configs/experiments/experiment_matrix.yaml` and created `12` configs in `configs/main/` (`T_train=100,000`, `N=10` `{1000..1009}` in Batch 1/2, `eval_freq=10,000`, `checkpoint_freq=25,000`, `K_eval=20/30`, `tau_R=20.0`, `tau_c=0.10`, `HPO=20x25k`, `K_val=20` `{300..319}`).
+
+### 2. Files created and modified
+- **Created (`configs/`):** `configs/algorithms/{dqn,ppo}_fixed.yaml`, `24` pilot configs + `8` P6 configs under `configs/pilot/`, `12` main configs under `configs/main/`.
+- **Created (`src/` & `tests/`):** `src/hpo.py`, `src/evaluation/behavior.py`, `src/rewards/diagnostics.py`, `tests/test_hpo.py`.
+- **Modified (`configs/`, `src/`, `tests/`):** `configs/experiments/experiment_matrix.yaml`, `src/evaluation/__init__.py`, `src/rewards/__init__.py`, `src/train.py`, `src/utils/config.py`, `src/utils/seeding.py`, `tests/test_reproducibility.py`, `tests/test_environment.py`.
+- **Generated (`experiments/` & `results/`):** `39` completed pilot seed runs and `4` Optuna studies under `experiments/pilot/`, plus aggregated CSV/JSON diagnostics under `results/processed/pilot/` (`leg_a`, `p1`, `p2`, `p3`, `p4`, `p5`, `p6`, `all`).
+- **Updated (`docs/` & `README.md`):** `docs/EXPERIMENT.md`, `docs/RESEARCH.md`, `README.md`, `docs/MILESTONES.md`, `docs/CHANGELOG.md`.
+- **Preserved untouched:** `papers/` (`98` PDFs), `docs/DRAFT_REPORT.{md,docx,pdf}`, `docs/DRAFT_REPORT_ORIGINAL.*`, `docs/LITERATURE.md`, historical `docs/CHANGELOG.md` entries, and `docs/MILESTONES.md` lines `10-17`.
+
+### 3. Evidence and verification performed (2026-12-01, WIB +07:00)
+- **Pilot P1-P5 execution (`07:44-10:41 WIB`):** All `31` P1-P5 seed runs (`experiments/pilot/P1_*..P5_*`) and `4` P4 studies (`experiments/pilot/hpo/P4_*`) completed with `run_status="completed"` and `0` NaN failures; `p4_hpo_summary.json` and `p5_comparison_summary.json` exported (`task-63`, `task-68`).
+- **Post-fix regression & Pilot P6 clean rerun (`10:50-10:58 WIB`):** Targeted pytest (`26 passed in 100.40s`, `task-134`); clean P6 8-condition rerun (`59.99-75.29 s`, `task-139`); standalone `src.evaluate` + `src.analyze` (`task-143`, `8` P6 runs + `39` pilot runs); `results/processed/pilot/p6/p6_audit.json` (`all_checks_passed=True`, `max_eval_parity_diff=0.00e+00` across all 8 conditions, `55` pilot files reloaded, `255M` `experiments/pilot`).
+- **Phase 5 config validation & full pytest (`10:59-11:04 WIB`):** `.venv/bin/pip check` (`No broken requirements found`), `.venv/bin/python -m src.environments.verify` (`[PASS]` both variants), `4` main fixed `--dry-run` + `load_experiment_matrix()` + `4` `load_hpo_config()` + `4` Optuna template YAML checks (`task-165`), and full 5-file `.venv/bin/pytest -v` (`47 passed in 115.25s`, `task-184`).
+
+### 4. Decisions made vs still open
+- **Made and frozen (under Axel's 2026-12-01 Phase 4 execution authorization):** Selected `highway-fast-v0` (rejected `highway-v0`); froze `dqn_fixed.yaml` (`P2_DQN_T3`) and `ppo_fixed.yaml` (`P2_PPO_T2`); froze `speed_headway_exp` (`alpha=0.5, bias=0.0`); retained Optuna `option_a_raw_return` with `N_trials=20`, `T_trial=25k`, `K_val=20` `{300..319}`, and PPO `n_steps` `{128,256,512,1024}`; froze `T_train=100,000`, `N=10` `{1000..1009}` (Batch 1/2), `eval_freq=10,000`, `checkpoint_freq=25,000`, `K_eval=20/30`, `tau_R=20.0`, `tau_c=0.10`, and Tier 1 + Tier 2 stats.
+- **Still open:** Physical laptop `git pull` read-back check (`Stage 4.6` marked `[-]`), Git ignore/tracking policy for `**/replay_buffer.pkl` before Stage 5.1 commit/push, Phase 5 HPO + `E01`-`E08` execution, and Phase 6 Chapters III-V + advisor confirmations.
+
+### 5. Risks and limitations
+- Serialized DQN `replay_buffer.pkl` files are `~11.0 MB` (`buffer_size=50k`) to `~44.0 MB` (`buffer_size=200k`) each (`4` checkpoints/run across `40` DQN runs projects `~1.76-7.04 GB` local disk, safe under `54 GB` free `/home`, yet pushing binary `.pkl` buffers to GitHub exceeds typical repo bloat limits unless ignored or kept local).
+- Pre-fix `P1`-`P5` `checkpoints/final` runs saved before the `src/train.py` fix can differ by `1` trailing `train()` step from their `eval_summary.csv` final row (observed directly on `P5_DQN` `behavior` vs `eval_summary`); post-fix `src/train.py`, `src/hpo.py`, and Pilot P6 guarantee exact parity going forward.
+- `highway-fast-v0` results remain bounded to `5 Hz`, `3` lanes, `20` vehicles, `30 s` horizon, and `ego_spacing=1.5` (`RESEARCH.md` §5.3).
+
+### 6. Exact next action
+1. Decide whether `.gitignore` should exclude `**/replay_buffer.pkl` (keeping `model.zip`, `checkpoint_meta.json`, CSV logs, and `results/` tracked in Git while retaining replay buffers locally on PC).
+2. Complete Stage 5.1 commit/tag on `main`, then launch Phase 5 HPO pairs (`hpo_e03 || hpo_e04`, `hpo_e07 || hpo_e08`, `~4.1-4.5 h`) followed by `E01`-`E08` Batch 1 `{1000..1004}` and Batch 2 `{1005..1009}` (`~17.1-19.4 h`).
+
+### 7. Axel approval status
+- Executed Phase 4 Stages 4.1-4.6 and froze Pilot-to-Main protocol under Axel's explicit 2026-12-01 instruction (`"implement phase 4 stage 4.1 to stage 4.6 ... Approve anything because i need to go outside, finish the run"`); paused cleanly prior to Stage 5.1 commit and Phase 5 training runs.
+
+---
+
 ## 2026-11-30 20:44 +07:00: Pre-Phase-4 verification, doc sync, commit, and push to `origin/main`
 
 **Done:**

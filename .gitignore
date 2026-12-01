@@ -22,3 +22,5 @@ Thumbs.db
 
 # Note: docs/, papers/, configs/, experiments/, results/, and reports/ are
 # intentionally tracked per README.md evidence policy (not ignored here).
+# Exclude bulky transient DQN replay buffers (~11-42 MB each) kept locally for resume.
+**/replay_buffer.pkl

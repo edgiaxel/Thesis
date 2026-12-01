@@ -1,0 +1,14 @@
+{
+  "experiment_id": "P6_E04_DQN_PBRS_Optuna",
+  "seed": 103,
+  "eval_step": 4000,
+  "n_episodes": 10,
+  "mean_return_raw": 7.682783580935549,
+  "std_return_raw": 4.256362591757303,
+  "collision_rate": 1.0,
+  "offroad_rate": 0.0,
+  "success_rate": 0.0,
+  "step_weighted_mean_speed_mps": 28.709405967836528,
+  "episode_mean_speed_mps": 28.46047376980181,
+  "mean_episode_length": 8.7
+}

@@ -1,5 +1,31 @@
-status: "unfrozen_pending_pilots"
-environment_variant: "pending_pilot_p5_selection"
+status: "frozen_post_pilot_p6"
+environment_variant: "highway-fast-v0"
+frozen_protocol:
+  env_id: "highway-fast-v0"
+  total_timesteps: 100000
+  n_envs: 4
+  use_subproc: true
+  device: "cpu"
+  main_seed_count: 10
+  main_seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+  batch_1: [1000, 1001, 1002, 1003, 1004]
+  batch_2: [1005, 1006, 1007, 1008, 1009]
+  eval_freq: 10000
+  checkpoint_freq: 25000
+  save_replay_buffer_dqn: true
+  periodic_eval_seeds: [5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5019]
+  final_eval_seeds: [5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5019, 5020, 5021, 5022, 5023, 5024, 5025, 5026, 5027, 5028, 5029]
+  threshold_tau_r: 20.0
+  threshold_tau_c: 0.10
+  threshold_consecutive: 2
+  hpo_n_trials: 20
+  hpo_trial_timesteps: 25000
+  hpo_eval_freq: 5000
+  hpo_pruner_n_startup_trials: 5
+  hpo_pruner_warmup_fraction: 0.40
+  hpo_objective_mode: "option_a_raw_return"
+  hpo_train_seeds: [200]
+  hpo_val_eval_seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319]
 seed_partitions:
   pilot: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]
   optuna_train: [200, 201]

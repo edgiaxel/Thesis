@@ -1,0 +1,14 @@
+{
+  "timesteps": 2000,
+  "tag": "step_0002000",
+  "saved_at": "2026-12-01T03:53:23.588303+00:00",
+  "model_path": "/home/axel/Development/Thesis/experiments/pilot/p6/P6_E02_DQN_PBRS_Fixed/seed_103/checkpoints/step_0002000/model.zip",
+  "weights_and_optimizer_saved": true,
+  "replay_buffer_saved": true,
+  "replay_buffer_path": "/home/axel/Development/Thesis/experiments/pilot/p6/P6_E02_DQN_PBRS_Fixed/seed_103/checkpoints/step_0002000/replay_buffer.pkl",
+  "env_and_rng_state_saved": false,
+  "resumability_level": "continuation_with_replay_buffer",
+  "model_num_timesteps": 2000,
+  "model_n_updates": 249,
+  "extra": {}
+}

@@ -1,0 +1,3 @@
+experiment_id,seed,eval_step,n_episodes,mean_return_raw,std_return_raw,collision_rate,offroad_rate,success_rate,step_weighted_mean_speed_mps,episode_mean_speed_mps,mean_episode_length
+P5_DQN_Original_HighwayFastV0,101,5000,10,6.320439282161089,4.417571057923983,1.0,0.0,0.0,28.579012431151344,28.129793227739555,7.3
+P5_DQN_Original_HighwayFastV0,101,10000,10,8.776867975677495,5.190873752339659,1.0,0.0,0.0,27.737733470828356,27.70633262167733,10.2

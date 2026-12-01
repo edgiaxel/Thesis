@@ -15,6 +15,7 @@ import yaml
 from src.algorithms.factory import ALGORITHM_REGISTRY, build_algorithm
 from src.environments.factory import make_vec_env
 from src.evaluation.analysis import aggregate_experiment_runs
+from src.evaluation.evaluator import evaluate_policy_unshaped
 from src.train import (
     ThesisTrainingCallback,
     create_planned_manifest,
@@ -417,3 +418,50 @@ def test_short_configuration_reproducibility(
     act_a, _ = model_a.predict(probe_obs, deterministic=True)
     act_b, _ = model_b.predict(probe_obs, deterministic=True)
     assert int(np.asarray(act_a).item()) == int(np.asarray(act_b).item())
+
+
+@pytest.mark.parametrize("algorithm", ["DQN", "PPO"])
+def test_final_eval_summary_matches_saved_final_checkpoint_parity(
+    algorithm: str, tmp_path: Path
+) -> None:
+    """Verify final eval_summary row matches reloaded checkpoints/final weights after last train()."""
+    if algorithm == "DQN":
+        cfg = _make_repro_config("DQN", total_timesteps=40, eval_freq=20, checkpoint_freq=20)
+        cfg.algorithm.hyperparameters["train_freq"] = 4
+        cfg.algorithm.hyperparameters["gradient_steps"] = 4
+        cfg.algorithm.hyperparameters["learning_starts"] = 8
+    else:
+        cfg = _make_repro_config("PPO", total_timesteps=32, eval_freq=16, checkpoint_freq=16)
+
+    run_dir = tmp_path / cfg.experiment_id / "seed_100"
+    manifest = run_single_seed(cfg=cfg, seed=100, run_dir=run_dir)
+    assert manifest["run_status"] == "completed"
+
+    _, eval_sum_rows = _read_csv(run_dir / EVAL_SUMMARY_FILENAME)
+    last_eval = eval_sum_rows[-1]
+    assert int(last_eval["eval_step"]) == cfg.training.total_timesteps
+
+    model, _ = CheckpointManager.load_checkpoint(
+        algo_cls=ALGORITHM_REGISTRY[algorithm],
+        checkpoint_dir=run_dir / "checkpoints" / "final",
+        device="cpu",
+    )
+    standalone_summary, _ = evaluate_policy_unshaped(
+        model=model,
+        env_config=cfg.environment,
+        eval_seeds=cfg.evaluation.eval_seeds,
+        eval_step=int(last_eval["eval_step"]),
+        experiment_id=cfg.experiment_id,
+        train_seed=100,
+        deterministic=cfg.evaluation.deterministic,
+    )
+    for metric in (
+        "mean_return_raw",
+        "collision_rate",
+        "offroad_rate",
+        "success_rate",
+        "step_weighted_mean_speed_mps",
+    ):
+        assert float(standalone_summary[metric]) == pytest.approx(
+            float(last_eval[metric]), abs=1e-12
+        )

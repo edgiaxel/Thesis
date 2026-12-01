@@ -1,0 +1,51 @@
+study_id: "E07_PPO_Original_HPO"
+experiment_id: "E07_PPO_Original_Optuna"
+stage: "main_hpo"
+environment_config_path: "configs/environments/highway_fast_v0.yaml"
+algorithm: "PPO"
+policy: "MlpPolicy"
+pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
+reward_overrides:
+  enabled: false
+output_root: "experiments/main/hpo"
+hpo:
+  n_trials: 20
+  sampler_seed: 42
+  pruner_n_startup_trials: 5
+  pruner_warmup_fraction: 0.40
+  objective_mode: "option_a_raw_return"
+  crash_penalty_beta: 0.0
+  trial_timesteps: 25000
+  eval_freq: 5000
+  n_envs: 4
+  use_subproc: true
+  device: "cpu"
+  train_seeds: [200]
+  val_eval_seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319]
+search_space:
+  learning_rate:
+    low: 5.0e-5
+    high: 1.0e-3
+    log: true
+  gamma: [0.90, 0.92, 0.95, 0.97, 0.99, 0.995]
+  n_steps: [128, 256, 512, 1024]
+  batch_size: [32, 64, 128, 256]
+  n_epochs: [4, 8, 10, 15]
+  gae_lambda:
+    low: 0.85
+    high: 0.99
+    log: false
+  clip_range:
+    low: 0.10
+    high: 0.30
+    log: false
+  ent_coef:
+    low: 1.0e-5
+    high: 0.05
+    log: true
+  vf_coef:
+    low: 0.25
+    high: 1.0
+    log: false
+  max_grad_norm: [0.5, 1.0]
+  net_arch: ["64x64", "128x128", "256x256"]

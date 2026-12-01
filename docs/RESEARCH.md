@@ -47,7 +47,7 @@ Existing empirical studies on `highway-env` reveal clear performance differences
 | Canonical PBRS preserves optimal policies asymptotically in stationary MDPs when $F = \gamma \Phi(s') - \Phi(s)$ and $\Phi(s_{\text{terminal}})=0$ (Ng et al., 1999; Grześ, 2017). | Whether a domain-informed driving state potential accelerates, leaves neutral, or harms finite-budget learning of DQN vs PPO inside `highway-env`. |
 | Tabular PBRS equates to $Q$-value initialization (Wiewiora, 2003), and deep DQN efficacy depends on potential bias/scale relative to $Q_{\text{init}}$ and external reward (Müller & Kudenko, 2025; Gupta et al., 2023). | Whether PBRS produces asymmetric effects between off-policy Q-learning (DQN) and on-policy clipped surrogate updates (PPO) under identical highway dynamics. |
 | Default DQN (`learning_starts=100`, `n_steps=1`) and PPO (`n_epochs=10`, `gamma=0.99`) in SB3 `2.9.2` differ from prior manual `highway-env` runs and library notes (`EXPERIMENT.md` §4). | Whether any apparent PBRS advantage or deficit under manually fixed hyperparameters shrinks, reverses, or magnifies once each algorithm-reward condition is independently tuned with Optuna on disjoint tuning seeds. |
-| `highway-v0` and `highway-fast-v0` differ in five structural parameters (`simulation_frequency`, `lanes_count`, `vehicles_count`, `duration`, `ego_spacing`; `EXPERIMENT.md` §2). | Which candidate environment provides valid behavioral dynamics and sufficient compute headroom for full factorial multi-seed runs and Optuna trials (requires Phase 1/2 pilot measurement). |
+| `highway-v0` and `highway-fast-v0` differ in five structural parameters (`simulation_frequency`, `lanes_count`, `vehicles_count`, `duration`, `ego_spacing`; `EXPERIMENT.md` §2). | **Resolved in Pilot P5 (2026-12-01):** `highway-fast-v0` runs `10.35x` (DQN) to `11.16x` (PPO) faster than `highway-v0` with active traffic interaction (`close_following_fraction = 0.346` DQN, `0.187` PPO) and fits `N = 10` inside schedule limits (`~21.2-23.9 h` vs `~228.6 h` 2-parallel); `highway-fast-v0` is frozen for Phase 5. |
 
 This thesis therefore investigates PBRS as an empirical hypothesis across both algorithm families and both hyperparameter protocols inside a single controlled `highway-env` + `stable-baselines3` experimental design, evaluating every condition strictly on unmodified original environment reward and driving safety metrics without assuming prior benefit.
 
@@ -63,11 +63,11 @@ A \(2 \times 2 \times 2\) factorial experimental design:
 | **Reward condition (`R`)** | Original unmodified environment reward | Original reward + stationary PBRS ($\Phi(s_{\text{terminal}})=0$) |
 | **Hyperparameter strategy (`H`)** | Manually tuned fixed configuration | Independent Optuna HPO (equal per-cell budget) |
 
-Eight experimental configurations (`E01`-`E08`, detailed in `EXPERIMENT.md` §1) arise once a single highway environment variant is chosen after pilot comparison.
+Eight experimental configurations (`E01`-`E08`, detailed in `EXPERIMENT.md` §1) execute on the locked **`highway-fast-v0`** environment selected during Pilot P5 (`2026-12-01`).
 
 ### Environment selection boundary
 
-`highway-v0` and `highway-fast-v0` remain candidates for pilot selection. Verified source inspection (`EXPERIMENT.md` §2) proves they differ across five structural parameters (`simulation_frequency`, `lanes_count`, `vehicles_count`, `duration`, `ego_spacing`), changing traffic density, lane options, and decision horizon alongside compute throughput. Pilot comparison selects one environment variant based on task suitability and compute feasibility; environment variant is never treated as a pure speed-only factor or fourth factorial dimension.
+Pilot P5 (`EXPERIMENT.md` §2.4) compared `highway-v0` and `highway-fast-v0` across `10,000` training steps (`n_envs = 4`, seeds `100` & `101`) alongside behavior and throughput audits. Verified source inspection proves the two variants differ across five structural parameters (`simulation_frequency`, `lanes_count`, `vehicles_count`, `duration`, `ego_spacing`), changing traffic density, lane options, and decision horizon alongside compute throughput (`10.35x`-`11.16x` speedup on `highway-fast-v0`). **`highway-fast-v0`** is frozen as the sole environment for `E01`-`E08` because `highway-v0` requires `~136-229 h` 2-parallel compute (exceeding the `2026-12-04 23:59 WIB` constraint); environment variant is never treated as a pure speed-only factor or fourth factorial dimension, and numerical equivalence across variants is explicitly disclaimed.
 
 ---
 
@@ -152,7 +152,7 @@ Fairness across `E01`-`E08` therefore rests on three structural controls (`RESEA
 
 #### Key working assumptions
 - **Markov sufficiency of observations for $\Phi(s)$:** Any candidate PBRS potential defined over ego speed, lane position, and lead-vehicle distance/headway must depend solely on current Markov transition state information observable cleanly via `highway-env` so $F(s,s') = \gamma\Phi(s') - \Phi(s)$ preserves Markovian potential semantics (`EXPERIMENT.md` §3).
-- **Consistent discounting:** $\gamma$ inside PBRS must match the RL learner's MDP discount factor $\gamma$ during both Fixed and Optuna conditions (requiring careful coupling in Phase 2/3 if $\gamma$ varies in Optuna search).
+- **Consistent discounting:** $\gamma$ inside PBRS must match the RL learner's MDP discount factor $\gamma$ during both Fixed (`gamma = 0.95`) and Optuna conditions (enforced programmatically in `src/utils/config.py`, `src/train.py`, and `src/hpo.py`).
 - **Equal environment-interaction budgeting:** All main runs compare DQN and PPO at equal environment interaction steps, recognizing explicitly that DQN performs many off-policy gradient updates over replayed transitions while PPO performs multiple minibatch epochs per on-policy rollout (`Ghasemi, 2025`; `Yildiz et al., 2026`).
 
 #### Bounded limitations
@@ -334,7 +334,7 @@ Three mathematical refinements govern practical deep RL deployment in this thesi
 2. **Static vs dynamic PBRS distinction:** When potentials stay fixed functions of Markov state $s$, the stationary formula $\gamma \Phi(s') - \Phi(s)$ applies directly; time-varying potentials require the extended time-indexed form $F(s, t, s', t') = \gamma \Phi(s', t') - \Phi(s, t)$ to avoid distorting policies (Devlin & Kudenko, 2012).
 3. **Deep Q-initialization mismatch and finite-budget limits:** Wiewiora (2003) proved PBRS is algebraically equivalent to initializing tabular action values at $Q_0(s,a) + \Phi(s)$. Extending this link to neural DQN, Müller and Kudenko (2025) showed untrained networks begin with nonzero $Q_{\text{init}}(s,a)$ outputs; when external step rewards $r_\infty$ and $(1 - \gamma)Q_{\text{init}}$ conflict in sign or magnitude with unshifted potentials, PBRS can impede early DQN exploration unless bias-shifted by $b$ or rescaled appropriately. Similarly, Gupta et al. (2023) proved finite update budgets, bootstrapping bias, or imperfect potentials ($\Phi \neq V^*$; Zou et al., 2019) can degrade empirical returns despite asymptotic policy invariance.
 
-*Status of candidate potential (`speed_headway_exp`):* Specified as a candidate mathematical proposal in [`EXPERIMENT.md` §3.2-3.4](EXPERIMENT.md#32-candidate-potential-specification-speed_headway_exp-proposed-candidate) (normalized `(5, 5)` observation extraction, Gaussian speed alignment + exponential headway clearance, clear-lane continuity fallback, bounded $[0, \alpha]$ range, $\gamma_{\text{shaping}} = \gamma_{\text{algo}}$, and `terminated` $\Phi=0$ vs `truncated` continuation); remains **unapproved** pending Axel's review (`EXPERIMENT.md` §10) and Phase 4 Pilot P3 verification.
+*Status of potential (`speed_headway_exp`):* Verified in Phase 3 unit tests (`tests/test_pbrs.py`) and Pilot P3 live diagnostics (`EXPERIMENT.md` §3.5: `max_additive_error <= 2.84e-14`, `terminated` $\Phi=0$ enforced `100%`, `truncated` continuation preserved, `4`-neighbor occlusion discrepancy `0.00028`-`0.00043`, shaping-to-env ratio `2.93%`-`4.44%`, and untrained DQN $Q_{\text{init}} = -0.0740$ vs $\Phi = 0.2778$); **frozen** (`alpha = 0.5`, `bias = 0.0`) for Phase 5.
 
 ### 7.9 Hyperparameters, manual tuning, and automated HPO
 
@@ -357,7 +357,7 @@ Optuna (Akiba et al., 2019) formalizes hyperparameter optimization around four c
 - **Action space (`DiscreteMetaAction`):** Five discrete tactical meta-actions (`{0: 'LANE_LEFT', 1: 'IDLE', 2: 'LANE_RIGHT', 3: 'FASTER', 4: 'SLOWER'}`).
 - **Original unmodified reward (`HighwayEnv._rewards` & `_reward`):** Computes `forward_speed = v * cos(psi)`, linearly maps `forward_speed` from `reward_speed_range = [20, 30]` clipped onto `[0, 1]`, computes `right_lane = l / max(L - 1, 1)` and `collision = I(crashed)`, sums configured weights ($w_{\text{col}} = -1, w_{\text{lane}} = 0.1, w_{\text{speed}} = 0.4$; `lane_change_reward = 0` is omitted in `_rewards()`), maps `[-1, 0.5]` onto `[0, 1]` under `normalize_reward=True`, and multiplies by `on_road_reward` $\in \{0, 1\}$.
 - **Termination vs truncation:** `_is_terminated()` triggers on `vehicle.crashed or (offroad_terminal and not on_road)`, whereas `_is_truncated()` triggers when episode `time >= duration`.
-- **Candidate configurations (`highway-v0` vs `highway-fast-v0`):** Identical observations, actions, and reward mappings, differing strictly in five parameters (`simulation_frequency` 15 vs 5 Hz, `lanes_count` 4 vs 3, `vehicles_count` 50 vs 20, `duration` 40 vs 30 s, `ego_spacing` 2.0 vs 1.5). Final choice stays open pending the Phase 1/2 pilot; real-world vehicle generalization is explicitly excluded (Berta et al., 2024; Dulac-Arnold et al., 2021).
+- **Selected environment (`highway-fast-v0` vs rejected `highway-v0`):** Identical observations, actions, and reward mappings, differing strictly in five parameters (`simulation_frequency` 5 vs 15 Hz, `lanes_count` 3 vs 4, `vehicles_count` 20 vs 50, `duration` 30 vs 40 s, `ego_spacing` 1.5 vs 2.0). Pilot P5 (`2026-12-01`) measured `10.35x` (DQN) and `11.16x` (PPO) speedup and locked **`highway-fast-v0`** for all Phase 5 runs; real-world vehicle generalization and cross-variant equivalence are explicitly excluded (Berta et al., 2024; Dulac-Arnold et al., 2021).
 
 ### 7.12 Evaluation, statistical inference, and reproducibility principles
 
@@ -401,6 +401,14 @@ To align the active experimental design with `docs/THESIS_GUIDE_2025.md` and `do
    - `2.2.10` Evaluasi Kinerja, Efisiensi Sampel, Stabilitas, dan Inferensi Statistik (plain-word description without `T_thresh`, `G_raw`, or `N` symbols).
    - `2.2.11` Penelitian Terkait (prose synthesis without comparison table), Kesenjangan Penelitian, dan 4 Hipotesis Kerja dua arah (using `X` notation).
 3. **2.3 Perangkat Lunak yang Digunakan:** Python `3.12.16`, Gymnasium `1.4.0` (`Kwiatkowski et al., 2025`), `highway-env 1.12.1` (`Leurent, 2018`), `stable-baselines3 2.9.2` (`Raffin et al., 2021`), dan `Optuna 5.1.0` (`Akiba et al., 2019`).
+
+### Planned Chapter III frozen-protocol outline (`BAB III METODE PENELITIAN`, post-Pilot P6)
+
+Following Phase 4 Pilots P1-P6 (`EXPERIMENT.md` §§2-10), Chapter III documents the exact frozen experimental protocol without post hoc edits:
+- **Selected simulation environment:** `highway-fast-v0` (`5 Hz` physics, `3` lanes, `20` IDM/MOBIL vehicles, `30 s` horizon, `ego_spacing = 1.5`), justified by Pilot P5 throughput (`10.35x` DQN / `11.16x` PPO vs `highway-v0`) and schedule feasibility before `2026-12-04`.
+- **Reward and PBRS specification:** Unmodified base reward vs stationary `speed_headway_exp` (`alpha = 0.5`, `bias = 0.0`, `w_speed = w_headway = 0.5`, `v* = 30.0 m/s`, `sigma_v = 5.0 m/s`, `d0 = 30.0 m`) with `gamma_shaping == gamma_algo` and `terminated` $\Phi=0$.
+- **Fixed vs Optuna HPO configurations:** Frozen manual `dqn_fixed.yaml` (`P2_DQN_T3`) and `ppo_fixed.yaml` (`P2_PPO_T2`) shared identically across Original/PBRS Fixed cells, contrasted against `4` independent Optuna `TPESampler(seed=42)` + `MedianPruner` studies (`20` trials x `25,000` steps, `K_val = 20` on `{300..319}`, unshaped Option A objective).
+- **Training, evaluation, and statistical protocol:** `T_train = 100,000` steps across `N = 10` held-out seeds `{1000..1009}` (Batch 1 `{1000..1004}`, Batch 2 `{1005..1009}`), `eval_freq = 10,000` (`K = 20` on `{5000..5019}`), `checkpoint_freq = 25,000`, standalone `K = 30` evaluation on `{5000..5029}`, `tau_R = 20.0` / `tau_c = 0.10` (`consecutive = 2`), and Holm-Bonferroni permutation/bootstrap + ART ANOVA inference. *(Exact Bab III/IV subbab titles remain open to thesis-advisor confirmation alongside `THESIS_GUIDE_2025.md`.)*
 
 ---
 

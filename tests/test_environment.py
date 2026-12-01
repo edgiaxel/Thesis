@@ -235,7 +235,7 @@ def test_deterministic_fixed_seed(cfg_path: Path, n_steps: int) -> None:
         env_c.close()
 
 
-def test_cli_architecture_imports_and_dry_run() -> None:
+def test_cli_architecture_imports_and_dry_run(tmp_path: Path) -> None:
     """Verify core package imports and zero-side-effect training dry-run."""
     for mod_name in (
         "src",
@@ -250,6 +250,9 @@ def test_cli_architecture_imports_and_dry_run() -> None:
     ):
         importlib.import_module(mod_name)
 
+    dry_out = tmp_path / "dry_run_out"
+    pilot_target = REPO_ROOT / "experiments" / "pilot" / "P1_DQN_Original_Pilot"
+    pilot_existed = pilot_target.exists()
     proc = subprocess.run(
         [
             sys.executable,
@@ -257,6 +260,8 @@ def test_cli_architecture_imports_and_dry_run() -> None:
             "src.train",
             "--config",
             "configs/experiments/pilot_template.yaml",
+            "--out-dir",
+            str(dry_out),
             "--dry-run",
         ],
         cwd=REPO_ROOT,
@@ -270,4 +275,5 @@ def test_cli_architecture_imports_and_dry_run() -> None:
     assert payload["experiment_id"] == "P1_DQN_Original_Pilot"
     assert payload["env_id"] == "highway-fast-v0"
     assert payload["pbrs_enabled"] is False
-    assert not (REPO_ROOT / "experiments").exists()
+    assert not dry_out.exists()
+    assert pilot_target.exists() == pilot_existed

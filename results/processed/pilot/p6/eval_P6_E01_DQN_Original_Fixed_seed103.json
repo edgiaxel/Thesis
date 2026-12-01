@@ -1,0 +1,14 @@
+{
+  "experiment_id": "P6_E01_DQN_Original_Fixed",
+  "seed": 103,
+  "eval_step": 4000,
+  "n_episodes": 10,
+  "mean_return_raw": 6.107153153592166,
+  "std_return_raw": 4.3817109261588625,
+  "collision_rate": 1.0,
+  "offroad_rate": 0.0,
+  "success_rate": 0.0,
+  "step_weighted_mean_speed_mps": 28.636336711814636,
+  "episode_mean_speed_mps": 28.16990021789129,
+  "mean_episode_length": 7.1
+}

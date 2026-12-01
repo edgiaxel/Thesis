@@ -1,0 +1,92 @@
+experiment_id: P1_DQN_Original_Default
+stage: pilot_p1
+environment:
+  env_id: highway-fast-v0
+  variant_status: candidate_pending_pilot_p5
+  render_mode: null
+  config_overrides: {}
+  expected_properties:
+    lanes_count: 3
+    vehicles_count: 20
+    duration: 30
+    simulation_frequency: 5
+    policy_frequency: 1
+    ego_spacing: 1.5
+    offscreen_rendering: true
+    offroad_terminal: false
+    normalize_reward: true
+    observation_shape:
+    - 5
+    - 5
+    action_count: 5
+    y_range:
+    - -12
+    - 12
+algorithm:
+  algorithm: DQN
+  policy: MlpPolicy
+  device: cpu
+  role: pilot_p1_sb3_2_9_2_default_baseline
+  hyperparameters:
+    learning_rate: 0.0001
+    buffer_size: 1000000
+    learning_starts: 100
+    batch_size: 32
+    tau: 1.0
+    gamma: 0.99
+    train_freq: 4
+    gradient_steps: 1
+    n_steps: 1
+    target_update_interval: 10000
+    exploration_fraction: 0.1
+    exploration_initial_eps: 1.0
+    exploration_final_eps: 0.05
+    max_grad_norm: 10.0
+    policy_kwargs: {}
+reward:
+  enabled: false
+  potential_name: speed_headway_exp
+  w_speed: 0.5
+  w_headway: 0.5
+  alpha: 0.5
+  v_target_mps: 30.0
+  sigma_v_mps: 5.0
+  d0_m: 30.0
+  bias: 0.0
+  lane_width_m: 4.0
+  perception_distance_m: 200.0
+  max_speed_mps: 40.0
+  speed_scale_mps: 80.0
+  gamma_shaping: null
+training:
+  seeds:
+  - 100
+  - 101
+  total_timesteps: 20000
+  n_envs: 1
+  use_subproc: false
+  eval_freq: 5000
+  checkpoint_freq: 10000
+  save_replay_buffer: false
+evaluation:
+  eval_seeds:
+  - 4000
+  - 4001
+  - 4002
+  - 4003
+  - 4004
+  - 4005
+  - 4006
+  - 4007
+  - 4008
+  - 4009
+  deterministic: true
+  use_unshaped_reward: true
+output_root: experiments/pilot
+source_paths:
+  experiment: /home/axel/Development/Thesis/configs/pilot/p1_dqn_default.yaml
+  environment: /home/axel/Development/Thesis/configs/environments/highway_fast_v0.yaml
+  algorithm: /home/axel/Development/Thesis/configs/algorithms/dqn_sb3_default.yaml
+  pbrs: /home/axel/Development/Thesis/configs/experiments/pbrs_speed_headway_exp.yaml
+hpo_study_id: null
+best_trial_id: null

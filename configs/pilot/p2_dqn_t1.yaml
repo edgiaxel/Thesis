@@ -1,0 +1,21 @@
+experiment_id: "P2_DQN_T1_ReplayTargetEps"
+stage: "pilot_p2"
+environment_config_path: "configs/environments/highway_fast_v0.yaml"
+algorithm_config_path: "configs/pilot/p2_dqn_t1_algo.yaml"
+algorithm_device: "cpu"
+pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
+reward_overrides:
+  enabled: false
+training:
+  seeds: [100, 101]
+  total_timesteps: 20000
+  n_envs: 4
+  use_subproc: true
+  eval_freq: 5000
+  checkpoint_freq: 20000
+  save_replay_buffer: false
+evaluation:
+  eval_seeds: [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009]
+  deterministic: true
+  use_unshaped_reward: true
+output_root: "experiments/pilot"

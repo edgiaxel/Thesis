@@ -1,0 +1,14 @@
+{
+  "timesteps": 20000,
+  "tag": "step_0020000",
+  "saved_at": "2026-12-01T01:45:15.621524+00:00",
+  "model_path": "/home/axel/Development/Thesis/experiments/pilot/P3_DQN_PBRS_Candidate/seed_100/checkpoints/step_0020000/model.zip",
+  "weights_and_optimizer_saved": true,
+  "replay_buffer_saved": false,
+  "replay_buffer_path": null,
+  "env_and_rng_state_saved": false,
+  "resumability_level": "continuation_weights_optimizer_only",
+  "model_num_timesteps": 20000,
+  "model_n_updates": 4749,
+  "extra": {}
+}

@@ -31,8 +31,11 @@ def set_global_seed(seed: int) -> None:
 
 
 def derive_env_seeds(base_seed: int, n_envs: int) -> list[int]:
-    """Derive deterministic per-worker seeds from a base training seed."""
+    """Derive disjoint per-worker seeds from a base training seed."""
     if n_envs < 1:
         raise ValueError(f"n_envs must be at least 1, got {n_envs}")
     base = int(base_seed)
-    return [base + idx for idx in range(n_envs)]
+    if n_envs == 1:
+        return [base]
+    # Scale base_seed so adjacent training seeds never share worker seeds.
+    return [base * 1000 + idx for idx in range(n_envs)]

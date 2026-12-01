@@ -1,0 +1,23 @@
+algorithm: DQN
+policy: MlpPolicy
+device: cpu
+role: optuna_best_P4_DQN_PBRS_HPO_trial_4
+hyperparameters:
+  learning_rate: 0.0008100923610860493
+  gamma: 0.995
+  buffer_size: 200000
+  learning_starts: 1000
+  batch_size: 256
+  tau: 1.0
+  train_freq: 4
+  gradient_steps: 4
+  n_steps: 1
+  target_update_interval: 10000
+  exploration_fraction: 0.2292811728083021
+  exploration_initial_eps: 1.0
+  exploration_final_eps: 0.05669115595690296
+  max_grad_norm: 10.0
+  policy_kwargs:
+    net_arch:
+    - 256
+    - 256

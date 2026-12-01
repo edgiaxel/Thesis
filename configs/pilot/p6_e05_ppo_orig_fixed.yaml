@@ -1,0 +1,21 @@
+experiment_id: "P6_E05_PPO_Original_Fixed"
+stage: "pilot_p6"
+environment_config_path: "configs/environments/highway_fast_v0.yaml"
+algorithm_config_path: "configs/algorithms/ppo_fixed.yaml"
+algorithm_device: "cpu"
+pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
+reward_overrides:
+  enabled: false
+training:
+  seeds: [103]
+  total_timesteps: 4000
+  n_envs: 4
+  use_subproc: true
+  eval_freq: 2000
+  checkpoint_freq: 2000
+  save_replay_buffer: false
+evaluation:
+  eval_seeds: [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009]
+  deterministic: true
+  use_unshaped_reward: true
+output_root: "experiments/pilot/p6"

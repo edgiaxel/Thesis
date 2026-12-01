@@ -1,0 +1,14 @@
+{
+  "timesteps": 10240,
+  "tag": "final",
+  "saved_at": "2026-12-01T02:30:34.222871+00:00",
+  "model_path": "/home/axel/Development/Thesis/experiments/pilot/P5_PPO_Original_HighwayFastV0/seed_101/checkpoints/final/model.zip",
+  "weights_and_optimizer_saved": true,
+  "replay_buffer_saved": false,
+  "replay_buffer_path": null,
+  "env_and_rng_state_saved": false,
+  "resumability_level": "continuation_weights_optimizer_only",
+  "model_num_timesteps": 10240,
+  "model_n_updates": 100,
+  "extra": {}
+}

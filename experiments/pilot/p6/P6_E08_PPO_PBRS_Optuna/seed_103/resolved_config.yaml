@@ -1,0 +1,91 @@
+experiment_id: P6_E08_PPO_PBRS_Optuna
+stage: pilot_p6
+environment:
+  env_id: highway-fast-v0
+  variant_status: candidate_pending_pilot_p5
+  render_mode: null
+  config_overrides: {}
+  expected_properties:
+    lanes_count: 3
+    vehicles_count: 20
+    duration: 30
+    simulation_frequency: 5
+    policy_frequency: 1
+    ego_spacing: 1.5
+    offscreen_rendering: true
+    offroad_terminal: false
+    normalize_reward: true
+    observation_shape:
+    - 5
+    - 5
+    action_count: 5
+    y_range:
+    - -12
+    - 12
+algorithm:
+  algorithm: PPO
+  policy: MlpPolicy
+  device: cpu
+  role: optuna_best_P4_PPO_PBRS_HPO_trial_0
+  hyperparameters:
+    learning_rate: 0.0001535528683888687
+    gamma: 0.9
+    n_steps: 128
+    batch_size: 32
+    n_epochs: 10
+    gae_lambda: 0.8907720796277259
+    clip_range: 0.22237057894447587
+    normalize_advantage: true
+    ent_coef: 3.280829084730047e-05
+    vf_coef: 0.4691084864014136
+    max_grad_norm: 1.0
+    policy_kwargs:
+      net_arch:
+      - 64
+      - 64
+reward:
+  enabled: true
+  potential_name: speed_headway_exp
+  w_speed: 0.5
+  w_headway: 0.5
+  alpha: 0.5
+  v_target_mps: 30.0
+  sigma_v_mps: 5.0
+  d0_m: 30.0
+  bias: 0.0
+  lane_width_m: 4.0
+  perception_distance_m: 200.0
+  max_speed_mps: 40.0
+  speed_scale_mps: 80.0
+  gamma_shaping: 0.9
+training:
+  seeds:
+  - 103
+  total_timesteps: 4000
+  n_envs: 4
+  use_subproc: true
+  eval_freq: 2000
+  checkpoint_freq: 2000
+  save_replay_buffer: false
+evaluation:
+  eval_seeds:
+  - 4000
+  - 4001
+  - 4002
+  - 4003
+  - 4004
+  - 4005
+  - 4006
+  - 4007
+  - 4008
+  - 4009
+  deterministic: true
+  use_unshaped_reward: true
+output_root: experiments/pilot/p6
+source_paths:
+  experiment: /home/axel/Development/Thesis/configs/pilot/p6_e08_ppo_pbrs_optuna.yaml
+  environment: /home/axel/Development/Thesis/configs/environments/highway_fast_v0.yaml
+  algorithm: /home/axel/Development/Thesis/experiments/pilot/hpo/P4_PPO_PBRS_HPO/best_algorithm_config.yaml
+  pbrs: /home/axel/Development/Thesis/configs/experiments/pbrs_speed_headway_exp.yaml
+hpo_study_id: P4_PPO_PBRS_HPO
+best_trial_id: 0

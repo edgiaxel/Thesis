@@ -1,0 +1,158 @@
+{
+  "experiment_id": "P2_DQN_T2_FastLRGamma90Net256",
+  "stage": "pilot_p2",
+  "seed": 102,
+  "run_status": "completed",
+  "started_at": "2026-12-01T01:30:49.239700+00:00",
+  "finished_at": "2026-12-01T01:35:38.217524+00:00",
+  "wall_clock_sec": 288.978,
+  "env_config": {
+    "observation": {
+      "type": "Kinematics"
+    },
+    "action": {
+      "type": "DiscreteMetaAction"
+    },
+    "simulation_frequency": 5,
+    "policy_frequency": 1,
+    "other_vehicles_type": "highway_env.vehicle.behavior.IDMVehicle",
+    "screen_width": 600,
+    "screen_height": 150,
+    "centering_position": [
+      0.3,
+      0.5
+    ],
+    "scaling": 5.5,
+    "show_trajectories": false,
+    "render_agent": true,
+    "offscreen_rendering": true,
+    "manual_control": false,
+    "real_time_rendering": false,
+    "neighbour_vehicles_connected_lanes": false,
+    "lanes_count": 3,
+    "vehicles_count": 20,
+    "controlled_vehicles": 1,
+    "initial_lane_id": null,
+    "duration": 30,
+    "ego_spacing": 1.5,
+    "vehicles_density": 1,
+    "collision_reward": -1,
+    "right_lane_reward": 0.1,
+    "high_speed_reward": 0.4,
+    "lane_change_reward": 0,
+    "reward_speed_range": [
+      20,
+      30
+    ],
+    "normalize_reward": true,
+    "offroad_terminal": false
+  },
+  "algo_params": {
+    "algorithm": "DQN",
+    "policy": "MlpPolicy",
+    "device": "cpu",
+    "hyperparameters": {
+      "learning_rate": 0.0005,
+      "buffer_size": 50000,
+      "learning_starts": 1000,
+      "batch_size": 64,
+      "tau": 1.0,
+      "gamma": 0.9,
+      "train_freq": 1,
+      "gradient_steps": 1,
+      "n_steps": 1,
+      "target_update_interval": 500,
+      "exploration_fraction": 0.3,
+      "exploration_initial_eps": 1.0,
+      "exploration_final_eps": 0.05,
+      "max_grad_norm": 10.0,
+      "policy_kwargs": {
+        "net_arch": [
+          256,
+          256
+        ]
+      }
+    }
+  },
+  "pbrs_config": {
+    "enabled": false,
+    "potential_name": "speed_headway_exp",
+    "w_speed": 0.5,
+    "w_headway": 0.5,
+    "alpha": 0.5,
+    "v_target_mps": 30.0,
+    "sigma_v_mps": 5.0,
+    "d0_m": 30.0,
+    "bias": 0.0,
+    "lane_width_m": 4.0,
+    "perception_distance_m": 200.0,
+    "max_speed_mps": 40.0,
+    "speed_scale_mps": 80.0,
+    "gamma_shaping": null
+  },
+  "gamma_algo": 0.9,
+  "gamma_shaping": null,
+  "hpo_study_id": null,
+  "best_trial_id": null,
+  "checkpoint_paths": [
+    "/home/axel/Development/Thesis/experiments/pilot/P2_DQN_T2_FastLRGamma90Net256/seed_102/checkpoints/step_0020000/model.zip",
+    "/home/axel/Development/Thesis/experiments/pilot/P2_DQN_T2_FastLRGamma90Net256/seed_102/checkpoints/final/model.zip"
+  ],
+  "system": {
+    "os_pretty_name": "Ubuntu 26.04.1 LTS",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "python_version": "3.12.16",
+    "cpu_model": "AMD Ryzen 3 3100 4-Core Processor",
+    "cpu_logical_cores": 8,
+    "ram_total_gib": 31.26,
+    "cuda_available": true,
+    "torch_cuda_version": "13.2",
+    "cudnn_version": 92600,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050",
+        "total_memory_gib": 5.67,
+        "compute_capability": "8.6"
+      }
+    ],
+    "packages": {
+      "torch": "2.15.0",
+      "stable-baselines3": "2.9.2",
+      "gymnasium": "1.4.0",
+      "highway-env": "1.12.1",
+      "optuna": "5.1.0",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.4",
+      "tensorboard": "2.21.0",
+      "tqdm": "4.70.1",
+      "psutil": "7.2.2",
+      "pytest": "9.2.0"
+    },
+    "git": {
+      "commit_sha": "dd4a64b6287dd739efa1f0c30d5c800fba518c25",
+      "dirty": true
+    }
+  },
+  "notes": "",
+  "run_id": "P2_DQN_T2_FastLRGamma90Net256_seed102_a01_20261201T013049Z_2870aedb",
+  "attempt_index": 1,
+  "config_sha256": "dffacacf498fd62d758f3fcbbc20f953f580f3d6c2d38aed04e6fb2a21046217",
+  "resumed_from": null,
+  "restarted_from": null,
+  "attempt_history": [],
+  "raw_artifacts": [
+    "resolved_config.yaml",
+    "run_metadata.json",
+    "train_episodes.csv",
+    "eval_episodes.csv",
+    "eval_summary.csv",
+    "checkpoints",
+    "monitor",
+    "tb"
+  ]
+}
