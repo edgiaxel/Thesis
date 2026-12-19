@@ -172,12 +172,26 @@ def test_audit_pbrs_live_rollout_and_q_init() -> None:
 def test_hpo_validation_guards(tmp_path: Path) -> None:
     """Reject held-out seed overlap, PBRS parameters in search space, and short warmup."""
     bad_train = _write_hpo_yaml(tmp_path / "bad_train.yaml", "DQN", False, train_seeds=[1000])
-    with pytest.raises(ValueError, match="main_test_target_n10"):
+    with pytest.raises(ValueError, match="main_test_target_n20"):
         load_hpo_config(bad_train)
+
+    bad_train_b3 = _write_hpo_yaml(tmp_path / "bad_train_b3.yaml", "DQN", False, train_seeds=[1015])
+    with pytest.raises(ValueError, match="main_test_target_n20"):
+        load_hpo_config(bad_train_b3)
 
     bad_eval = _write_hpo_yaml(tmp_path / "bad_eval.yaml", "DQN", False, val_eval_seeds=[5000])
     with pytest.raises(ValueError, match="main_eval"):
         load_hpo_config(bad_eval)
+
+    bad_final_eval = _write_hpo_yaml(tmp_path / "bad_final_eval.yaml", "DQN", False, val_eval_seeds=[6000])
+    with pytest.raises(ValueError, match="main_eval"):
+        load_hpo_config(bad_final_eval)
+
+    bad_self = _write_hpo_yaml(
+        tmp_path / "bad_self.yaml", "DQN", False, train_seeds=[300], val_eval_seeds=[300, 301]
+    )
+    with pytest.raises(ValueError, match="val_eval_seeds"):
+        load_hpo_config(bad_self)
 
     bad_warmup = _write_hpo_yaml(tmp_path / "bad_warmup.yaml", "PPO", False, warmup_fraction=0.25)
     with pytest.raises(ValueError, match="pruner_warmup_fraction"):
@@ -203,7 +217,7 @@ def test_hpo_hyperparameter_constraints() -> None:
             trial_timesteps=20000,
         )
         assert dqn_hp["batch_size"] <= dqn_hp["learning_starts"] <= dqn_hp["buffer_size"]
-        assert dqn_hp["gradient_steps"] == 4
+        assert dqn_hp["gradient_steps"] == 1
         study.tell(dqn_trial, 1.0)
 
         ppo_trial = study.ask()
@@ -253,5 +267,64 @@ def test_hpo_smoke_study_end_to_end(
 
     loaded_algo = load_algorithm_config(study_dir / "best_algorithm_config.yaml")
     assert loaded_algo.algorithm == algorithm
+    assert loaded_algo.hpo_study_id == hpo_cfg.study_id
+    assert loaded_algo.best_trial_id == result["best_trial_id"]
     best_json = json.loads((study_dir / "best_trial.json").read_text(encoding="utf-8"))
     assert best_json["best_trial_id"] is not None
+
+
+def test_main_hpo_configs_match_pass3_protocol() -> None:
+    """All four main HPO YAML configs enforce Pass 3 seed, warmup, and search-space bounds."""
+    for rel in (
+        "configs/main/hpo_e03_dqn_orig.yaml",
+        "configs/main/hpo_e04_dqn_pbrs.yaml",
+        "configs/main/hpo_e07_ppo_orig.yaml",
+        "configs/main/hpo_e08_ppo_pbrs.yaml",
+    ):
+        cfg = load_hpo_config(REPO_ROOT / rel)
+        assert cfg.hpo.n_trials == 30
+        assert cfg.hpo.pruner_n_startup_trials == 10
+        assert cfg.hpo.pruner_warmup_fraction == pytest.approx(0.60)
+        assert cfg.hpo.train_seeds == [200, 201]
+        assert cfg.hpo.val_eval_seeds == list(range(300, 320))
+        if cfg.algorithm == "DQN":
+            assert cfg.search_space["train_freq"] == [1, 2, 4]
+            assert cfg.search_space["buffer_size"] == [10000, 20000, 50000]
+        else:
+            assert float(cfg.search_space["ent_coef"]["low"]) == pytest.approx(1e-3)
+
+
+def test_multi_seed_hpo_skips_secondary_periodic_eval_and_accumulates_resume_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Secondary HPO seed skips intermediate callback eval and resumed studies sum prior duration."""
+    import src.hpo as hpo_mod
+
+    eval_calls: list[tuple[int, int]] = []
+    orig_eval = hpo_mod.evaluate_policy_unshaped
+
+    def _spy_eval(*args: Any, **kwargs: Any) -> Any:
+        eval_calls.append((int(kwargs["train_seed"]), int(kwargs["eval_step"])))
+        return orig_eval(*args, **kwargs)
+
+    monkeypatch.setattr(hpo_mod, "evaluate_policy_unshaped", _spy_eval)
+    cfg_path = _write_hpo_yaml(
+        tmp_path / "ppo_2seed.yaml",
+        "PPO",
+        False,
+        train_seeds=[200, 201],
+        val_eval_seeds=[300],
+    )
+    hpo_cfg = load_hpo_config(cfg_path)
+    out_root = tmp_path / "out_2seed"
+
+    res_1 = run_hpo_study(hpo_cfg, n_trials_override=1, out_dir_override=out_root)
+    assert res_1["n_trials_total"] == 1
+    assert res_1["n_trials_complete"] == 1
+    # Trial 0 with total=64, eval_freq=32: seed 200 evaluates step=32 and step=64; seed 201 skips 32 and only evaluates step=64.
+    assert len(eval_calls) == 3
+
+    res_2 = run_hpo_study(hpo_cfg, n_trials_override=2, out_dir_override=out_root)
+    assert res_2["n_trials_total"] == 2
+    assert res_2["n_trials_complete"] == 2
+    assert res_2["hpo_wall_clock_sec"] >= res_2["session_wall_clock_sec"]

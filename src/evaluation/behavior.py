@@ -217,7 +217,11 @@ def main(argv: list[str] | None = None) -> int:
             load_replay_buffer=False,
             device=exp_cfg.algorithm.device,
         )
-        eval_seeds = args.eval_seeds or exp_cfg.evaluation.eval_seeds
+        eval_seeds = (
+            args.eval_seeds
+            or exp_cfg.evaluation.final_eval_seeds
+            or exp_cfg.evaluation.eval_seeds
+        )
         report = evaluate_driving_behavior(
             model=model,
             env_config=exp_cfg.environment,

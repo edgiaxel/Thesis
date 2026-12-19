@@ -3,6 +3,8 @@
 from src.evaluation.analysis import (
     aggregate_experiment_runs,
     bootstrap_ci,
+    bootstrap_contrast_ci,
+    bootstrap_did_ci,
     cliffs_delta,
     compute_auc_return,
     compute_iqm,
@@ -18,6 +20,8 @@ from src.evaluation.evaluator import evaluate_policy_unshaped
 __all__ = [
     "aggregate_experiment_runs",
     "bootstrap_ci",
+    "bootstrap_contrast_ci",
+    "bootstrap_did_ci",
     "cliffs_delta",
     "compute_auc_return",
     "compute_iqm",

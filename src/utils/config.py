@@ -65,6 +65,8 @@ class AlgorithmConfig:
     device: str = "auto"
     role: str = ""
     hyperparameters: dict[str, Any] = field(default_factory=dict)
+    hpo_study_id: str | None = None
+    best_trial_id: int | None = None
 
 
 @dataclass
@@ -85,6 +87,7 @@ class EvaluationConfig:
     """Unshaped deterministic evaluation specification."""
 
     eval_seeds: list[int]
+    final_eval_seeds: list[int] | None = None
     deterministic: bool = True
     use_unshaped_reward: bool = True
 
@@ -196,6 +199,16 @@ def validate_experiment_config(cfg: ExperimentConfig) -> ExperimentConfig:
         raise ValueError("training.seeds must contain at least one seed")
     if not cfg.evaluation.eval_seeds:
         raise ValueError("evaluation.eval_seeds must contain at least one seed")
+    if cfg.evaluation.final_eval_seeds is not None:
+        if not cfg.evaluation.final_eval_seeds:
+            raise ValueError("evaluation.final_eval_seeds must not be empty when specified")
+        overlap = set(int(s) for s in cfg.evaluation.eval_seeds) & set(
+            int(s) for s in cfg.evaluation.final_eval_seeds
+        )
+        if overlap:
+            raise ValueError(
+                f"evaluation.eval_seeds overlaps evaluation.final_eval_seeds: {sorted(overlap)}"
+            )
     return cfg
 
 
@@ -221,6 +234,8 @@ def load_algorithm_config(path: str | Path) -> AlgorithmConfig:
         device=str(raw.get("device", "auto")),
         role=str(raw.get("role", "")),
         hyperparameters=dict(raw.get("hyperparameters") or {}),
+        hpo_study_id=None if raw.get("hpo_study_id") is None else str(raw["hpo_study_id"]),
+        best_trial_id=None if raw.get("best_trial_id") is None else int(raw["best_trial_id"]),
     )
     return validate_algorithm_config(cfg)
 
@@ -294,10 +309,24 @@ def load_experiment_config(path: str | Path) -> ExperimentConfig:
     )
 
     eval_raw = dict(raw["evaluation"])
+    raw_final_eval = eval_raw.get("final_eval_seeds")
     eval_cfg = EvaluationConfig(
         eval_seeds=[int(s) for s in eval_raw["eval_seeds"]],
+        final_eval_seeds=(
+            None if raw_final_eval is None else [int(s) for s in raw_final_eval]
+        ),
         deterministic=bool(eval_raw.get("deterministic", True)),
         use_unshaped_reward=bool(eval_raw.get("use_unshaped_reward", True)),
+    )
+    hpo_study_id = (
+        str(raw["hpo_study_id"])
+        if raw.get("hpo_study_id") is not None
+        else algo_cfg.hpo_study_id
+    )
+    best_trial_id = (
+        int(raw["best_trial_id"])
+        if raw.get("best_trial_id") is not None
+        else algo_cfg.best_trial_id
     )
 
     cfg = ExperimentConfig(
@@ -315,8 +344,8 @@ def load_experiment_config(path: str | Path) -> ExperimentConfig:
             "algorithm": str(algo_path),
             "pbrs": str(pbrs_path) if pbrs_path is not None else "",
         },
-        hpo_study_id=None if raw.get("hpo_study_id") is None else str(raw["hpo_study_id"]),
-        best_trial_id=None if raw.get("best_trial_id") is None else int(raw["best_trial_id"]),
+        hpo_study_id=hpo_study_id,
+        best_trial_id=best_trial_id,
     )
     return validate_experiment_config(cfg)
 
@@ -373,8 +402,9 @@ def load_experiment_matrix(path: str | Path | None = None) -> dict[str, Any]:
         "optuna_train",
         "optuna_eval",
         "pilot_eval",
-        "main_test_target_n10",
-        "main_eval",
+        "main_test_target_n20",
+        "main_eval_periodic",
+        "main_eval_final",
     )
     seen: dict[int, str] = {}
     for group_name in disjoint_groups:
@@ -389,5 +419,9 @@ def load_experiment_matrix(path: str | Path | None = None) -> dict[str, Any]:
         set(SEED_PARTITIONS["main_test_target_n10"])
     ):
         raise ValueError("main_test_min_n5 must be a subset of main_test_target_n10")
+    if not set(SEED_PARTITIONS["main_test_target_n10"]).issubset(
+        set(SEED_PARTITIONS["main_test_target_n20"])
+    ):
+        raise ValueError("main_test_target_n10 must be a subset of main_test_target_n20")
 
     return raw

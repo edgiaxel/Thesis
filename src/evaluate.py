@@ -25,6 +25,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--checkpoint", type=Path, required=True, help="Checkpoint dir or model.zip.")
     parser.add_argument("--train-seed", type=int, default=0, help="Training seed label for logs.")
     parser.add_argument("--eval-step", type=int, default=0, help="Training step label for logs.")
+    parser.add_argument(
+        "--seed-set",
+        choices=("final", "periodic"),
+        default="final",
+        help="Evaluation seed partition ('final' uses evaluation.final_eval_seeds when configured).",
+    )
     parser.add_argument("--out-dir", type=Path, default=None, help="Directory to write CSV outputs.")
     args = parser.parse_args(argv)
 
@@ -38,10 +44,14 @@ def main(argv: list[str] | None = None) -> int:
         device=cfg.algorithm.device,
     )
     eval_step = int(args.eval_step or meta.get("timesteps", 0))
+    if args.seed_set == "final" and cfg.evaluation.final_eval_seeds:
+        eval_seeds = cfg.evaluation.final_eval_seeds
+    else:
+        eval_seeds = cfg.evaluation.eval_seeds
     summary, episode_rows = evaluate_policy_unshaped(
         model=model,
         env_config=cfg.environment,
-        eval_seeds=cfg.evaluation.eval_seeds,
+        eval_seeds=eval_seeds,
         eval_step=eval_step,
         experiment_id=cfg.experiment_id,
         train_seed=int(args.train_seed),

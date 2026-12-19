@@ -2,10 +2,9 @@
 
 Research project investigating the effect of Potential-Based Reward Shaping (PBRS) on DQN and PPO in a highway-driving reinforcement-learning environment, including the contribution of hyperparameter optimization.
 
-> **Project status:** Phases 0 to 4 completed on RTX 3050 home PC (`2026-12-01`, `47/47` pytest tests passing); `highway-fast-v0`, Fixed DQN/PPO configs, `speed_headway_exp` PBRS, Optuna `20 x 25k` budget, and `N = 10` / `T_train = 100k` Phase 5 configs frozen post-Pilot P6; Phase 6 Chapters I-II drafted (`docs/DRAFT_REPORT.{md,docx,pdf}`). Ready for Phase 5 Stage 5.1 commit/tag and main runs `E01`-`E08`.
+> **Project status:** Phases 0 to 4 completed (`2026-12-01`), post-submission **Passes 1-3, revised Passes 5-6** (`2026-12-07`), live **`53/53` pytest pass** (`2026-12-07`), and interim Pass 1-3 `DRAFT_REPORT.{md,docx,pdf}` sync completed, with Pass 4 minimum `pilot_v2/` desktop reruns (`R4-01`/`R4-02`/optional `R4-03`) queued on the Ubuntu RTX 3050 PC before Phase 5 Stage 5.1 freeze. Enacted **Option B** scope (`highway-fast-v0`, Fixed DQN/PPO configs, `speed_headway_exp` PBRS, `30 x 25k x 2`-seed Optuna `[200, 201]`, `60%` warmup `15k`, DQN `gradient_steps = 1`, PPO `ent_coef >= 1e-3`, `20` test seeds `{1000..1019}` across 4 batches, `T_train = 100k`, disjoint `final_eval_seeds = {6000..6029}`, `tau_R = 23.0`, per-seed IQM/bootstrap CI `seed = 42` & DiD comparisons); Canva Chapter III outline with AI prompt (`docs/PRESENTATION_OUTLINE.md`) and 3-track offline HTML defense trainer (`docs/thesis_defense_trainer.html`) ready for the `8 December 2026` online methodology presentation ahead of Phase 5 execution and ~March 2027 final thesis defense.
 > **Researcher:** Axel  
-> **Submission deadline currently stated:** 4 December 2026, 23:59 WIB  
-> **Important:** The deadline is a project constraint, not evidence that all experiments can be completed by then.
+> **Schedule milestones:** UAS submitted `4 December 2026`; online Chapter III methodology defense `8 December 2026`; full experiment execution and final thesis defense targeted around March 2027.
 
 ## Research focus
 
@@ -51,9 +50,12 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 │   ├── EXPERIMENT.md                     # Authoritative E01-E08 matrix & verified env/SB3 specs
 │   ├── ALGORITHMS.md                     # Reference background document
 │   ├── AUTHOR_WRITING_STYLE.md           # Authoritative manuscript voice guide
-│   ├── DRAFT_REPORT.md                   # Active revised thesis manuscript draft (Chapters I-II, simplified high-level prose)
+│   ├── DRAFT_REPORT.md                   # Active revised thesis manuscript draft (Chapters I-III complete)
 │   ├── DRAFT_REPORT.docx                 # Generated DOCX matching original template & margins
 │   ├── DRAFT_REPORT.pdf                  # Generated A4 PDF from DRAFT_REPORT.docx
+│   ├── PRESENTATION_OUTLINE.md           # Pass 5 Canva 14-slide outline, B1-B2, 20-item Q&A & Canva AI Prompt
+│   ├── thesis_defense_trainer.html       # Pass 6 3-track offline HTML trainer (14x6 slide interruptions, 27-cat bank)
+│   ├── figures/                          # Chapter III PNGs (two-branch workflow, raw highway-fast capture, PBRS loop)
 │   ├── DRAFT_REPORT_ORIGINAL.md          # Preserved historical draft (not authoritative)
 │   ├── HIGHWAY_ENV.md                    # Reference background (superseded on minor 1.12.1 defaults)
 │   ├── HYPERPARAMETER.md                 # Reference background (superseded on SB3 2.9.2 DQN defaults)
@@ -80,7 +82,7 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 │   ├── algorithms/                       # SB3 DQN and PPO factory
 │   ├── rewards/                          # Stationary episodic PBRS wrapper and P3 diagnostics CLI
 │   ├── evaluation/                       # Unshaped evaluator, driving behavior inspector, and stats helpers
-│   ├── utils/                            # Config, seeding, metadata, CSV schemas, checkpoints, draft export
+│   ├── utils/                            # Config, seeding, metadata, CSV schemas, checkpoints, draft export, diagram gen
 │   ├── hpo.py                            # Optuna study runner and pruning CLI
 │   ├── train.py                          # Training and dry-run CLI entry point
 │   ├── evaluate.py                       # Standalone unshaped evaluation CLI entry point
@@ -99,7 +101,7 @@ The environment comparison (Highway-v0 versus Highway-fast-v0) is a **pilot sele
 
 All `experiments/pilot/` and `results/processed/pilot/` outputs are now populated; `experiments/main/` and `results/processed/main/` are created when Phase 5 starts.
 
-## Environment setup (PC and laptop)
+## Environment setup
 
 Recreate the Python `3.12` virtual environment on each machine from the repository dependency files; never copy `.venv/` between machines:
 
@@ -113,7 +115,7 @@ For clean high-level installs without host-specific lock pins, `.venv/bin/pip in
 
 ## Run commands (Phase 4 verified)
 
-Verify candidate environments (`highway-v0` and `highway-fast-v0`) and run the full 47-test verification suite:
+Verify candidate environments (`highway-v0` and `highway-fast-v0`) and run the full 53-test verification suite:
 
 ```bash
 .venv/bin/python -m src.environments.verify

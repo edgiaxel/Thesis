@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import struct
 import subprocess
 import tempfile
 import zipfile
@@ -17,6 +18,9 @@ R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
 CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
 XML_NS = "http://www.w3.org/XML/1998/namespace"
+WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+PIC_NS = "http://schemas.openxmlformats.org/drawingml/2006/picture"
 
 NAMESPACES = {
     "w": W_NS,
@@ -61,6 +65,9 @@ LATEX_SYMBOLS: dict[str, str] = {
     r"\psi": "ψ",
     r"\sigma": "σ",
     r"\alpha": "α",
+    r"\Delta": "Δ",
+    r"\tau": "τ",
+    r"\mu": "μ",
     r"\sum": "∑",
     r"\prod": "∏",
     r"\argmax": "arg max",
@@ -70,6 +77,9 @@ LATEX_SYMBOLS: dict[str, str] = {
     r"\sim": "~",
     r"\in": "∈",
     r"\notin": "∉",
+    r"\land": "∧",
+    r"\emptyset": "∅",
+    r"\sqrt": "√",
     r"\rightarrow": "→",
     r"\to": "→",
     r"\le": "≤",
@@ -233,6 +243,19 @@ def _append_math_runs(
                 "old",
                 "raw",
                 "thresh",
+                "speed",
+                "headway",
+                "front",
+                "ego",
+                "lane",
+                "orig",
+                "target",
+                "bias",
+                "jika",
+                "lainnya",
+                "PBRS",
+                "Fixed",
+                "Optuna",
                 "DQN",
                 "PPO",
                 "CLIP",
@@ -372,14 +395,78 @@ def _append_tab(p: ET.Element, *, bold: bool = False, size_half_pt: int = 20) ->
     ET.SubElement(run, _w("tab"))
 
 
-def _build_table(rows: list[list[str]]) -> ET.Element:
+def _build_table(
+    rows: list[list[str]],
+    col_aligns: list[str] | None = None,
+) -> ET.Element:
     tbl = ET.Element(_w("tbl"))
     n_cols = len(rows[0])
-    # Give wide text/description columns extra room.
-    if n_cols == 3:
-        weights = [1.4, 3.0, 2.2]
+    # Give wide text/description and identifier columns extra room.
+    head_first = rows[0][0].strip() if rows and rows[0] else ""
+    head_second = rows[0][1].strip() if rows and len(rows[0]) > 1 else ""
+    if n_cols == 2:
+        if head_first == "Algoritma":
+            weights = [1.0, 4.0]
+        elif head_first == "Pengaturan":
+            weights = [1.85, 3.15]
+        elif head_first.startswith("Pemeriksaan"):
+            weights = [2.30, 2.70]
+        else:
+            weights = [1.85, 3.15]
+    elif n_cols == 3:
+        if head_first == "Kategori":
+            weights = [1.95, 1.85, 1.20]
+        elif head_first == "Kategori Variabel":
+            weights = [1.30, 1.65, 3.65]
+        elif head_first == "Parameter" and head_second == "Nilai":
+            weights = [1.30, 1.05, 3.65]
+        elif head_first == "Parameter" and head_second == "Tipe Pencarian":
+            weights = [1.65, 1.25, 2.50]
+        elif head_first == "Parameter":
+            weights = [1.95, 1.75, 1.75]
+        elif head_first == "Algoritma":
+            weights = [0.95, 1.85, 3.20]
+        elif head_first == "Tahap":
+            weights = [2.35, 1.55, 0.90]
+        elif head_first == "Simbol":
+            weights = [1.45, 1.55, 3.50]
+        else:
+            weights = [1.5, 2.7, 2.2]
+    elif n_cols == 4:
+        if head_first == "ID":
+            weights = [0.75, 1.20, 1.65, 2.00]
+        elif head_first == "Parameter" and head_second == "`highway-v0`":
+            weights = [1.90, 1.00, 1.05, 2.65]
+        elif head_first == "Parameter":
+            weights = [1.95, 1.15, 1.15, 1.15]
+        elif head_first == "Kategori":
+            weights = [1.20, 1.45, 1.70, 2.65]
+        else:
+            weights = [1.45, 1.55, 1.55, 1.85]
+    elif n_cols == 5:
+        if head_first == "Kebijakan":
+            weights = [1.50, 1.45, 1.10, 1.25, 1.30]
+        elif head_first == "Algoritma":
+            weights = [0.85, 1.40, 1.10, 1.15, 1.50]
+        elif head_first == "Varian Lingkungan":
+            weights = [1.45, 0.95, 1.20, 1.15, 1.25]
+        elif head_first == "Kandidat":
+            weights = [1.20, 1.15, 1.25, 1.35, 1.45]
+        elif head_first == "Studi":
+            weights = [1.55, 1.45, 1.35, 1.10, 1.15]
+        else:
+            weights = [1.15, 1.55, 1.20, 1.20, 1.50]
     elif n_cols == 6:
-        weights = [1.6, 1.3, 1.4, 1.5, 1.3, 2.1]
+        if head_first == "Kebijakan":
+            weights = [1.30, 1.35, 1.05, 0.90, 0.95, 1.00]
+        elif head_first == "Kandidat":
+            weights = [1.10, 1.00, 0.95, 1.15, 1.20, 1.15]
+        elif head_first == "Studi":
+            weights = [1.55, 0.90, 0.90, 1.10, 1.10, 1.15]
+        else:
+            weights = [1.6, 1.3, 1.4, 1.5, 1.3, 2.1]
+    elif n_cols == 7:
+        weights = [1.55, 0.85, 1.00, 1.08, 0.85, 0.98, 0.78]
     else:
         weights = [1.0] * n_cols
     total_w = sum(weights)
@@ -394,18 +481,12 @@ def _build_table(rows: list[list[str]]) -> ET.Element:
     tbl_jc.set(_w("val"), "left")
 
     borders = ET.SubElement(tbl_pr, _w("tblBorders"))
-    for edge in ("top", "bottom", "insideH"):
-        b_el = ET.SubElement(borders, _w(edge))
-        b_el.set(_w("val"), "single")
-        b_el.set(_w("sz"), "6" if edge in ("top", "bottom") else "4")
-        b_el.set(_w("space"), "0")
-        b_el.set(_w("color"), "444444" if edge in ("top", "bottom") else "BFBFBF")
-    for edge in ("left", "right", "insideV"):
+    for edge in ("top", "bottom", "left", "right", "insideH", "insideV"):
         b_el = ET.SubElement(borders, _w(edge))
         b_el.set(_w("val"), "single")
         b_el.set(_w("sz"), "4")
         b_el.set(_w("space"), "0")
-        b_el.set(_w("color"), "BFBFBF")
+        b_el.set(_w("color"), "000000")
 
     cell_mar = ET.SubElement(tbl_pr, _w("tblCellMar"))
     for side, val in (("top", "60"), ("bottom", "60"), ("left", "90"), ("right", "90")):
@@ -417,6 +498,9 @@ def _build_table(rows: list[list[str]]) -> ET.Element:
     for cw in col_widths:
         gc = ET.SubElement(tbl_grid, _w("gridCol"))
         gc.set(_w("w"), str(cw))
+
+    merge_first_col = n_cols == 3 and head_first == "Kategori"
+    prev_cat: str | None = None
 
     for r_idx, row_cells in enumerate(rows):
         tr = ET.SubElement(tbl, _w("tr"))
@@ -430,26 +514,93 @@ def _build_table(rows: list[list[str]]) -> ET.Element:
             tc_w = ET.SubElement(tc_pr, _w("tcW"))
             tc_w.set(_w("w"), str(col_widths[c_idx]))
             tc_w.set(_w("type"), "dxa")
-            if r_idx == 0:
-                shd = ET.SubElement(tc_pr, _w("shd"))
-                shd.set(_w("val"), "clear")
-                shd.set(_w("color"), "auto")
-                shd.set(_w("fill"), "EFEFEF")
+
+            text_val = cell_text.strip()
+            if merge_first_col and r_idx > 0 and c_idx == 0:
+                vm = ET.SubElement(tc_pr, _w("vMerge"))
+                if text_val and text_val == prev_cat:
+                    text_val = ""
+                else:
+                    vm.set(_w("val"), "restart")
+                    prev_cat = text_val
+
+            cell_align = (
+                col_aligns[c_idx]
+                if col_aligns and c_idx < len(col_aligns) and r_idx > 0
+                else "left"
+            )
             p = _make_paragraph(
-                align="left",
+                align=cell_align,
                 line_spacing=240,
                 before=0,
                 after=0,
                 left_ind=None,
                 first_line=None,
             )
-            _append_formatted_runs(
-                p,
-                cell_text.strip(),
-                bold=(r_idx == 0),
-                size_half_pt=18,
-            )
+            if text_val:
+                _append_formatted_runs(
+                    p,
+                    text_val,
+                    bold=(r_idx == 0),
+                    size_half_pt=18,
+                )
             tc.append(p)
+    return tbl
+
+
+def _build_code_block(code_lines: list[str]) -> ET.Element:
+    """Render a fenced Markdown pseudocode block inside a bordered shaded box."""
+    tbl = ET.Element(_w("tbl"))
+    tbl_pr = ET.SubElement(tbl, _w("tblPr"))
+    tbl_w = ET.SubElement(tbl_pr, _w("tblW"))
+    tbl_w.set(_w("w"), str(PRINTABLE_WIDTH_TWIPS))
+    tbl_w.set(_w("type"), "dxa")
+    tbl_jc = ET.SubElement(tbl_pr, _w("jc"))
+    tbl_jc.set(_w("val"), "left")
+
+    borders = ET.SubElement(tbl_pr, _w("tblBorders"))
+    for edge in ("top", "bottom", "left", "right"):
+        b_el = ET.SubElement(borders, _w(edge))
+        b_el.set(_w("val"), "single")
+        b_el.set(_w("sz"), "6")
+        b_el.set(_w("space"), "0")
+        b_el.set(_w("color"), "CCCCCC")
+
+    cell_mar = ET.SubElement(tbl_pr, _w("tblCellMar"))
+    for side, val in (("top", "90"), ("bottom", "90"), ("left", "140"), ("right", "140")):
+        s_el = ET.SubElement(cell_mar, _w(side))
+        s_el.set(_w("w"), val)
+        s_el.set(_w("type"), "dxa")
+
+    tbl_grid = ET.SubElement(tbl, _w("tblGrid"))
+    gc = ET.SubElement(tbl_grid, _w("gridCol"))
+    gc.set(_w("w"), str(PRINTABLE_WIDTH_TWIPS))
+
+    tr = ET.SubElement(tbl, _w("tr"))
+    tr_pr = ET.SubElement(tr, _w("trPr"))
+    ET.SubElement(tr_pr, _w("cantSplit"))
+    tc = ET.SubElement(tr, _w("tc"))
+    tc_pr = ET.SubElement(tc, _w("tcPr"))
+    tc_w = ET.SubElement(tc_pr, _w("tcW"))
+    tc_w.set(_w("w"), str(PRINTABLE_WIDTH_TWIPS))
+    tc_w.set(_w("type"), "dxa")
+    shd = ET.SubElement(tc_pr, _w("shd"))
+    shd.set(_w("val"), "clear")
+    shd.set(_w("color"), "auto")
+    shd.set(_w("fill"), "F7F9FB")
+
+    lines_to_emit = code_lines if code_lines else [""]
+    for code_line in lines_to_emit:
+        p = _make_paragraph(
+            align="left",
+            line_spacing=240,
+            before=0,
+            after=0,
+            left_ind=None,
+            first_line=None,
+        )
+        _append_run(p, code_line if code_line else " ", size_half_pt=17, font_name="Courier New")
+        tc.append(p)
     return tbl
 
 
@@ -501,7 +652,90 @@ def _create_footer_xml() -> bytes:
     return ET.tostring(ftr, encoding="utf-8", xml_declaration=True)
 
 
-def _parse_markdown_body(md_text: str) -> list[ET.Element]:
+def _read_png_dimensions(png_bytes: bytes) -> tuple[int, int]:
+    """Read (width, height) in pixels from a PNG IHDR chunk."""
+    if png_bytes[:8] != b"\x89PNG\r\n\x1a\n" or len(png_bytes) < 24:
+        raise ValueError("Invalid PNG image bytes")
+    width, height = struct.unpack(">II", png_bytes[16:24])
+    return int(width), int(height)
+
+
+def _make_image_paragraph(
+    rid: str,
+    doc_pr_id: int,
+    alt_text: str,
+    png_bytes: bytes,
+) -> ET.Element:
+    """Create a centered paragraph embedding an inline PNG image sized for A4."""
+    px_w, px_h = _read_png_dimensions(png_bytes)
+    cx = 4_896_000  # 13.6 cm inside 14.0 cm printable width
+    cy = int(round(cx * (px_h / max(px_w, 1))))
+    max_cy = 6_400_000
+    if cy > max_cy:
+        cy = max_cy
+        cx = int(round(cy * (px_w / max(px_h, 1))))
+
+    p = _make_paragraph(
+        align="center",
+        line_spacing=240,
+        before=120,
+        after=80,
+        left_ind=0,
+        keep_next=True,
+    )
+    run = ET.SubElement(p, _w("r"))
+    drawing = ET.SubElement(run, _w("drawing"))
+    inline = ET.SubElement(
+        drawing,
+        f"{{{WP_NS}}}inline",
+        {"distT": "0", "distB": "0", "distL": "0", "distR": "0"},
+    )
+    ET.SubElement(inline, f"{{{WP_NS}}}extent", {"cx": str(cx), "cy": str(cy)})
+    ET.SubElement(
+        inline, f"{{{WP_NS}}}effectExtent", {"l": "0", "t": "0", "r": "0", "b": "0"}
+    )
+    ET.SubElement(
+        inline,
+        f"{{{WP_NS}}}docPr",
+        {"id": str(doc_pr_id), "name": alt_text or f"Figure {doc_pr_id}"},
+    )
+    c_nv_pr = ET.SubElement(inline, f"{{{WP_NS}}}cNvGraphicFramePr")
+    ET.SubElement(
+        c_nv_pr,
+        f"{{{A_NS}}}graphicFrameLocks",
+        {"noChangeAspect": "1"},
+    )
+    graphic = ET.SubElement(inline, f"{{{A_NS}}}graphic")
+    graphic_data = ET.SubElement(
+        graphic,
+        f"{{{A_NS}}}graphicData",
+        {"uri": PIC_NS},
+    )
+    pic = ET.SubElement(graphic_data, f"{{{PIC_NS}}}pic")
+    nv_pic_pr = ET.SubElement(pic, f"{{{PIC_NS}}}nvPicPr")
+    ET.SubElement(
+        nv_pic_pr,
+        f"{{{PIC_NS}}}cNvPr",
+        {"id": str(doc_pr_id), "name": alt_text or f"Figure {doc_pr_id}"},
+    )
+    ET.SubElement(nv_pic_pr, f"{{{PIC_NS}}}cNvPicPr")
+    blip_fill = ET.SubElement(pic, f"{{{PIC_NS}}}blipFill")
+    ET.SubElement(blip_fill, f"{{{A_NS}}}blip", {_r("embed"): rid})
+    stretch = ET.SubElement(blip_fill, f"{{{A_NS}}}stretch")
+    ET.SubElement(stretch, f"{{{A_NS}}}fillRect")
+    sp_pr = ET.SubElement(pic, f"{{{PIC_NS}}}spPr")
+    xfrm = ET.SubElement(sp_pr, f"{{{A_NS}}}xfrm")
+    ET.SubElement(xfrm, f"{{{A_NS}}}off", {"x": "0", "y": "0"})
+    ET.SubElement(xfrm, f"{{{A_NS}}}ext", {"cx": str(cx), "cy": str(cy)})
+    prst_geom = ET.SubElement(sp_pr, f"{{{A_NS}}}prstGeom", {"prst": "rect"})
+    ET.SubElement(prst_geom, f"{{{A_NS}}}avLst")
+    return p
+
+
+def _parse_markdown_body(
+    md_text: str,
+    md_dir: Path,
+) -> tuple[list[ET.Element], list[tuple[str, str, bytes]]]:
     marker = "## BAB I PENDAHULUAN"
     start_idx = md_text.find(marker)
     if start_idx == -1:
@@ -509,9 +743,12 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
     lines = md_text[start_idx:].splitlines()
 
     elements: list[ET.Element] = []
+    embedded_images: list[tuple[str, str, bytes]] = []
     in_references = False
     first_chapter = True
     current_level = 1  # 1 under ##/### (left=720), 2 under #### (left=1440)
+    last_caption_kind = "table"
+    after_block_gap = False
     idx = 0
 
     while idx < len(lines):
@@ -530,19 +767,43 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
             idx += 1
             continue
 
+        # Fenced pseudocode / code block ```...```
+        if line.startswith("```"):
+            idx += 1
+            code_lines: list[str] = []
+            while idx < len(lines) and not lines[idx].strip().startswith("```"):
+                code_lines.append(lines[idx].rstrip())
+                idx += 1
+            if idx < len(lines) and lines[idx].strip().startswith("```"):
+                idx += 1
+            elements.append(_build_code_block(code_lines))
+            continue
+
         # Markdown table block
         if line.startswith("|") and idx + 1 < len(lines) and re.match(
             r"^\|\s*[-:]+", lines[idx + 1].strip()
         ):
             table_rows: list[list[str]] = []
+            col_aligns: list[str] | None = None
             while idx < len(lines) and lines[idx].strip().startswith("|"):
                 row_str = lines[idx].strip().strip("|")
                 cells = [c.strip() for c in row_str.split("|")]
-                if not all(re.fullmatch(r"[-:\s]+", c) for c in cells):
+                if all(re.fullmatch(r"[-:\s]+", c) for c in cells):
+                    col_aligns = []
+                    for c in cells:
+                        cs = c.strip()
+                        if cs.startswith(":") and cs.endswith(":"):
+                            col_aligns.append("center")
+                        elif cs.endswith(":"):
+                            col_aligns.append("right")
+                        else:
+                            col_aligns.append("left")
+                else:
                     table_rows.append(cells)
                 idx += 1
             if table_rows:
-                elements.append(_build_table(table_rows))
+                elements.append(_build_table(table_rows, col_aligns=col_aligns))
+                after_block_gap = True
             continue
 
         # Chapter heading: ## BAB ... / ## LAMPIRAN / ## DAFTAR PUSTAKA
@@ -570,13 +831,14 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
             heading = line[4:].strip()
             current_level = 1
             m_sub = re.match(r"^(\d+\.\d+)\s+(.+)$", heading)
+            is_two_digit_sub = bool(m_sub and len(m_sub.group(1)) >= 4)
             p = _make_paragraph(
                 align="both",
                 line_spacing=480,
                 before=120,
                 after=0,
-                left_ind=720,
-                hanging=360,
+                left_ind=860 if is_two_digit_sub else 720,
+                hanging=500 if is_two_digit_sub else 360,
                 keep_next=True,
             )
             if m_sub:
@@ -613,8 +875,26 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
             idx += 1
             continue
 
-        # Table caption above table
-        if line.startswith("**Tabel "):
+        # Embedded image block ![alt](path)
+        m_img = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", line)
+        if m_img:
+            alt_text = m_img.group(1).strip()
+            raw_img_path = Path(m_img.group(2).strip())
+            img_path = raw_img_path if raw_img_path.is_absolute() else (md_dir / raw_img_path).resolve()
+            if not img_path.exists():
+                raise FileNotFoundError(f"Embedded image not found: {img_path}")
+            png_bytes = img_path.read_bytes()
+            img_idx = len(embedded_images) + 1
+            rid = f"rIdEmbImg{img_idx}"
+            target_rel = f"media/embedded_img_{img_idx}.png"
+            embedded_images.append((rid, target_rel, png_bytes))
+            elements.append(_make_image_paragraph(rid, 100 + img_idx, alt_text, png_bytes))
+            last_caption_kind = "figure"
+            idx += 1
+            continue
+
+        # Table or pseudocode caption above block
+        if line.startswith("**Tabel ") or line.startswith("**Pseudocode "):
             p = _make_paragraph(
                 align="left",
                 line_spacing=240,
@@ -625,13 +905,31 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
             )
             _append_formatted_runs(p, line, size_half_pt=20)
             elements.append(p)
+            last_caption_kind = "table"
             idx += 1
             continue
 
-        # Table source caption below table
+        # Figure caption below image
+        if line.startswith("**Gambar "):
+            p = _make_paragraph(
+                align="center",
+                line_spacing=240,
+                before=80,
+                after=40,
+                left_ind=0,
+                keep_next=True,
+            )
+            _append_formatted_runs(p, line, size_half_pt=20)
+            elements.append(p)
+            last_caption_kind = "figure"
+            after_block_gap = True
+            idx += 1
+            continue
+
+        # Table or figure source caption below table/figure
         if line.startswith("*Sumber:"):
             p = _make_paragraph(
-                align="left",
+                align="center" if last_caption_kind == "figure" else "left",
                 line_spacing=240,
                 before=60,
                 after=180,
@@ -639,6 +937,7 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
             )
             _append_formatted_runs(p, line, size_half_pt=18)
             elements.append(p)
+            after_block_gap = False
             idx += 1
             continue
 
@@ -664,11 +963,12 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
             p = _make_paragraph(
                 align="both",
                 line_spacing=480,
-                before=0,
+                before=120 if after_block_gap else 0,
                 after=0,
                 left_ind=base_ind,
                 hanging=360,
             )
+            after_block_gap = False
             _append_run(p, m_list.group(1), size_half_pt=20)
             _append_tab(p, size_half_pt=20)
             _append_formatted_runs(p, m_list.group(2), size_half_pt=20)
@@ -681,16 +981,17 @@ def _parse_markdown_body(md_text: str) -> list[ET.Element]:
         p = _make_paragraph(
             align="both",
             line_spacing=480,
-            before=0,
+            before=120 if after_block_gap else 0,
             after=0,
             left_ind=base_ind,
             first_line=720,
         )
+        after_block_gap = False
         _append_formatted_runs(p, line, size_half_pt=20)
         elements.append(p)
         idx += 1
 
-    return elements
+    return elements, embedded_images
 
 
 def build_docx(
@@ -700,7 +1001,7 @@ def build_docx(
 ) -> Path:
     """Build a formatted DOCX cloning front-matter and styles from template_docx."""
     md_text = md_path.read_text(encoding="utf-8")
-    new_body_elements = _parse_markdown_body(md_text)
+    new_body_elements, embedded_images = _parse_markdown_body(md_text, md_path.resolve().parent)
 
     with zipfile.ZipFile(template_docx, "r") as zin:
         entries = {name: zin.read(name) for name in zin.namelist()}
@@ -722,6 +1023,13 @@ def build_docx(
         raise ValueError("Could not locate 'BAB I PENDAHULUAN' in template DOCX")
 
     front_elements = children[:front_end]
+    for el in front_elements:
+        for t_el in el.iter(_w("t")):
+            if t_el.text and "Dhanny Setiawan, S.T., M.T." in t_el.text and "Dr. " not in t_el.text:
+                t_el.text = t_el.text.replace(
+                    "Dhanny Setiawan, S.T., M.T.",
+                    "Dr. Dhanny Setiawan, S.T., M.T.",
+                )
     final_sect_pr = body.find(_w("sectPr"))
     if final_sect_pr is None:
         raise ValueError("Template DOCX missing final <w:sectPr>")
@@ -760,6 +1068,15 @@ def build_docx(
             'Target="footer1.xml"/>'
         )
         rels_text = rels_text.replace("</Relationships>", f"{footer_rel}</Relationships>")
+    for rid, target_rel, png_bytes in embedded_images:
+        entries[f"word/{target_rel}"] = png_bytes
+        if f'Id="{rid}"' not in rels_text:
+            img_rel = (
+                f'<Relationship Id="{rid}" '
+                'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
+                f'Target="{target_rel}"/>'
+            )
+            rels_text = rels_text.replace("</Relationships>", f"{img_rel}</Relationships>")
     entries["word/_rels/document.xml.rels"] = rels_text.encode("utf-8")
 
     ct_text = entries["[Content_Types].xml"].decode("utf-8")

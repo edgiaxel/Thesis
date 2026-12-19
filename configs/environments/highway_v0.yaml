@@ -1,5 +1,5 @@
 env_id: "highway-v0"
-variant_status: "candidate_pending_pilot_p5"
+variant_status: "rejected_post_pilot_p5"
 render_mode: null
 config_overrides: {}
 expected_properties:

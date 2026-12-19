@@ -610,9 +610,9 @@ The initial `papers/` directory held 103 PDF files totaling approximately 127 MB
 
 #### De Moor et al. (2022). PBRS in perishable inventory management with DQN [`DeMoor_2022_PBRSPerishableInventoryDQN.pdf`]
 
-**APA 7 reference:** De Moor, B. J., Gijsbrechts, J., & Boute, R. N. (2022). Reward shaping to improve the performance of deep reinforcement learning in perishable inventory management? *European Journal of Operational Research* [VERIFY venue, volume, pages, and DOI].
+**APA 7 reference:** De Moor, B. J., Gijsbrechts, J., & Boute, R. N. (2022). Reward shaping to improve the performance of deep reinforcement learning in perishable inventory management? *European Journal of Operational Research*, *301*(2), 535-545. https://doi.org/10.1016/j.ejor.2021.10.045
 
-**DOI / URL:** [VERIFY]
+**DOI / URL:** https://doi.org/10.1016/j.ejor.2021.10.045
 
 **Classification & relevance tier:** Empirical | Supporting
 
@@ -940,7 +940,7 @@ The initial `papers/` directory held 103 PDF files totaling approximately 127 MB
 
 #### Henderson et al. (2018). Deep reinforcement learning that matters [`Henderson_2018_DeepRLThatMatters.pdf`]
 
-**APA 7 reference:** Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D., & Meger, D. (2018). Deep reinforcement learning that matters. *Proceedings of the Thirty-Second AAAI Conference on Artificial Intelligence (AAAI-18)*, pages [VERIFY] (DOI [VERIFY]).
+**APA 7 reference:** Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D., & Meger, D. (2018). Deep reinforcement learning that matters. *Proceedings of the Thirty-Second AAAI Conference on Artificial Intelligence (AAAI-18)*, 3207-3214.
 
 **DOI / URL:** [VERIFY]
 
@@ -1050,7 +1050,7 @@ The initial `papers/` directory held 103 PDF files totaling approximately 127 MB
 
 #### Ibrahim et al. (2024). Comprehensive overview of reward engineering and shaping [`Ibrahim_2024_ComprehensiveOverviewRewardEngineering.pdf`]
 
-**APA 7 reference:** Ibrahim, S., Mostafa, M., Jnadi, A., Salloum, H., & Osinenko, P. (2024). Comprehensive overview of reward engineering and shaping in advancing reinforcement learning applications. *IEEE Access*, *12*, pages [VERIFY]. https://doi.org/10.1109/ACCESS.2024.3504735
+**APA 7 reference:** Ibrahim, S., Mostafa, M., Jnadi, A., Salloum, H., & Osinenko, P. (2024). Comprehensive overview of reward engineering and shaping in advancing reinforcement learning applications. *IEEE Access*, *12*, 175473-175500. https://doi.org/10.1109/ACCESS.2024.3504735
 
 **DOI / URL:** https://doi.org/10.1109/ACCESS.2024.3504735
 
@@ -1072,9 +1072,9 @@ The initial `papers/` directory held 103 PDF files totaling approximately 127 MB
 
 #### Ito et al. (2026). RL for drone control: Lessons from HPO [`Ito_2026_RLDroneControlHPO.pdf`]
 
-**APA 7 reference:** Ito, K., Muff, J., & Eiben, A. E. (2026). Reinforcement learning for drone control: Lessons from hyperparameter optimization [VERIFY conference venue, e.g., WCCI/IJCNN 2026, and DOI].
+**APA 7 reference:** Ito, K., Muff, J., & Eiben, A. E. (2026). Reinforcement learning for drone control: Lessons from hyperparameter optimization. In *Proceedings of the 2026 IEEE World Congress on Computational Intelligence (WCCI 2026)*.
 
-**DOI / URL:** [VERIFY]
+**DOI / URL:** [VERIFY DOI]
 
 **Classification & relevance tier:** Empirical | Core
 

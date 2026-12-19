@@ -7,7 +7,7 @@ pbrs_config_path: "configs/experiments/pbrs_speed_headway_exp.yaml"
 reward_overrides:
   enabled: false
 training:
-  seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]
+  seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019]
   total_timesteps: 100000
   n_envs: 4
   use_subproc: true
@@ -16,6 +16,7 @@ training:
   save_replay_buffer: true
 evaluation:
   eval_seeds: [5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5019]
+  final_eval_seeds: [6000, 6001, 6002, 6003, 6004, 6005, 6006, 6007, 6008, 6009, 6010, 6011, 6012, 6013, 6014, 6015, 6016, 6017, 6018, 6019, 6020, 6021, 6022, 6023, 6024, 6025, 6026, 6027, 6028, 6029]
   deterministic: true
   use_unshaped_reward: true
 output_root: "experiments/main"

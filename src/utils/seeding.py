@@ -15,7 +15,9 @@ SEED_PARTITIONS: dict[str, tuple[int, ...]] = {
     "pilot_eval": tuple(range(4000, 4010)),
     "main_test_min_n5": tuple(range(1000, 1005)),
     "main_test_target_n10": tuple(range(1000, 1010)),
-    "main_eval": tuple(range(5000, 5030)),
+    "main_test_target_n20": tuple(range(1000, 1020)),
+    "main_eval_periodic": tuple(range(5000, 5020)),
+    "main_eval_final": tuple(range(6000, 6030)),
 }
 
 

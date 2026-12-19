@@ -91,13 +91,24 @@ def _validate_disjoint_hpo_seeds(train_seeds: Sequence[int], val_eval_seeds: Seq
     if not val_eval_seeds:
         raise ValueError("hpo.val_eval_seeds must contain at least one seed")
 
-    test_overlap = set(int(s) for s in train_seeds) & set(SEED_PARTITIONS["main_test_target_n10"])
-    if test_overlap:
+    train_set = {int(s) for s in train_seeds}
+    val_set = {int(s) for s in val_eval_seeds}
+    self_overlap = train_set & val_set
+    if self_overlap:
         raise ValueError(
-            f"hpo.train_seeds overlaps held-out main_test_target_n10 seeds: {sorted(test_overlap)}"
+            f"hpo.train_seeds overlaps hpo.val_eval_seeds: {sorted(self_overlap)}"
         )
 
-    eval_overlap = set(int(s) for s in val_eval_seeds) & set(SEED_PARTITIONS["main_eval"])
+    test_overlap = train_set & set(SEED_PARTITIONS["main_test_target_n20"])
+    if test_overlap:
+        raise ValueError(
+            f"hpo.train_seeds overlaps held-out main_test_target_n20 seeds: {sorted(test_overlap)}"
+        )
+
+    main_eval_seeds = (
+        set(SEED_PARTITIONS["main_eval_periodic"]) | set(SEED_PARTITIONS["main_eval_final"])
+    )
+    eval_overlap = val_set & main_eval_seeds
     if eval_overlap:
         raise ValueError(
             f"hpo.val_eval_seeds overlaps held-out main_eval seeds: {sorted(eval_overlap)}"
@@ -292,7 +303,7 @@ def suggest_algorithm_hyperparameters(
             "batch_size": batch_size,
             "tau": 1.0,
             "train_freq": train_freq,
-            "gradient_steps": int(n_envs),
+            "gradient_steps": 1,
             "n_steps": 1,
             "target_update_interval": target_update_interval,
             "exploration_fraction": exploration_fraction,
@@ -406,28 +417,30 @@ class OptunaPruningCallback(BaseCallback):
         is_final_step = self.trial_timesteps is not None and int(self.num_timesteps) >= self.trial_timesteps
         if self.eval_freq > 0 and self.num_timesteps >= self.next_eval_step and not is_final_step:
             self._assert_finite_parameters()
-            summary, _ = evaluate_policy_unshaped(
-                model=self.model,
-                env_config=self.env_config,
-                eval_seeds=self.val_eval_seeds,
-                eval_step=int(self.num_timesteps),
-                experiment_id=f"trial_{self.trial.number}",
-                train_seed=0,
-                deterministic=True,
-            )
-            score = _compute_objective_score(summary, self.objective_mode, self.crash_penalty_beta)
-            self.last_eval_step = int(self.num_timesteps)
-            self.last_summary = summary
-            self.eval_history.append(
-                {
-                    "step": int(self.num_timesteps),
-                    "objective": float(score),
-                    "mean_return_raw": float(summary["mean_return_raw"]),
-                    "collision_rate": float(summary["collision_rate"]),
-                    "success_rate": float(summary["success_rate"]),
-                }
-            )
             if self.report_to_optuna:
+                summary, _ = evaluate_policy_unshaped(
+                    model=self.model,
+                    env_config=self.env_config,
+                    eval_seeds=self.val_eval_seeds,
+                    eval_step=int(self.num_timesteps),
+                    experiment_id=f"trial_{self.trial.number}",
+                    train_seed=0,
+                    deterministic=True,
+                )
+                score = _compute_objective_score(
+                    summary, self.objective_mode, self.crash_penalty_beta
+                )
+                self.last_eval_step = int(self.num_timesteps)
+                self.last_summary = summary
+                self.eval_history.append(
+                    {
+                        "step": int(self.num_timesteps),
+                        "objective": float(score),
+                        "mean_return_raw": float(summary["mean_return_raw"]),
+                        "collision_rate": float(summary["collision_rate"]),
+                        "success_rate": float(summary["success_rate"]),
+                    }
+                )
                 self.trial.report(float(score), step=int(self.num_timesteps))
                 if int(self.num_timesteps) >= self.warmup_steps and self.trial.should_prune():
                     raise optuna.TrialPruned()
@@ -502,7 +515,7 @@ def run_hpo_study(
         )
 
         seed_summaries: list[dict[str, Any]] = []
-        intermediate_history: list[dict[str, Any]] = []
+        active_cb: OptunaPruningCallback | None = None
         try:
             for seed_idx, seed in enumerate(cfg.hpo.train_seeds):
                 set_global_seed(seed)
@@ -532,6 +545,8 @@ def run_hpo_study(
                         report_to_optuna=(seed_idx == 0),
                         trial_timesteps=cfg.hpo.trial_timesteps,
                     )
+                    if seed_idx == 0:
+                        active_cb = cb
                     model.learn(total_timesteps=cfg.hpo.trial_timesteps, callback=cb)
                     cb._assert_finite_parameters()
                     if cb.last_eval_step != int(model.num_timesteps) or cb.last_summary is None:
@@ -547,18 +562,22 @@ def run_hpo_study(
                     else:
                         summary = cb.last_summary
                     seed_summaries.append(summary)
-                    if seed_idx == 0:
-                        intermediate_history = cb.eval_history
                 finally:
                     vec_env.close()
         except optuna.TrialPruned:
             trial.set_user_attr("wall_clock_sec", round(time.monotonic() - t0, 3))
-            trial.set_user_attr("intermediate_history", json_sanitize(intermediate_history))
+            trial.set_user_attr(
+                "intermediate_history",
+                json_sanitize(active_cb.eval_history if active_cb is not None else []),
+            )
             raise
         except FloatingPointError as exc:
             trial.set_user_attr("wall_clock_sec", round(time.monotonic() - t0, 3))
             trial.set_user_attr("failure_reason", f"failed_nan: {exc}")
-            trial.set_user_attr("intermediate_history", json_sanitize(intermediate_history))
+            trial.set_user_attr(
+                "intermediate_history",
+                json_sanitize(active_cb.eval_history if active_cb is not None else []),
+            )
             raise optuna.TrialPruned() from exc
 
         mean_ret = float(sum(float(s["mean_return_raw"]) for s in seed_summaries) / len(seed_summaries))
@@ -574,17 +593,29 @@ def run_hpo_study(
         trial.set_user_attr("success_rate", mean_suc)
         trial.set_user_attr("step_weighted_mean_speed_mps", mean_spd)
         trial.set_user_attr("wall_clock_sec", elapsed)
-        trial.set_user_attr("intermediate_history", json_sanitize(intermediate_history))
+        trial.set_user_attr(
+            "intermediate_history",
+            json_sanitize(active_cb.eval_history if active_cb is not None else []),
+        )
 
         if cfg.hpo.objective_mode == "option_a_raw_return":
             return mean_ret
         return mean_ret - cfg.hpo.crash_penalty_beta * mean_col
 
     study_t0 = time.monotonic()
-    remaining = max(0, n_trials_target - len(study.trials))
+    finished_trials = sum(
+        1
+        for t in study.trials
+        if t.state in (optuna.trial.TrialState.COMPLETE, optuna.trial.TrialState.PRUNED)
+    )
+    remaining = max(0, n_trials_target - finished_trials)
     if remaining > 0:
         study.optimize(_objective, n_trials=remaining)
     total_wall_clock = round(time.monotonic() - study_t0, 3)
+    cumulative_trial_wall_clock = round(
+        sum(float(t.user_attrs.get("wall_clock_sec", 0.0) or 0.0) for t in study.trials),
+        3,
+    )
 
     trials_csv_path = study_root / "trials.csv"
     fieldnames = [
@@ -650,7 +681,8 @@ def run_hpo_study(
         "n_trials_complete": n_complete,
         "n_trials_pruned": n_pruned,
         "n_trials_failed_nan": n_failed_nan,
-        "hpo_wall_clock_sec": total_wall_clock,
+        "hpo_wall_clock_sec": max(cumulative_trial_wall_clock, total_wall_clock),
+        "session_wall_clock_sec": total_wall_clock,
         "system": collect_system_metadata(),
     }
     if n_complete > 0:
@@ -670,6 +702,8 @@ def run_hpo_study(
             "policy": cfg.policy,
             "device": cfg.hpo.device,
             "role": f"optuna_best_{cfg.study_id}_trial_{best_trial.number}",
+            "hpo_study_id": cfg.study_id,
+            "best_trial_id": int(best_trial.number),
             "hyperparameters": json_sanitize(best_hp),
         }
         with (study_root / "best_algorithm_config.yaml").open("w", encoding="utf-8") as handle:

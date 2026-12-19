@@ -39,7 +39,7 @@ def bootstrap_ci(
     stat_fn: Callable[[Sequence[float]], float] = compute_iqm,
     n_boot: int = 10000,
     alpha: float = 0.05,
-    seed: int = 0,
+    seed: int = 42,
 ) -> tuple[float, float]:
     """Compute non-parametric percentile bootstrap confidence interval."""
     arr = np.asarray(values, dtype=np.float64)
@@ -60,9 +60,85 @@ def bootstrap_ci(
     return lower, upper
 
 
+def bootstrap_contrast_ci(
+    group_a: Sequence[float],
+    group_b: Sequence[float],
+    stat_fn: Callable[[Sequence[float]], float] = compute_iqm,
+    n_boot: int = 10000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Compute estimate and percentile bootstrap CI for stat(group_a) - stat(group_b)."""
+    arr_a = np.asarray(group_a, dtype=np.float64)
+    arr_b = np.asarray(group_b, dtype=np.float64)
+    if len(arr_a) == 0 or len(arr_b) == 0:
+        raise ValueError("Cannot bootstrap contrast with an empty group")
+    estimate = float(stat_fn(arr_a) - stat_fn(arr_b))
+    if len(arr_a) == 1 and len(arr_b) == 1:
+        return {"estimate": estimate, "ci_low": estimate, "ci_high": estimate}
+
+    rng = np.random.default_rng(seed)
+    boot_diffs = np.empty(n_boot, dtype=np.float64)
+    na, nb = len(arr_a), len(arr_b)
+    for b_idx in range(n_boot):
+        sample_a = arr_a[rng.integers(0, na, size=na)]
+        sample_b = arr_b[rng.integers(0, nb, size=nb)]
+        boot_diffs[b_idx] = stat_fn(sample_a) - stat_fn(sample_b)
+    lower = float(np.percentile(boot_diffs, 100.0 * (alpha / 2.0)))
+    upper = float(np.percentile(boot_diffs, 100.0 * (1.0 - alpha / 2.0)))
+    return {"estimate": estimate, "ci_low": lower, "ci_high": upper}
+
+
+def bootstrap_did_ci(
+    a_high: Sequence[float],
+    b_high: Sequence[float],
+    a_low: Sequence[float],
+    b_low: Sequence[float],
+    stat_fn: Callable[[Sequence[float]], float] = compute_iqm,
+    n_boot: int = 10000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> dict[str, float]:
+    """Compute estimate and bootstrap CI for (stat(a_high)-stat(b_high)) - (stat(a_low)-stat(b_low))."""
+    groups = [np.asarray(g, dtype=np.float64) for g in (a_high, b_high, a_low, b_low)]
+    if any(len(g) == 0 for g in groups):
+        raise ValueError("Cannot bootstrap difference-in-differences with an empty group")
+    arr_ah, arr_bh, arr_al, arr_bl = groups
+    delta_high = float(stat_fn(arr_ah) - stat_fn(arr_bh))
+    delta_low = float(stat_fn(arr_al) - stat_fn(arr_bl))
+    did_estimate = delta_high - delta_low
+    if all(len(g) == 1 for g in groups):
+        return {
+            "delta_high": delta_high,
+            "delta_low": delta_low,
+            "estimate": did_estimate,
+            "ci_low": did_estimate,
+            "ci_high": did_estimate,
+        }
+
+    rng = np.random.default_rng(seed)
+    boot_dids = np.empty(n_boot, dtype=np.float64)
+    nah, nbh, nal, nbl = len(arr_ah), len(arr_bh), len(arr_al), len(arr_bl)
+    for b_idx in range(n_boot):
+        s_ah = arr_ah[rng.integers(0, nah, size=nah)]
+        s_bh = arr_bh[rng.integers(0, nbh, size=nbh)]
+        s_al = arr_al[rng.integers(0, nal, size=nal)]
+        s_bl = arr_bl[rng.integers(0, nbl, size=nbl)]
+        boot_dids[b_idx] = (stat_fn(s_ah) - stat_fn(s_bh)) - (stat_fn(s_al) - stat_fn(s_bl))
+    lower = float(np.percentile(boot_dids, 100.0 * (alpha / 2.0)))
+    upper = float(np.percentile(boot_dids, 100.0 * (1.0 - alpha / 2.0)))
+    return {
+        "delta_high": delta_high,
+        "delta_low": delta_low,
+        "estimate": did_estimate,
+        "ci_low": lower,
+        "ci_high": upper,
+    }
+
+
 def summarize_condition_seeds(
     values: Sequence[float],
-    seed: int = 0,
+    seed: int = 42,
     n_boot: int = 10000,
 ) -> dict[str, float]:
     """Summarize seed-level condition metrics with parametric and robust statistics."""
@@ -127,7 +203,7 @@ def permutation_test_two_sided(
     group_a: Sequence[float],
     group_b: Sequence[float],
     n_perm: int = 10000,
-    seed: int = 0,
+    seed: int = 42,
 ) -> float:
     """Two-sided Monte Carlo permutation p-value on difference of means."""
     a = np.asarray(group_a, dtype=np.float64)
@@ -204,6 +280,10 @@ def compute_timesteps_to_threshold(
 def aggregate_experiment_runs(
     experiments_dir: str | Path,
     out_dir: str | Path | None = None,
+    tau_r: float = 23.0,
+    tau_c: float = 0.10,
+    consecutive: int = 2,
+    bootstrap_seed: int = 42,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Aggregate per-seed and per-condition metrics from saved run directories."""
     exp_root = Path(experiments_dir)
@@ -231,6 +311,8 @@ def aggregate_experiment_runs(
             "step_weighted_mean_speed_mps": math.nan,
             "mean_episode_length": math.nan,
             "auc_return": math.nan,
+            "timesteps_to_threshold": math.nan,
+            "final_eval_source": "none",
         }
         eval_summary_path = run_dir / EVAL_SUMMARY_FILENAME
         if eval_summary_path.exists():
@@ -244,10 +326,38 @@ def aggregate_experiment_runs(
                 row["success_rate"] = float(last["success_rate"])
                 row["step_weighted_mean_speed_mps"] = float(last["step_weighted_mean_speed_mps"])
                 row["mean_episode_length"] = float(last["mean_episode_length"])
+                row["final_eval_source"] = "periodic_eval"
                 row["auc_return"] = compute_auc_return(
                     df_eval["eval_step"].to_numpy(),
                     df_eval["mean_return_raw"].to_numpy(),
                 )
+                t_thresh = compute_timesteps_to_threshold(
+                    df_eval["eval_step"].to_numpy(),
+                    df_eval["mean_return_raw"].to_numpy(),
+                    df_eval["collision_rate"].to_numpy(),
+                    tau_r=tau_r,
+                    tau_c=tau_c,
+                    consecutive=consecutive,
+                )
+                if t_thresh is not None:
+                    row["timesteps_to_threshold"] = float(t_thresh)
+
+        final_eval_path = run_dir / "final_eval" / EVAL_SUMMARY_FILENAME
+        if final_eval_path.exists():
+            df_final = pd.read_csv(final_eval_path)
+            if not df_final.empty:
+                df_final = df_final.sort_values("eval_step")
+                last_final = df_final.iloc[-1]
+                row["mean_return_raw"] = float(last_final["mean_return_raw"])
+                row["collision_rate"] = float(last_final["collision_rate"])
+                row["offroad_rate"] = float(last_final["offroad_rate"])
+                row["success_rate"] = float(last_final["success_rate"])
+                row["step_weighted_mean_speed_mps"] = float(
+                    last_final["step_weighted_mean_speed_mps"]
+                )
+                row["mean_episode_length"] = float(last_final["mean_episode_length"])
+                row["final_eval_source"] = "final_eval"
+
         seed_rows.append(row)
 
     per_seed_df = pd.DataFrame(seed_rows)
@@ -258,9 +368,13 @@ def aggregate_experiment_runs(
             valid_returns = completed["mean_return_raw"].dropna().to_numpy()
             valid_collisions = completed["collision_rate"].dropna().to_numpy()
             valid_success = completed["success_rate"].dropna().to_numpy()
-            ret_stats = summarize_condition_seeds(valid_returns)
-            col_stats = summarize_condition_seeds(valid_collisions)
-            suc_stats = summarize_condition_seeds(valid_success)
+            ret_stats = summarize_condition_seeds(valid_returns, seed=bootstrap_seed)
+            col_stats = summarize_condition_seeds(valid_collisions, seed=bootstrap_seed)
+            suc_stats = summarize_condition_seeds(valid_success, seed=bootstrap_seed)
+            reached_count = int(completed["timesteps_to_threshold"].notna().sum())
+            reached_rate = (
+                float(reached_count / len(completed)) if len(completed) > 0 else math.nan
+            )
             condition_rows.append(
                 {
                     "experiment_id": exp_id,
@@ -279,6 +393,8 @@ def aggregate_experiment_runs(
                     "collision_iqm": col_stats["iqm"],
                     "success_mean": suc_stats["mean"],
                     "success_iqm": suc_stats["iqm"],
+                    "reached_threshold_count": reached_count,
+                    "reached_threshold_rate": reached_rate,
                 }
             )
     per_condition_df = pd.DataFrame(condition_rows)

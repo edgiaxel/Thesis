@@ -227,6 +227,7 @@ def run_dry_run(cfg: ExperimentConfig) -> dict[str, Any]:
             "gamma_shaping": cfg.reward.gamma_shaping,
             "seeds": cfg.training.seeds,
             "eval_seeds": cfg.evaluation.eval_seeds,
+            "final_eval_seeds": cfg.evaluation.final_eval_seeds,
             "total_timesteps": cfg.training.total_timesteps,
             "env_metadata": env_meta,
         }

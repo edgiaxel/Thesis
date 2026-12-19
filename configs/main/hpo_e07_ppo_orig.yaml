@@ -9,10 +9,10 @@ reward_overrides:
   enabled: false
 output_root: "experiments/main/hpo"
 hpo:
-  n_trials: 20
+  n_trials: 30
   sampler_seed: 42
-  pruner_n_startup_trials: 5
-  pruner_warmup_fraction: 0.40
+  pruner_n_startup_trials: 10
+  pruner_warmup_fraction: 0.60
   objective_mode: "option_a_raw_return"
   crash_penalty_beta: 0.0
   trial_timesteps: 25000
@@ -20,7 +20,7 @@ hpo:
   n_envs: 4
   use_subproc: true
   device: "cpu"
-  train_seeds: [200]
+  train_seeds: [200, 201]
   val_eval_seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319]
 search_space:
   learning_rate:
@@ -40,7 +40,7 @@ search_space:
     high: 0.30
     log: false
   ent_coef:
-    low: 1.0e-5
+    low: 1.0e-3
     high: 0.05
     log: true
   vf_coef:

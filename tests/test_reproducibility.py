@@ -131,6 +131,17 @@ def test_experiment_matrix_e01_e08_and_disjoint_seed_partitions() -> None:
     matrix = load_experiment_matrix()
     ids = tuple(item["experiment_id"] for item in matrix["conditions"])
     assert ids == EXPECTED_MAIN_EXPERIMENT_IDS
+    frozen = matrix["frozen_protocol"]
+    assert frozen["main_seed_count"] == 20
+    assert len(frozen["main_seeds"]) == 20
+    assert frozen["periodic_eval_seeds"] == list(range(5000, 5020))
+    assert frozen["final_eval_seeds"] == list(range(6000, 6030))
+    assert set(frozen["periodic_eval_seeds"]).isdisjoint(set(frozen["final_eval_seeds"]))
+    assert frozen["threshold_tau_r"] == pytest.approx(23.0)
+    assert frozen["hpo_n_trials"] == 30
+    assert frozen["hpo_pruner_n_startup_trials"] == 10
+    assert frozen["hpo_pruner_warmup_fraction"] == pytest.approx(0.60)
+    assert frozen["hpo_train_seeds"] == [200, 201]
 
 
 def test_planned_to_completed_metadata_and_config_serialization(tmp_path: Path) -> None:
@@ -465,3 +476,250 @@ def test_final_eval_summary_matches_saved_final_checkpoint_parity(
         assert float(standalone_summary[metric]) == pytest.approx(
             float(last_eval[metric]), abs=1e-12
         )
+
+
+def test_bootstrap_contrast_and_did_ci_calculations() -> None:
+    """Verify two-group contrast and DiD bootstrap CI helpers compute exact estimates and bounds."""
+    from src.evaluation.analysis import bootstrap_contrast_ci, bootstrap_did_ci
+
+    pbrs_opt = [22.0, 23.0, 24.0, 25.0]
+    orig_opt = [19.0, 20.0, 21.0, 22.0]
+    pbrs_fix = [20.0, 21.0, 22.0, 23.0]
+    orig_fix = [19.5, 20.5, 21.5, 22.5]
+
+    contrast = bootstrap_contrast_ci(pbrs_opt, orig_opt, n_boot=500, seed=7)
+    assert contrast["estimate"] == pytest.approx(3.0, abs=1e-12)
+    assert contrast["ci_low"] <= contrast["estimate"] <= contrast["ci_high"]
+    assert contrast["ci_low"] > 0.0
+
+    did = bootstrap_did_ci(pbrs_opt, orig_opt, pbrs_fix, orig_fix, n_boot=500, seed=7)
+    assert did["delta_high"] == pytest.approx(3.0, abs=1e-12)
+    assert did["delta_low"] == pytest.approx(0.5, abs=1e-12)
+    assert did["estimate"] == pytest.approx(2.5, abs=1e-12)
+    assert did["ci_low"] <= did["estimate"] <= did["ci_high"]
+
+
+def test_evaluation_config_disjoint_and_cli_seed_set(tmp_path: Path) -> None:
+    """Verify final_eval_seeds disjointness guard and src.evaluate --seed-set routing."""
+    import subprocess
+    import sys
+
+    from src.utils.config import save_resolved_config, validate_experiment_config
+
+    bad_cfg = _make_repro_config("PPO", total_timesteps=16, eval_freq=16, checkpoint_freq=16)
+    bad_cfg.evaluation.final_eval_seeds = [4000, 6000]
+    with pytest.raises(ValueError, match="overlaps"):
+        validate_experiment_config(bad_cfg)
+
+    env_cfg = bad_cfg.environment
+    vec_env = make_vec_env(env_cfg, n_envs=1, base_seed=100)
+    try:
+        model = build_algorithm(bad_cfg.algorithm, env=vec_env, seed=100)
+    finally:
+        vec_env.close()
+    ckpt_mgr = CheckpointManager(run_dir=tmp_path / "run", save_replay_buffer=False)
+    ckpt_meta = ckpt_mgr.save_checkpoint(model=model, timesteps=16, tag="final")
+    ckpt_dir = Path(ckpt_meta["model_path"]).parent
+
+    algo_yaml = tmp_path / "algo.yaml"
+    algo_yaml.write_text(
+        yaml.safe_dump(
+            {
+                "algorithm": "PPO",
+                "policy": "MlpPolicy",
+                "device": "cpu",
+                "hyperparameters": bad_cfg.algorithm.hyperparameters,
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    exp_yaml = tmp_path / "exp.yaml"
+    save_resolved_config(
+        {
+            "experiment_id": "E_EVAL_SPLIT",
+            "stage": "main",
+            "environment_config_path": str(FAST_ENV_PATH),
+            "algorithm_config_path": str(algo_yaml),
+            "training": {"seeds": [100], "total_timesteps": 16},
+            "evaluation": {
+                "eval_seeds": [4000],
+                "final_eval_seeds": [6000, 6001],
+                "deterministic": True,
+                "use_unshaped_reward": True,
+            },
+        },
+        exp_yaml,
+    )
+
+    out_final = tmp_path / "out_final"
+    proc_final = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "src.evaluate",
+            "--config",
+            str(exp_yaml),
+            "--checkpoint",
+            str(ckpt_dir),
+            "--train-seed",
+            "100",
+            "--out-dir",
+            str(out_final),
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_final.returncode == 0, proc_final.stderr
+    assert json.loads(proc_final.stdout)["n_episodes"] == 2
+    _, ep_rows_final = _read_csv(out_final / EVAL_EPISODES_FILENAME)
+    assert [int(r["eval_seed"]) for r in ep_rows_final] == [6000, 6001]
+
+    proc_periodic = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "src.evaluate",
+            "--config",
+            str(exp_yaml),
+            "--checkpoint",
+            str(ckpt_dir),
+            "--train-seed",
+            "100",
+            "--seed-set",
+            "periodic",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_periodic.returncode == 0, proc_periodic.stderr
+    assert json.loads(proc_periodic.stdout)["n_episodes"] == 1
+
+
+def test_optuna_best_trial_id_auto_inheritance_and_gamma_parity(tmp_path: Path) -> None:
+    """Verify Optuna main configs inherit best_trial_id and propagate gamma_shaping cleanly."""
+    from src.utils.config import load_experiment_config, save_resolved_config
+
+    algo_yaml = tmp_path / "best_algorithm_config.yaml"
+    algo_yaml.write_text(
+        yaml.safe_dump(
+            {
+                "algorithm": "DQN",
+                "policy": "MlpPolicy",
+                "device": "cpu",
+                "role": "optuna_best_E04_DQN_PBRS_HPO_trial_7",
+                "hpo_study_id": "E04_DQN_PBRS_HPO",
+                "best_trial_id": 7,
+                "hyperparameters": {
+                    "learning_rate": 3e-4,
+                    "gamma": 0.97,
+                    "buffer_size": 10000,
+                    "learning_starts": 1000,
+                    "batch_size": 64,
+                    "train_freq": 1,
+                    "gradient_steps": 1,
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    exp_yaml = tmp_path / "e04.yaml"
+    save_resolved_config(
+        {
+            "experiment_id": "E04_DQN_PBRS_Optuna",
+            "stage": "main",
+            "environment_config_path": str(FAST_ENV_PATH),
+            "algorithm_config_path": str(algo_yaml),
+            "pbrs_config_path": str(REPO_ROOT / "configs" / "experiments" / "pbrs_speed_headway_exp.yaml"),
+            "hpo_study_id": "E04_DQN_PBRS_HPO",
+            "best_trial_id": None,
+            "reward_overrides": {"enabled": True},
+            "training": {"seeds": [1000], "total_timesteps": 100000, "n_envs": 4},
+            "evaluation": {
+                "eval_seeds": list(range(5000, 5020)),
+                "final_eval_seeds": list(range(6000, 6030)),
+                "deterministic": True,
+                "use_unshaped_reward": True,
+            },
+        },
+        exp_yaml,
+    )
+    loaded = load_experiment_config(exp_yaml)
+    assert loaded.hpo_study_id == "E04_DQN_PBRS_HPO"
+    assert loaded.best_trial_id == 7
+    assert loaded.reward.gamma_shaping == pytest.approx(0.97)
+
+
+def test_analysis_defaults_final_eval_preference_and_threshold(tmp_path: Path) -> None:
+    """Verify seed=42 bootstrap default, tau_r=23.0 threshold, and final_eval preference."""
+    from src.evaluation.analysis import bootstrap_ci, summarize_condition_seeds
+    from src.utils.logging_schema import CSVMetricLogger
+
+    vals = [20.5, 22.1, 23.8, 24.4, 21.9, 25.0]
+    assert summarize_condition_seeds(vals)["ci_low"] == bootstrap_ci(vals, seed=42)[0]
+
+    run_dir = tmp_path / "E01_DQN_Original_Fixed" / "seed_1000"
+    run_dir.mkdir(parents=True)
+    (run_dir / RUN_METADATA_FILENAME).write_text(
+        json.dumps(
+            {
+                "experiment_id": "E01_DQN_Original_Fixed",
+                "seed": 1000,
+                "run_id": "r1",
+                "attempt_index": 1,
+                "run_status": "completed",
+                "wall_clock_sec": 120.0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    per_logger = CSVMetricLogger(run_dir / EVAL_SUMMARY_FILENAME, EVAL_SUMMARY_COLUMNS)
+    for step, ret, col in [(10000, 19.0, 0.2), (20000, 23.2, 0.05), (30000, 23.5, 0.05)]:
+        per_logger.log_row(
+            {
+                "experiment_id": "E01_DQN_Original_Fixed",
+                "seed": 1000,
+                "eval_step": step,
+                "n_episodes": 20,
+                "mean_return_raw": ret,
+                "std_return_raw": 1.0,
+                "collision_rate": col,
+                "offroad_rate": 0.0,
+                "success_rate": 1.0 - col,
+                "step_weighted_mean_speed_mps": 24.0,
+                "episode_mean_speed_mps": 24.0,
+                "mean_episode_length": 28.0,
+            }
+        )
+    final_logger = CSVMetricLogger(
+        run_dir / "final_eval" / EVAL_SUMMARY_FILENAME, EVAL_SUMMARY_COLUMNS
+    )
+    final_logger.log_row(
+        {
+            "experiment_id": "E01_DQN_Original_Fixed",
+            "seed": 1000,
+            "eval_step": 30000,
+            "n_episodes": 30,
+            "mean_return_raw": 24.8,
+            "std_return_raw": 0.8,
+            "collision_rate": 0.0,
+            "offroad_rate": 0.0,
+            "success_rate": 1.0,
+            "step_weighted_mean_speed_mps": 25.0,
+            "episode_mean_speed_mps": 25.0,
+            "mean_episode_length": 30.0,
+        }
+    )
+
+    per_seed_df, per_cond_df = aggregate_experiment_runs(tmp_path)
+    assert len(per_seed_df) == 1
+    assert per_seed_df.iloc[0]["final_eval_source"] == "final_eval"
+    assert per_seed_df.iloc[0]["mean_return_raw"] == pytest.approx(24.8)
+    assert per_seed_df.iloc[0]["timesteps_to_threshold"] == pytest.approx(20000.0)
+    assert per_cond_df.iloc[0]["reached_threshold_count"] == 1
+    assert per_cond_df.iloc[0]["reached_threshold_rate"] == pytest.approx(1.0)
